@@ -14,7 +14,7 @@ class PdfImageTests(SimpleTestCase):
         source.seek(0)
 
         image = fitted_image(ImageReader(source), 48, 30)
-        pdf = build_pdf([image], title="Image smoke test", author="Rafiki Car Hire")
+        pdf = build_pdf([image], title="Image smoke test", author="Mambo Car Hire")
 
         self.assertTrue(pdf.startswith(b"%PDF"))
         self.assertGreater(len(pdf), 1000)

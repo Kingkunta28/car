@@ -32,5 +32,5 @@ def render_receipt_pdf(snap: dict, logo: str | None = None) -> bytes:
     footer = " · ".join(x for x in (snap["site"].get("business_phone"), snap["site"].get("business_email"),
                                     snap["site"].get("website")) if x)
     return build_pdf(story, title=f'Receipt {snap["receipt_number"]}', author=snap["site"]["business_name"],
-                     footer=footer, footer_note="Thank you for choosing Rafiki Car Hire · Drive Zanzibar with Confidence.",
+                     footer=footer, footer_note="Thank you for choosing Mambo Car Hire · Drive Zanzibar with Confidence.",
                      stamp=draw_stamp("PAID"))

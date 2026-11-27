@@ -16,7 +16,7 @@
     "mobile": "Mobile navigation",
     "open": "Open menu",
     "close": "Close menu",
-    "homeAria": "Rafiki Car Hire home"
+    "homeAria": "Mambo Car Hire home"
   },
   "actions": {
     "book": "Book now",
@@ -149,7 +149,7 @@
     "fleet": "The fleet",
     "islandRoads": "Cars chosen for island roads.",
     "delivery": "Delivery & collection",
-    "why": "Why Rafiki",
+    "why": "Why Mambo",
     "steps": [
       {
         "title": "Choose your car",
@@ -192,7 +192,7 @@
     "airportText": "We meet you at arrivals with the car ready.",
     "townText": "Hotels and guesthouses in and around Stone Town.",
     "outsideText": "Hotels and villas across Zanzibar; fees apply per outside-zone leg.",
-    "whyTitle": "Rafiki means friend. That's the standard.",
+    "whyTitle": "A warm island welcome, with every journey.",
     "paperwork": "Your paperwork, handled properly.",
     "paperworkText": "Receive an itemised PDF invoice after booking. Each verified payment gets a receipt; changes receive a revised invoice.",
     "privateDocs": "Your documents stay private",
@@ -244,9 +244,9 @@
       }
     ],
     "beachAlt": "Turquoise water and white sand on the coast of Zanzibar",
-    "heroCarAlt": "Black Toyota Land Cruiser Prado available for hire in Zanzibar from Rafiki Car Hire",
+    "heroCarAlt": "Black Toyota Land Cruiser Prado available for hire in Zanzibar from Mambo Car Hire",
     "dayUnit": "day",
-    "statsLabel": "Rafiki at a glance",
+    "statsLabel": "Mambo at a glance",
     "sampleInvoiceLabel": "INVOICE",
     "sampleRental": "Rental · 4 days",
     "samplePickup": "Pickup · Nungwi",

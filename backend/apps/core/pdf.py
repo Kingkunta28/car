@@ -1,4 +1,4 @@
-"""Rafiki Car Hire — PDF design system (ReportLab, server-side).
+"""Mambo Car Hire — PDF design system (ReportLab, server-side).
 
 Every branded document (invoice, receipt, booking confirmation, reports) is built
 from these primitives so they share one visual language:
@@ -380,7 +380,7 @@ def brand_header(site: dict, title: str, meta_rows: list[tuple[str, str]], logo=
     """Two-column document header: logo + business block | document title + reference meta."""
     logo_img = fitted_image(image_reader(logo), 34 * mm, 24 * mm) if logo else None
     contact = [x for x in (site.get("business_phone"), site.get("business_email")) if x]
-    biz = [p(esc(site.get("business_name") or "Rafiki Car Hire"), "brand"),
+    biz = [p(esc(site.get("business_name") or "Mambo Car Hire"), "brand"),
            p(esc(site.get("tagline") or "Drive Zanzibar with Confidence."), "tagline"),
            Spacer(1, 1.5 * mm),
            p(esc(site.get("business_address") or "Abeid Amani Karume International Airport, Zanzibar, Tanzania"), "small"),
@@ -480,7 +480,7 @@ def build_pdf(story, *, title: str, author: str, footer: str = "", footer_note: 
     buf = BytesIO()
     pagesize = landscape(A4) if landscape_mode else A4
     if site and not footer:
-        bits = [site.get("business_name") or "Rafiki Car Hire",
+        bits = [site.get("business_name") or "Mambo Car Hire",
                 "Abeid Amani Karume International Airport, Zanzibar, Tanzania"]
         bits += [x for x in (site.get("business_phone"), site.get("business_email"), site.get("website")) if x]
         footer = "  ·  ".join(bits)
@@ -528,11 +528,14 @@ def site_dict(site) -> dict:
 
 
 def logo_path(site) -> str | None:
-    """Storage name of the uploaded logo (resolved through storage, so S3 works too)."""
+    """Return the uploaded logo or the bundled Mambo logo for branded documents."""
     try:
-        return site.logo.name if site.logo else None
+        if site.logo:
+            return site.logo.name
     except Exception:
-        return None
+        pass
+    fallback = Path(__file__).resolve().parent / "static" / "core" / "mambo-logo.png"
+    return str(fallback) if fallback.is_file() else None
 
 
 __all__ = [

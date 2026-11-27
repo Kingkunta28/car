@@ -43,7 +43,7 @@ services:
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
-        value: Rafiki Car Hire <bookings@rafikicarhire.com>
+        value: Mambo Car Hire <bookings@rafikicarhire.com>
       - key: OWNER_NOTIFICATION_EMAIL
         sync: false
       - key: PAYMENT_GATEWAYS_ENABLED

@@ -267,7 +267,7 @@ def render_booking_dossier(booking) -> bytes:
     contact = " · ".join(x for x in (site.get("business_phone"), site.get("business_email"), site.get("website")) if x)
     if contact:
         story += [Spacer(1, 6 * mm), p(esc(contact), "small")]
-    story += [Spacer(1, 12 * mm), p("RAFIKI CAR HIRE", "brand"), p("DRIVE ZANZIBAR WITH CONFIDENCE", "tagline")]
+    story += [Spacer(1, 12 * mm), p("MAMBO CAR HIRE", "brand"), p("DRIVE ZANZIBAR WITH CONFIDENCE", "tagline")]
     return build_pdf(story, title=f"Internal dossier {booking.booking_reference}", author=site["business_name"],
                      footer=contact, footer_note="CONFIDENTIAL · STAFF ACCESS ONLY")
 

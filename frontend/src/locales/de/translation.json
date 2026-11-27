@@ -16,7 +16,7 @@
     "mobile": "Mobile Navigation",
     "open": "Menü öffnen",
     "close": "Menü schließen",
-    "homeAria": "Rafiki Car Hire Startseite"
+    "homeAria": "Mambo Car Hire Startseite"
   },
   "actions": {
     "book": "Jetzt buchen",
@@ -149,7 +149,7 @@
     "fleet": "Die Flotte",
     "islandRoads": "Autos für die Straßen der Insel.",
     "delivery": "Übergabe und Rückgabe",
-    "why": "Warum Rafiki",
+    "why": "Warum Mambo",
     "steps": [
       {
         "title": "Fahrzeug auswählen",
@@ -192,7 +192,7 @@
     "airportText": "Wir erwarten Sie am Ankunftsbereich mit dem bereitstehenden Auto.",
     "townText": "Hotels und Gästehäuser in und um Stone Town.",
     "outsideText": "Hotels und Villen auf Sansibar; Gebühren gelten je Fahrt außerhalb der Zone.",
-    "whyTitle": "Rafiki bedeutet Freund. Das ist unser Anspruch.",
+    "whyTitle": "Ein herzliches Willkommen auf der Insel, bei jeder Fahrt.",
     "paperwork": "Ihre Unterlagen, sorgfältig bearbeitet.",
     "paperworkText": "Nach der Buchung erhalten Sie eine detaillierte PDF-Rechnung. Für jede bestätigte Zahlung gibt es eine Quittung; Änderungen erhalten eine neue Rechnung.",
     "privateDocs": "Ihre Dokumente bleiben privat",
@@ -244,9 +244,9 @@
       }
     ],
     "beachAlt": "Türkises Wasser und weißer Sand an der Küste Sansibars",
-    "heroCarAlt": "Schwarzer Toyota Land Cruiser Prado zur Miete auf Sansibar von Rafiki Car Hire",
+    "heroCarAlt": "Schwarzer Toyota Land Cruiser Prado zur Miete auf Sansibar von Mambo Car Hire",
     "dayUnit": "Tag",
-    "statsLabel": "Rafiki auf einen Blick",
+    "statsLabel": "Mambo auf einen Blick",
     "sampleInvoiceLabel": "RECHNUNG",
     "sampleRental": "Miete · 4 Tage",
     "samplePickup": "Abholung · Nungwi",

@@ -203,7 +203,7 @@ def render_invoice_pdf(snap: dict, logo: str | None = None) -> bytes:
             if trip.get(key):
                 story.append(p(f"<b>{label}</b> · {esc(trip[key])}", "body"))
     story += [Spacer(1, 10 * mm), p("This is a booking invoice and is not necessarily proof of payment.", "small"),
-              Spacer(1, 14 * mm), p("RAFIKI CAR HIRE", "brand"), p("DRIVE ZANZIBAR WITH CONFIDENCE.", "tagline")]
+              Spacer(1, 14 * mm), p("MAMBO CAR HIRE", "brand"), p("DRIVE ZANZIBAR WITH CONFIDENCE.", "tagline")]
     footer = " · ".join(x for x in (site.get("business_phone"), site.get("business_email"), site.get("website")) if x)
     return build_pdf(story, title=f'Invoice {snap["invoice_number"]}', author=site["business_name"],
-                     footer=footer, footer_note="Thank you for choosing Rafiki Car Hire · Drive Zanzibar with Confidence.")
+                     footer=footer, footer_note="Thank you for choosing Mambo Car Hire · Drive Zanzibar with Confidence.")

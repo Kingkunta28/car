@@ -6,7 +6,7 @@ export const businessInfo = Object.freeze({
 });
 
 export function getBusinessInfo(site) {
-  const businessName = site?.business_name?.trim() || "Rafiki Car Hire";
+  const businessName = site?.business_name?.trim() || "Mambo Car Hire";
   const address = businessInfo.location;
   const phone = businessInfo.phone;
   const whatsappNumber = businessInfo.whatsapp;

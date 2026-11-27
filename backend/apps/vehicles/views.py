@@ -149,7 +149,7 @@ class AdminVehicleViewSet(viewsets.ModelViewSet):
         s = VehicleImageUploadSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         start = (v.images.order_by("-display_order").values_list("display_order", flat=True).first() or 0) + 1
-        alt = s.validated_data.get("alt_text") or f"{v.brand} {v.model} — Rafiki Car Hire Zanzibar"
+        alt = s.validated_data.get("alt_text") or f"{v.brand} {v.model} — Mambo Car Hire Zanzibar"
         with transaction.atomic():
             created = [VehicleImage.objects.create(vehicle=v, image=f, alt_text=alt, display_order=start + i)
                        for i, f in enumerate(s.validated_data["images"])]

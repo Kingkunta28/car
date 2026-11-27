@@ -92,7 +92,7 @@ if not database_url:
     raise RuntimeError("Set DATABASE_URL to the direct Neon PostgreSQL URL; SQLite is not supported.")
 DATABASES = {"default": env.db_url_config(database_url)}
 if not DATABASES["default"]["ENGINE"].endswith("postgresql"):
-    raise RuntimeError("Rafiki requires Neon PostgreSQL; SQLite is not supported.")
+    raise RuntimeError("Mambo requires Neon PostgreSQL; SQLite is not supported.")
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 
@@ -236,7 +236,7 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 EMAIL_TIMEOUT = 20
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Rafiki Car Hire <bookings@localhost>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mambo Car Hire <bookings@localhost>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 NOTIFICATION_MAX_ATTEMPTS = env.int("NOTIFICATION_MAX_ATTEMPTS", default=6)
 

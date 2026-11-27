@@ -27,7 +27,7 @@ export default function Confirmation() {
   const bookingReference = routeReference || state?.booking_reference;
   const business = getBusinessInfo();
   const confirmationWhatsApp = whatsappLink(business.whatsappNumber,
-    `Hello Rafiki Car Hire, I have a question about booking ${bookingReference || ""}.`);
+    `Hello Mambo Car Hire, I have a question about booking ${bookingReference || ""}.`);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [confirmationBusy, setConfirmationBusy] = useState(false);

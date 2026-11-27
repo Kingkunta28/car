@@ -16,7 +16,7 @@
     "mobile": "Navigazione mobile",
     "open": "Apri menu",
     "close": "Chiudi menu",
-    "homeAria": "Home di Rafiki Car Hire"
+    "homeAria": "Home di Mambo Car Hire"
   },
   "actions": {
     "book": "Prenota ora",
@@ -149,7 +149,7 @@
     "fleet": "La flotta",
     "islandRoads": "Auto scelte per le strade dell'isola.",
     "delivery": "Consegna e ritiro",
-    "why": "Perché Rafiki",
+    "why": "Perché Mambo",
     "steps": [
       {
         "title": "Scegli l’auto",
@@ -192,7 +192,7 @@
     "airportText": "Ti aspettiamo agli arrivi con l'auto pronta.",
     "townText": "Hotel e pensioni a Stone Town e dintorni.",
     "outsideText": "Hotel e ville in tutta Zanzibar; si applicano costi per ogni tratta fuori zona.",
-    "whyTitle": "Rafiki significa amico: questo è il nostro standard.",
+    "whyTitle": "Un caloroso benvenuto sull’isola, a ogni viaggio.",
     "paperwork": "Gestiamo con cura i tuoi documenti.",
     "paperworkText": "Ricevi una fattura PDF dettagliata dopo la prenotazione. Ogni pagamento verificato ha una ricevuta; le modifiche generano una fattura aggiornata.",
     "privateDocs": "I documenti restano privati",
@@ -244,9 +244,9 @@
       }
     ],
     "beachAlt": "Acqua turchese e sabbia bianca sulla costa di Zanzibar",
-    "heroCarAlt": "Toyota Land Cruiser Prado nero a noleggio a Zanzibar con Rafiki Car Hire",
+    "heroCarAlt": "Toyota Land Cruiser Prado nero a noleggio a Zanzibar con Mambo Car Hire",
     "dayUnit": "giorno",
-    "statsLabel": "Rafiki in breve",
+    "statsLabel": "Mambo in breve",
     "sampleInvoiceLabel": "FATTURA",
     "sampleRental": "Noleggio · 4 giorni",
     "samplePickup": "Ritiro · Nungwi",

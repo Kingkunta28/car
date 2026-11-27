@@ -7,7 +7,7 @@ import { cx, whatsappLink } from "../lib/format";
 import { getBusinessInfo } from "../data/businessInfo";
 import { Button } from "./ui";
 import ErrorBoundary from "./ErrorBoundary";
-import logoMark from "../assets/logo-mark.webp";
+import mamboLogo from "../images/mambo-logo.webp";
 import i18n, { LANGUAGES } from "../i18n";
 
 const NAV = [
@@ -33,18 +33,15 @@ function LanguageSelect({ overHero = false, disabled = false }) {
   );
 }
 
-// Brand lock-up: the Rafiki emblem (on its own white tile, so it reads on dark and
-// light backgrounds) + the wordmark. The full badge logo is used in the footer and on PDFs.
-export function Logo({ light = false, compact = false, mark = true }) {
+// Pair the Mambo badge with a crisp text wordmark on every branded navigation shell.
+export function Logo({ light = false, compact = false }) {
   return (
     <span className="inline-flex items-center gap-2.5">
-      {mark && (
-        <span className="grid h-11 w-[78px] shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_4px_14px_-6px_rgb(0_0_0/0.35)] ring-1 ring-black/5">
-          <img src={logoMark} alt="" width="594" height="320" className="h-full w-full object-cover" />
-        </span>
-      )}
+      <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white shadow-[0_4px_14px_-6px_rgb(0_0_0/0.35)] ring-1 ring-black/5">
+        <img src={mamboLogo} alt="" width="640" height="640" className="h-full w-full object-contain" />
+      </span>
       <span className={cx("font-display text-[1.35rem] font-extrabold leading-none tracking-[0.06em]", light ? "text-white" : "text-navy-900")}>
-        RAFIKI<span className="text-orange-500">.</span>
+        MAMBO<span className="text-orange-500">.</span>
         {!compact && <span className={cx("mt-1 block text-[0.58rem] font-semibold tracking-[0.32em]", light ? "text-white/60" : "text-muted")}>CAR HIRE</span>}
       </span>
     </span>
@@ -111,7 +108,7 @@ function Header() {
       overHero ? "border-b border-transparent bg-transparent" : "border-b border-line/70 bg-white/85 shadow-[0_1px_0_rgb(11_31_58/0.02)] backdrop-blur-xl")}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">{t("nav.skip")}</a>
       <div className="container-x flex h-[76px] items-center justify-between gap-3 sm:gap-6">
-        <Link to="/" aria-label={t("nav.homeAria")} className="relative z-10 shrink-0"><Logo light={overHero} site={site} /></Link>
+        <Link to="/" aria-label={t("nav.homeAria")} className="relative z-10 shrink-0"><Logo light={overHero} /></Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label={t("nav.main")}>
           {NAV.map((m) => (
             <NavLink key={m.to} to={m.to} end={m.end} className={({ isActive }) => cx(
@@ -153,7 +150,7 @@ function Header() {
             <LanguageSelect disabled={!mobile} />
             <Button to="/book" size="md" className="w-full" icon={CalendarCheck} tabIndex={mobile ? 0 : -1} onClick={() => setMobile(false)}>{t("nav.book")}</Button>
             {whatsappLink(business.whatsappNumber) && (
-              <Button href={whatsappLink(business.whatsappNumber, "Hello Rafiki Car Hire!")} target="_blank" rel="noopener noreferrer"
+              <Button href={whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire!")} target="_blank" rel="noopener noreferrer"
                 variant="whatsapp" size="md" className="w-full" icon={MessageCircle} tabIndex={mobile ? 0 : -1} onClick={() => setMobile(false)}>
                 {t("actions.whatsapp")}
               </Button>
@@ -230,7 +227,7 @@ function Footer() {
   const { t } = useTranslation();
   const { data: site } = useSite();
   const business = getBusinessInfo(site);
-  const wa = whatsappLink(business.whatsappNumber, "Hello Rafiki Car Hire, I'd like to ask about renting a car.");
+  const wa = whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire, I'd like to ask about renting a car.");
   const year = new Date().getFullYear();
   const name = business.businessName;
   return (
@@ -246,7 +243,11 @@ function Footer() {
                 <span className="block rounded-2xl bg-white p-2.5 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]">
                   <img src={site.logo_url} alt={`${name} logo`} width="760" height="582" loading="lazy" className="h-20 w-auto" />
                 </span>
-              ) : <Logo light />}
+              ) : (
+                <span className="block rounded-2xl bg-white p-2.5 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]">
+                  <img src={mamboLogo} alt={`${name} logo`} width="640" height="640" loading="lazy" className="h-28 w-28 object-contain" />
+                </span>
+              )}
             </Link>
             <p className="mt-6 max-w-xs text-[15px] leading-relaxed">
               {t("footer.discover")}
@@ -308,7 +309,7 @@ function WhatsAppFab() {
   const { data: site } = useSite();
   const { pathname } = useLocation();
   const business = getBusinessInfo(site);
-  const href = whatsappLink(business.whatsappNumber, "Hello Rafiki Car Hire, I have a question about car hire.");
+  const href = whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire, I have a question about car hire.");
   if (!href || pathname.startsWith("/book") || pathname.startsWith("/fleet/")) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t("footer.chat")}

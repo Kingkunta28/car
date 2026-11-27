@@ -156,7 +156,7 @@ class GuestBookingConfirmationDownloadView(APIView):
         voucher = ensure_voucher(booking)
         as_attachment = request.query_params.get("inline") != "1"
         response = private_file_response(
-            voucher, f"Rafiki-Booking-{booking.booking_reference}.pdf", as_attachment=as_attachment,
+            voucher, f"Mambo-Booking-{booking.booking_reference}.pdf", as_attachment=as_attachment,
         )
         response["X-Content-Type-Options"] = "nosniff"
         return response
@@ -278,7 +278,7 @@ class AdminBookingViewSet(viewsets.ReadOnlyModelViewSet):
         audit("dossier.downloaded", actor=request.user, target=booking, request=request,
               summary=f"Private booking dossier downloaded for {booking.booking_reference}")
         return private_file_response(dossier.pdf_file,
-                                     f"Rafiki-Internal-Dossier-{booking.booking_reference}.pdf")
+                                     f"Mambo-Internal-Dossier-{booking.booking_reference}.pdf")
 
     @action(detail=True, methods=["post"], url_path=r"documents/(?P<doc_id>[0-9a-f-]+)/verify")
     def document_verify(self, request, pk=None, doc_id=None):

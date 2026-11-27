@@ -44,7 +44,7 @@ class SiteSettings(models.Model):
     "Brevo SMTP — configured on Render".
     """
 
-    business_name = models.CharField(max_length=120, default="Rafiki Car Hire")
+    business_name = models.CharField(max_length=120, default="Mambo Car Hire")
     tagline = models.CharField(max_length=160, default="Drive Zanzibar with Confidence.")
     business_email = models.EmailField(blank=True)
     business_phone = models.CharField(max_length=40, blank=True, default="+255 715 518 980")
@@ -62,7 +62,7 @@ class SiteSettings(models.Model):
     owner_notification_email = models.EmailField(
         blank=True, help_text="Where new booking and payment alerts are sent. Falls back to the environment setting.",
     )
-    invoice_footer = models.TextField(blank=True, default="Thank you for choosing Rafiki Car Hire.")
+    invoice_footer = models.TextField(blank=True, default="Thank you for choosing Mambo Car Hire.")
     invoice_terms = models.TextField(
         blank=True,
         default=(

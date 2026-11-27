@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import connection
 from django.http import HttpResponse
+from django.templatetags.static import static
 from django.utils import timezone
 from rest_framework import serializers, status, viewsets
 from rest_framework.permissions import AllowAny
@@ -28,7 +29,15 @@ class PublicSiteSerializer(serializers.ModelSerializer):
         return f.url if f else None
 
     def get_logo_url(self, obj):
-        return self._url(obj.logo)
+        if obj.logo:
+            return self._url(obj.logo)
+        try:
+            url = static("core/mambo-logo.png")
+        except ValueError:
+            # Local development may not have a staticfiles manifest yet.
+            url = f"{settings.STATIC_URL.rstrip('/')}/core/mambo-logo.png"
+        request = self.context.get("request")
+        return request.build_absolute_uri(url) if request else url
 
     def get_hero_image_url(self, obj):
         return self._url(obj.hero_image)

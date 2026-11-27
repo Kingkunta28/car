@@ -13,7 +13,7 @@ export default function Overview() {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   return (
     <>
-      <PageHeader title={`Karibu, ${user.full_name.split(" ")[0]}`} subtitle="Here's what's happening at Rafiki Car Hire today." />
+      <PageHeader title={`Karibu, ${user.full_name.split(" ")[0]}`} subtitle="Here's what's happening at Mambo Car Hire today." />
       {isLoading ? <TableSkeleton /> : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">

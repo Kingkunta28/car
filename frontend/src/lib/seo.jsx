@@ -2,10 +2,10 @@ import { LANGUAGES } from "../i18n";
 import { getBusinessInfo } from "../data/businessInfo";
 // React 19 hoists <title>, <meta> and <link> rendered anywhere into <head>.
 const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://car-lovat-two.vercel.app").replace(/\/$/, "");
-const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
+const DEFAULT_IMAGE = `${SITE_URL}/mambo-og-image.jpg`;
 
 export function Seo({ title, description, path = "", image, noindex = false, jsonLd }) {
-  const fullTitle = title ? `${title} | Rafiki Car Hire Zanzibar` : "Car Hire Zanzibar | Rafiki Car Hire";
+  const fullTitle = title ? `${title} | Mambo Car Hire Zanzibar` : "Car Hire Zanzibar | Mambo Car Hire";
   const url = `${SITE_URL}${path}`;
   return (
     <>
@@ -15,12 +15,13 @@ export function Seo({ title, description, path = "", image, noindex = false, jso
       {LANGUAGES.map(({ code }) => <link key={code} rel="alternate" hrefLang={code} href={`${url}${url.includes("?") ? "&" : "?"}lang=${code}`} />)}
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="Rafiki Car Hire" />
+      <meta property="og:site_name" content="Mambo Car Hire" />
       <meta property="og:title" content={fullTitle} />
       {description && <meta property="og:description" content={description} />}
       <meta property="og:url" content={url} />
       <meta property="og:image" content={image || DEFAULT_IMAGE} />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={image || DEFAULT_IMAGE} />
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
     </>
   );

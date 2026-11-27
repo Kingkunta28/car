@@ -59,7 +59,7 @@ class Invoice(UUIDModel):
 
     @property
     def filename(self):
-        return f"Rafiki-Car-Hire-Invoice-{self.invoice_number}.pdf"
+        return f"Mambo-Car-Hire-Invoice-{self.invoice_number}.pdf"
 
 
 class InvoiceItem(models.Model):

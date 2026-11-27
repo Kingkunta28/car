@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 SPEC = {
     T.BOOKING_SUBMITTED_GUEST: ("Booking request received — {ref}", "booking_submitted_guest", True, "invoice"),
     T.BOOKING_SUBMITTED_OWNER: ("New booking {ref} — {name} — ${total}", "booking_submitted_owner", False, "invoice"),
-    T.INVOICE_GUEST: ("Your invoice {invoice} — Rafiki Car Hire", "invoice_guest", True, "invoice"),
+    T.INVOICE_GUEST: ("Your invoice {invoice} — Mambo Car Hire", "invoice_guest", True, "invoice"),
     T.INVOICE_OWNER: ("Invoice {invoice} issued for {ref}", "invoice_owner", False, "invoice"),
     T.BOOKING_CONFIRMED: ("Your booking {ref} is confirmed", "booking_confirmed", True, None),
     T.BOOKING_REJECTED: ("Update on your booking request {ref}", "booking_rejected", False, None),

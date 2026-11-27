@@ -44,7 +44,7 @@ for (const { language, keys } of keysets.slice(1)) {
 const hardcoded = [];
 // Brand terms and the standard document-format abbreviation are intentionally
 // shared across locales, so they are not translation omissions.
-const intentionallyUntranslated = new Set(["RAFIKI", "CAR HIRE", "PDF"]);
+const intentionallyUntranslated = new Set(["MAMBO", "CAR HIRE", "PDF"]);
 const shouldAuditText = (value) => /\p{L}{3}/u.test(value)
   && !intentionallyUntranslated.has(value.replace(/[.:]/g, "").trim());
 const visit = (directory) => {

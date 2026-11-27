@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.staticfiles.finders import find
 from django.core.management.base import BaseCommand
 
 from apps.accounts.models import AdminUser
@@ -18,7 +19,7 @@ class Command(BaseCommand):
             ("WhatsApp number", bool(site.whatsapp_number)),
             ("Owner notification email", bool(site.owner_email)),
             ("Manual payment instructions", bool(site.payment_instructions)),
-            ("Logo uploaded", bool(site.logo)),
+            ("Brand logo available", bool(site.logo) or bool(find("core/mambo-logo.png"))),
             ("SMTP configured", bool(settings.EMAIL_HOST) or "console" in settings.EMAIL_BACKEND),
             ("Online payment gateway configured", bool(available_gateways())),
             ("At least one admin user", AdminUser.objects.filter(is_active=True).exists()),

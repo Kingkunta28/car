@@ -139,4 +139,4 @@ class Receipt(UUIDModel):
 
     @property
     def filename(self):
-        return f"Rafiki-Car-Hire-Receipt-{self.receipt_number}.pdf"
+        return f"Mambo-Car-Hire-Receipt-{self.receipt_number}.pdf"

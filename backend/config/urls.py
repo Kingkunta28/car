@@ -74,5 +74,5 @@ urlpatterns = [
 if settings.DEBUG or getattr(settings, "SERVE_LOCAL_MEDIA", False):
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
-admin.site.site_header = "Rafiki Car Hire — system administration"
-admin.site.site_title = "Rafiki Car Hire"
+admin.site.site_header = "Mambo Car Hire — system administration"
+admin.site.site_title = "Mambo Car Hire"

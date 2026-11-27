@@ -1,4 +1,4 @@
-"""Import the Rafiki fleet and brand images from frontend/src/images.
+"""Import the Mambo fleet and brand images from frontend/src/images.
 
     python manage.py import_fleet            # create missing vehicles (safe to re-run)
     python manage.py import_fleet --update   # also refresh specs/prices of existing ones
@@ -9,8 +9,8 @@ Rules:
 * Photos are converted to optimised WebP (max 1600px wide) before storage.
 * The Land Cruiser Prado photo is "Toyota Land Cruiser.png" (transparent cut-out) placed on the
   fleet's light studio background, saved as Toyota Land Cruiser.png.
-* Prices, years, seats, transmission and fuel are copied from the current Rafiki
-  website (kingkunta28.github.io/ZanCarRental). The two Prado Classic / Escudo
+* Prices, years, seats, transmission and fuel follow the original online fleet
+  catalogue (kingkunta28.github.io/ZanCarRental). The two Prado Classic / Escudo
   Grand Vitara rates are not listed there and remain estimates.
 """
 from decimal import Decimal
@@ -102,7 +102,7 @@ def _webp(path: Path, max_w=1600) -> bytes:
 
 
 class Command(BaseCommand):
-    help = "Import the Rafiki fleet (one unique photo per car) and brand images from frontend/src/images."
+    help = "Import the Mambo fleet (one unique photo per car) and brand images from frontend/src/images."
 
     def add_arguments(self, parser):
         parser.add_argument("--update", action="store_true", help="Refresh specs/prices of vehicles that already exist.")
@@ -154,7 +154,7 @@ class Command(BaseCommand):
                 image_row = vehicle.images.first()
                 if image_row is None:
                     img = VehicleImage(vehicle=vehicle, display_order=0,
-                                       alt_text=f"{vehicle.brand} {vehicle.model} for hire in Zanzibar — Rafiki Car Hire")
+                                       alt_text=f"{vehicle.brand} {vehicle.model} for hire in Zanzibar — Mambo Car Hire")
                     img.image.save(f"{slug}.webp", ContentFile(_webp(path)), save=True)
                 elif not image_row.image.storage.exists(image_row.image.name):
                     image_row.image.save(f"{slug}.webp", ContentFile(_webp(path)), save=True)
@@ -163,9 +163,9 @@ class Command(BaseCommand):
             site = SiteSettings.load()
             if not site.hero_image and (IMAGES / "hero.webp").exists():
                 site.hero_image.save("hero.webp", ContentFile(_webp(IMAGES / "hero.webp", 2400)), save=False)
-            if not site.logo and (IMAGES / "logo.webp").exists():
+            if not site.logo and (IMAGES / "logo.png").exists():
                 buf = BytesIO()
-                Image.open(IMAGES / "logo.webp").convert("RGB").save(buf, "PNG", optimize=True)
+                Image.open(IMAGES / "logo.png").convert("RGB").save(buf, "PNG", optimize=True)
                 site.logo.save("logo.png", ContentFile(buf.getvalue()), save=False)
             site.save()
 

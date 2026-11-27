@@ -85,7 +85,7 @@ class PesapalGateway(PaymentGateway):
             "id": payment.payment_reference,
             "currency": payment.currency,
             "amount": float(payment.amount),
-            "description": f"Rafiki Car Hire booking {booking.booking_reference}"[:100],
+            "description": f"Mambo Car Hire booking {booking.booking_reference}"[:100],
             "callback_url": callback_url,
             "cancellation_url": cancellation_url,
             "notification_id": settings.PESAPAL_IPN_ID,

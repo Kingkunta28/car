@@ -12,7 +12,7 @@ def _digits(number: str) -> str:
 def booking_summary_text(b) -> str:
     extras = ", ".join(f"{e.service_name} x{e.quantity}" for e in b.extras.all()) or "None"
     lines = [
-        f"*Rafiki Car Hire booking {b.booking_reference}*",
+        f"*Mambo Car Hire booking {b.booking_reference}*",
         f"Name: {b.customer.full_name}",
         f"Vehicle: {b.vehicle_name}",
         f"Pickup: {b.pickup_date:%d %b %Y} {b.pickup_time:%H:%M} — {b.location_label('pickup')}",
@@ -37,7 +37,7 @@ def guest_chat_url(b) -> str | None:
     number = _digits(b.customer.phone)
     if len(number) < 8:
         return None
-    text = f"Hello {b.customer.full_name.split()[0]}, this is Rafiki Car Hire about your booking {b.booking_reference}."
+    text = f"Hello {b.customer.full_name.split()[0]}, this is Mambo Car Hire about your booking {b.booking_reference}."
     return f"https://wa.me/{number}?text={quote(text)}"
 
 

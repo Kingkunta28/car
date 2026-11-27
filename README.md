@@ -1,8 +1,8 @@
-# Rafiki Car Hire 2.0
+# Mambo Car Hire 2.0
 
 *Drive Zanzibar with Confidence.*
 
-This is the car rental and booking management platform for Rafiki Car Hire in Zanzibar, Tanzania. It has four parts:
+This is the car rental and booking management platform for Mambo Car Hire in Zanzibar, Tanzania. It has four parts:
 
 - a public website for guests;
 - a booking system where Django calculates every price on the server;

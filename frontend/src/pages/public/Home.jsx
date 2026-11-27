@@ -277,7 +277,7 @@ function Bento({ options }) {
               </div>
               {/* Invoice motif */}
               <div className="animate-float w-full max-w-[230px] rotate-2 rounded-2xl bg-white p-4 text-ink shadow-2xl sm:w-[230px]" aria-hidden>
-                <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">RAFIKI<span className="text-orange-500">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
+                <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">MAMBO<span className="text-orange-500">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
                 <div className="mt-3 h-px bg-orange-500" />
                 {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "25.00"], [t("home.sampleBabySeats"), "120.00"]].map(([a, b]) => (
                   <div key={a} className="mt-2 flex justify-between text-[11px]"><span className="text-muted">{a}</span><span className="tabular-nums">${b}</span></div>
@@ -485,7 +485,7 @@ export default function Home() {
       <Destinations />
       <Testimonials items={testimonials.data} />
       <Faq list={faqList} />
-      <FinalCta wa={wa ? whatsappLink(business.whatsappNumber, "Hello Rafiki Car Hire! I would like to book a car.") : null} />
+      <FinalCta wa={wa ? whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire! I would like to book a car.") : null} />
     </div>
   );
 }

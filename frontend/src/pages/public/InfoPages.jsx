@@ -62,7 +62,7 @@ export function Contact() {
   const business = getBusinessInfo(site);
   const [f, setF] = useState({ name: "", email: "", phone: "", subject: "", message: "", website: "" });
   const [state, setState] = useState({ busy: false, done: false, error: null, fields: {} });
-  const wa = whatsappLink(business.whatsappNumber, "Hello Rafiki Car Hire!");
+  const wa = whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire!");
   const submit = async (e) => {
     e.preventDefault();
     setState({ busy: true, done: false, error: null, fields: {} });
@@ -197,7 +197,7 @@ export function Privacy() {
   const business = getBusinessInfo(site);
   return (
     <Legal title={t("footer.privacy")} path="/privacy" updated={fmtDate("2026-11-01", { month: "long", year: "numeric" })} description={t("footer.privacy")}>
-      <section><h2>{t("info.privacy.whoTitle")}</h2><p>{t("info.privacy.whoBody", { company: site?.business_name || "Rafiki Car Hire" })}</p></section>
+      <section><h2>{t("info.privacy.whoTitle")}</h2><p>{t("info.privacy.whoBody", { company: site?.business_name || "Mambo Car Hire" })}</p></section>
       <section><h2>{t("info.privacy.collectTitle")}</h2><ul>
         <li>{t("info.privacy.contactDetails")}</li>
         <li>{t("info.privacy.bookingDetails")}</li>

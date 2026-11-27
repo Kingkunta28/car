@@ -37,7 +37,7 @@ export default function ManageBooking() {
   const [confirmationBusy, setConfirmationBusy] = useState(false);
   const { data: site } = useSite();
   const business = getBusinessInfo(site);
-  const wa = whatsappLink(business.whatsappNumber, `Hello Rafiki Car Hire, I need a new link for my booking ${guest?.reference || ""}.`);
+  const wa = whatsappLink(business.whatsappNumber, `Hello Mambo Car Hire, I need a new link for my booking ${guest?.reference || ""}.`);
   const q = useQuery({
     queryKey: ["guest-booking", guest?.reference], enabled: !!guest, retry: false,
     queryFn: () => api.get("/bookings/track/", { guest }),
@@ -66,7 +66,7 @@ export default function ManageBooking() {
   }
 
   const b = q.data;
-  const bookingWhatsApp = whatsappLink(business.whatsappNumber, `Hello Rafiki Car Hire, I have a question about booking ${b.booking_reference}.`);
+  const bookingWhatsApp = whatsappLink(business.whatsappNumber, `Hello Mambo Car Hire, I have a question about booking ${b.booking_reference}.`);
   const dl = async (path, params, name) => {
     try { await download(path, { guest, params }, name); } catch (e) { toast(e.message, "error"); }
   };
