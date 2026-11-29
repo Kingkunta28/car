@@ -5,9 +5,9 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Info, Loader2, X, XCircle } fr
 import { cx, STATUS_TONES } from "../../lib/format";
 
 const BTN = {
-  primary: "bg-orange-500 text-navy-950 hover:bg-orange-400 shadow-[0_8px_20px_-8px_rgb(242_140_40/0.6)] hover:shadow-[var(--shadow-glow)]",
-  navy: "bg-navy-900 text-white hover:bg-navy-800 shadow-[0_8px_20px_-10px_rgb(11_31_58/0.6)]",
-  glass: "border border-white/20 bg-white/10 text-white backdrop-blur-md hover:bg-white/20",
+  primary: "bg-orange-400 text-navy-950 shadow-[0_10px_24px_-14px_rgb(253_102_3/0.75)] hover:bg-orange-300 active:bg-orange-500",
+  navy: "bg-navy-900 text-white hover:bg-navy-800 shadow-[0_8px_20px_-10px_rgb(7_23_67/0.6)]",
+  glass: "border border-white/25 bg-white/10 text-white backdrop-blur-md hover:border-white/50 hover:bg-white/20",
   outlineLight: "border border-white/45 text-white hover:border-white hover:bg-white hover:text-navy-900",
   outline: "border border-line bg-white text-navy-900 hover:border-navy-600 hover:bg-navy-50",
   ghost: "text-navy-900 hover:bg-navy-50",
@@ -15,14 +15,16 @@ const BTN = {
   danger: "bg-red-600 text-white hover:bg-red-700",
   whatsapp: "bg-[#1FAF38] text-white hover:bg-[#189a30]",
 };
-const SIZE = { sm: "h-10 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-[52px] px-7 text-base" };
+const SIZE = { sm: "min-h-11 px-4 text-sm", md: "min-h-11 px-5 text-[15px]", lg: "min-h-[52px] px-7 text-base" };
 
-export function Button({ variant = "primary", size = "md", to, href, loading, className, children, icon: Icon, arrow, ...rest }) {
+export function Button({ variant = "primary", size = "md", to, href, loading, className, children, icon: Icon, arrow, magnetic, ...rest }) {
   const cls = cx(
     "group inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-300 ease-[var(--ease-out-soft)]",
     "disabled:cursor-not-allowed disabled:opacity-55 active:scale-[0.98] select-none whitespace-nowrap",
+    magnetic && "will-change-transform hover:shadow-[var(--shadow-glow)]",
     BTN[variant], SIZE[size], className,
   );
+  if (magnetic) rest["data-magnetic"] = "";
   const content = (
     <>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : Icon && <Icon className="size-4" aria-hidden />}
@@ -35,14 +37,15 @@ export function Button({ variant = "primary", size = "md", to, href, loading, cl
   return <button className={cls} disabled={loading || rest.disabled} {...rest}>{content}</button>;
 }
 
+// Status tones use only the logo palette; red is kept solely for failure states.
 const TONE = {
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  amber: "bg-amber-50 text-amber-800 ring-amber-600/25",
+  green: "bg-navy-600 text-white ring-navy-600",
+  amber: "bg-gold-300/25 text-navy-900 ring-gold-400/60",
   red: "bg-red-50 text-red-700 ring-red-600/20",
-  blue: "bg-sky-50 text-sky-800 ring-sky-600/20",
-  navy: "bg-navy-50 text-navy-800 ring-navy-600/20",
-  slate: "bg-slate-100 text-slate-700 ring-slate-500/20",
-  orange: "bg-orange-50 text-orange-600 ring-orange-500/30",
+  blue: "bg-navy-100 text-navy-800 ring-navy-600/30",
+  navy: "bg-navy-900 text-white ring-navy-900",
+  slate: "bg-sand-100 text-muted ring-navy-900/10",
+  orange: "bg-orange-100 text-navy-900 ring-orange-400/40",
 };
 
 export function Badge({ tone = "slate", status, children, className }) {
@@ -112,7 +115,7 @@ export function ErrorState({ error, onRetry, title = "Something went wrong" }) {
 export function Alert({ tone = "info", title, children, className }) {
   const map = {
     info: ["bg-navy-50 border-navy-100 text-navy-900", Info],
-    success: ["bg-emerald-50 border-emerald-200 text-emerald-900", CheckCircle2],
+    success: ["bg-white border-navy-600 text-navy-900", CheckCircle2],
     warning: ["bg-orange-50 border-orange-100 text-navy-900", AlertTriangle],
     error: ["bg-red-50 border-red-200 text-red-900", XCircle],
   };
@@ -146,12 +149,12 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }) {
         <div className="flex max-h-[85vh] flex-col">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <button onClick={onClose} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-slate-100" aria-label={t("ui.close")}>
+      <button onClick={onClose} className="grid size-11 place-items-center rounded-lg text-muted hover:bg-sand-100" aria-label={t("ui.close")}>
               <X className="size-5" />
             </button>
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-slate-50 px-5 py-3">{footer}</div>}
+          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-sand-50 px-5 py-3">{footer}</div>}
         </div>
       )}
     </dialog>

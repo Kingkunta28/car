@@ -44,26 +44,32 @@ class PricingEngineTests(TestCase):
         self.assertEqual(q.pickup_fee + q.return_fee, Decimal("25.00"))
         self.assertEqual(q.grand_total, Decimal("175.00"))
 
-    def test_baby_seat_is_per_seat_per_booking_not_per_day(self):
-        q = self.q(days=7, extras={"baby_seat": 1})
-        self.assertEqual(q.extras_total, Decimal("60.00"))  # 1 × $60, regardless of 7 days
+    def test_baby_seat_is_five_dollars_per_seat_per_day(self):
+        q = self.q(days=3, extras={"baby_seat": 1})
+        self.assertEqual(q.extras_total, Decimal("15.00"))  # 1 seat × 3 days × $5
+        line = [l for l in q.lines if l.code == "baby_seat"][0]
+        self.assertEqual(line.unit_price, Decimal("5.00"))
+        self.assertEqual(line.quantity, 1)
+        self.assertEqual(line.pricing_type, "PER_UNIT_PER_DAY")
+        self.assertEqual(line.description, "Baby seat — 1 × 3 days")
+        self.assertEqual(line.name, "Baby seat")
 
-    def test_baby_seat_price_is_sixty_dollars_per_seat(self):
-        self.assertEqual(self.q(extras={"baby_seat": 1}).extras_total, Decimal("60.00"))
-        self.assertEqual(self.q(extras={"baby_seat": 2}).extras_total, Decimal("120.00"))
-        self.assertEqual(self.q(days=7, extras={"baby_seat": 3}).extras_total, Decimal("180.00"))
-        line = [l for l in self.q(extras={"baby_seat": 2}).lines if l.code == "baby_seat"][0]
-        self.assertEqual(line.unit_price, Decimal("60.00"))
+    def test_baby_seat_scales_with_days_and_seats(self):
+        self.assertEqual(self.q(days=1, extras={"baby_seat": 1}).extras_total, Decimal("5.00"))
+        self.assertEqual(self.q(days=7, extras={"baby_seat": 1}).extras_total, Decimal("35.00"))
+        self.assertEqual(self.q(days=3, extras={"baby_seat": 2}).extras_total, Decimal("30.00"))
+        # A started extra day is a rental day for the seat too.
+        self.assertEqual(self.q(days=2, hours=1, extras={"baby_seat": 1}).extras_total, Decimal("15.00"))
 
     def test_baby_seat_unit_price_remains_editable_in_service_configuration(self):
-        ExtraService.objects.filter(code="baby_seat").update(bulk_min_quantity=None, bulk_unit_price=None)
-        self.assertEqual(self.q(extras={"baby_seat": 2}).extras_total, Decimal("120.00"))
+        ExtraService.objects.filter(code="baby_seat").update(price=Decimal("6.00"))
+        self.assertEqual(self.q(days=3, extras={"baby_seat": 2}).extras_total, Decimal("36.00"))
 
     def test_baby_seat_volume_discount_is_not_applied(self):
         ExtraService.objects.filter(code="baby_seat").update(
-            bulk_min_quantity=2, bulk_unit_price=Decimal("50.00"),
+            bulk_min_quantity=2, bulk_unit_price=Decimal("1.00"),
         )
-        self.assertEqual(self.q(extras={"baby_seat": 2}).extras_total, Decimal("120.00"))
+        self.assertEqual(self.q(days=3, extras={"baby_seat": 2}).extras_total, Decimal("30.00"))
 
     def test_baby_seat_zero_quantity_ignored(self):
         self.assertEqual(self.q(extras={"baby_seat": 0}).extras_total, Decimal("0.00"))
@@ -77,12 +83,12 @@ class PricingEngineTests(TestCase):
 
     def test_full_combination(self):
         q = self.q(days=4, pickup="OUTSIDE_ZONE", ret="TOWN", extras={"baby_seat": 2, "driving_permit": 1})
-        # 4×50 + 25 delivery + 2×60 seats + 25 permit
-        self.assertEqual(q.grand_total, Decimal("370.00"))
+        # 4×50 + 25 delivery + 2 seats × 4 days × $5 + 25 permit
+        self.assertEqual(q.grand_total, Decimal("290.00"))
 
     def test_prices_come_from_database(self):
-        ExtraService.objects.filter(code="baby_seat").update(price=Decimal("65.00"))
-        self.assertEqual(self.q(extras={"baby_seat": 1}).extras_total, Decimal("65.00"))
+        ExtraService.objects.filter(code="baby_seat").update(price=Decimal("7.50"))
+        self.assertEqual(self.q(days=2, extras={"baby_seat": 1}).extras_total, Decimal("15.00"))
 
     def test_unknown_or_location_extra_rejected(self):
         for code in ("free_upgrade", ExtraService.OUTSIDE_ZONE):

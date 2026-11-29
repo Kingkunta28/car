@@ -88,7 +88,7 @@ class InvoiceTests(TestCase):
         self.assertEqual(original.total_amount, Decimal("165.00"))
         self.assertEqual(revised.invoice_number, f"{original.invoice_number}-R1")
         self.assertEqual(revised.supersedes, original)
-        self.assertEqual(revised.total_amount, Decimal("225.00"))
+        self.assertEqual(revised.total_amount, Decimal("180.00"))  # 165 + 1 seat × 3 days × $5
         self.assertEqual(Invoice.objects.filter(booking=b, invoice_status=InvoiceStatus.ISSUED).count(), 1)
         self.assertTrue(any("Revised" in m.subject for m in mail.outbox))
 

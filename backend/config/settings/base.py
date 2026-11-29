@@ -82,17 +82,28 @@ TEMPLATES = [
 ]
 
 # --------------------------------------------------------------------------
-# Database — PostgreSQL is required (exclusion constraints, range types).
+# Database — local development may use SQLite when no database URL is set.
+# Production and automated tests enforce PostgreSQL in prod.py and test.py.
 # --------------------------------------------------------------------------
-database_url = env(
-    "DATABASE_URL_POOLED",
-    default=env("DATABASE_URL", default=""),
-).strip()
-if not database_url:
-    raise RuntimeError("Set DATABASE_URL to the direct Neon PostgreSQL URL; SQLite is not supported.")
-DATABASES = {"default": env.db_url_config(database_url)}
-if not DATABASES["default"]["ENGINE"].endswith("postgresql"):
-    raise RuntimeError("Mambo requires Neon PostgreSQL; SQLite is not supported.")
+database_url = env("DATABASE_URL_POOLED", default="").strip() or env("DATABASE_URL", default="").strip()
+settings_module = env("DJANGO_SETTINGS_MODULE", default="config.settings.dev").strip()
+use_local_sqlite = settings_module == "config.settings.dev" and env.bool("DJANGO_USE_SQLITE", default=False)
+if use_local_sqlite or not database_url and settings_module == "config.settings.dev":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": Path(env("SQLITE_PATH", default=str(BASE_DIR / "db.sqlite3"))),
+        }
+    }
+elif not database_url:
+    if settings_module != "config.settings.test":
+        raise RuntimeError("Set DATABASE_URL to the direct PostgreSQL URL for non-local settings.")
+    # test.py replaces this temporary base config with its isolated test URL.
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
+else:
+    DATABASES = {"default": env.db_url_config(database_url)}
+    if not DATABASES["default"]["ENGINE"].endswith("postgresql"):
+        raise RuntimeError("Mambo requires PostgreSQL whenever a database URL is configured.")
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DB_CONN_MAX_AGE", default=60)
 DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 

@@ -60,7 +60,7 @@ class ExtraService(UUIDModel, TimeStampedModel):
 
     System rows (``is_system``) are created by migration and drive core rules:
       * outside_zone_delivery — charged once if pickup or return is outside the free zone
-      * baby_seat              — per seat, per booking
+      * baby_seat              — per seat, per day
       * driving_permit         — permit arrangement, requires documents
     """
 
@@ -74,7 +74,7 @@ class ExtraService(UUIDModel, TimeStampedModel):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     pricing_type = models.CharField(max_length=20, choices=PricingType.choices, default=PricingType.PER_BOOKING)
     max_quantity = models.PositiveSmallIntegerField(default=1)
-    # Optional volume price, e.g. baby seats: $60 each, or $50 each when taking 2 or more.
+    # Optional volume price for per-unit extras (never applied to baby seats).
     bulk_min_quantity = models.PositiveSmallIntegerField(null=True, blank=True)
     bulk_unit_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     requires_documents = models.BooleanField(default=False)

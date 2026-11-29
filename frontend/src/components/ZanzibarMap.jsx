@@ -45,23 +45,23 @@ export default function ZanzibarMap({ fee, variant = "full", className }) {
         aria-label={t("ui.mapLabel", { place: place.name })}>
         <defs>
           <radialGradient id="zm-sea" cx="50%" cy="45%" r="60%">
-            <stop offset="0%" stopColor={dark ? "#12294B" : "#E6F4F6"} />
-            <stop offset="100%" stopColor={dark ? "#050E1C" : "#F7FBFB"} stopOpacity={dark ? 0 : 1} />
+            <stop offset="0%" stopColor={dark ? "#012882" : "#DBE8FB"} />
+            <stop offset="100%" stopColor={dark ? "#071743" : "#EEF4FD"} stopOpacity={dark ? 0 : 1} />
           </radialGradient>
           <linearGradient id="zm-land" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={dark ? "#1B3A66" : "#F3EFE8"} />
-            <stop offset="100%" stopColor={dark ? "#12294B" : "#E8E1D6"} />
+            <stop offset="0%" stopColor={dark ? "#0237A4" : "#FFFFFF"} />
+            <stop offset="100%" stopColor={dark ? "#012882" : "#F5F8FD"} />
           </linearGradient>
         </defs>
         <rect width="320" height="620" fill="url(#zm-sea)" />
         {/* Coastline glow + land */}
-        <path d={ISLAND} fill="none" stroke={dark ? "#3FB6C4" : "#9FD8DE"} strokeOpacity={dark ? 0.25 : 0.6} strokeWidth="10" />
-        <path d={ISLAND} fill="url(#zm-land)" stroke={dark ? "#2A4F85" : "#D9CFBF"} strokeWidth="1.5" />
+        <path d={ISLAND} fill="none" stroke={dark ? "#1166E5" : "#B8D1F7"} strokeOpacity={dark ? 0.25 : 0.6} strokeWidth="10" />
+        <path d={ISLAND} fill="url(#zm-land)" stroke={dark ? "#3C5A8D" : "#B8D1F7"} strokeWidth="1.5" />
         {/* Free zone */}
-        <ellipse cx="92" cy="316" rx="34" ry="44" fill="#F28C28" fillOpacity={dark ? 0.16 : 0.14} stroke="#F28C28" strokeDasharray="4 4" strokeWidth="1.5" />
+        <ellipse cx="92" cy="316" rx="34" ry="44" fill="#FD6603" fillOpacity={dark ? 0.16 : 0.14} stroke="#FD6603" strokeDasharray="4 4" strokeWidth="1.5" />
         {/* Route */}
         {!place.free && (
-          <path key={place.id} d={route(place)} fill="none" stroke="#F28C28" strokeWidth="2.5" strokeLinecap="round"
+          <path key={place.id} d={route(place)} fill="none" stroke="#FD6603" strokeWidth="2.5" strokeLinecap="round"
             pathLength="1" strokeDasharray="1" style={{ "--len": 1 }} className="animate-dash" />
         )}
         {/* Pins */}
@@ -71,17 +71,17 @@ export default function ZanzibarMap({ fee, variant = "full", className }) {
             <g key={p.id} transform={`translate(${p.x} ${p.y})`} className="cursor-pointer" onClick={() => setActive(p.id)}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setActive(p.id)} tabIndex={0} role="button"
               aria-label={`${p.name}: ${p.free ? t("ui.freePlace") : t("ui.outsidePlace")}`} aria-pressed={on}>
-              {on && <circle r="9" fill="#F28C28" className="origin-center animate-pulse-ring" style={{ transformBox: "fill-box" }} />}
-              <circle r={on ? 6.5 : 4.5} fill={p.free ? "#F28C28" : dark ? "#fff" : "#0B1F3A"} stroke={dark ? "#050E1C" : "#fff"} strokeWidth="2" />
+              {on && <circle r="9" fill="#FD6603" className="origin-center animate-pulse-ring" style={{ transformBox: "fill-box" }} />}
+              <circle r={on ? 6.5 : 4.5} fill={p.free ? "#FD6603" : dark ? "#fff" : "#041F70"} stroke={dark ? "#071743" : "#fff"} strokeWidth="2" />
               {(on || variant === "full") && (
                 <text x={p.x > 200 || p.id === "stone-town" ? -10 : 10} y="4" textAnchor={p.x > 200 || p.id === "stone-town" ? "end" : "start"} fontSize="12" fontWeight={on ? 700 : 500}
-                  fill={dark ? "#fff" : "#0B1F3A"} fontFamily="Inter, sans-serif" style={{ paintOrder: "stroke" }}
-                  stroke={dark ? "#050E1C" : "#fff"} strokeWidth="3">{p.name}</text>
+                  fill={dark ? "#fff" : "#041F70"} fontFamily="Montserrat, sans-serif" style={{ paintOrder: "stroke" }}
+                  stroke={dark ? "#071743" : "#fff"} strokeWidth="3">{p.name}</text>
               )}
             </g>
           );
         })}
-        <text x="300" y="604" textAnchor="end" fontSize="9" fill={dark ? "#8DA2C0" : "#8A94A6"} fontFamily="Inter, sans-serif">{t("ui.mapScale")}</text>
+        <text x="300" y="604" textAnchor="end" fontSize="9" fill={dark ? "#B8D1F7" : "#3C5A8D"} fontFamily="Montserrat, sans-serif">{t("ui.mapScale")}</text>
       </svg>
 
       {/* Info card */}
@@ -90,7 +90,7 @@ export default function ZanzibarMap({ fee, variant = "full", className }) {
         <div className="flex items-center justify-between gap-2">
           <p className={cx("font-display text-lg font-semibold", dark ? "text-white" : "text-navy-900")}>{place.name}</p>
           <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-bold",
-            place.free ? "bg-orange-500 text-navy-950" : dark ? "bg-white/15 text-white" : "bg-navy-50 text-navy-800")}>
+            place.free ? "bg-orange-400 text-navy-950" : dark ? "bg-white/15 text-white" : "bg-navy-50 text-navy-800")}>
             {place.free ? t("booking.free").toUpperCase() : fee != null ? `${usd(fee)} ${t("ui.eachWay")}` : t("ui.outside")}
           </span>
         </div>

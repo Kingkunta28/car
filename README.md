@@ -12,7 +12,7 @@ This is the car rental and booking management platform for Mambo Car Hire in Zan
 | Layer | Technology |
 |---|---|
 | Backend / API | Python 3.13+, Django 6.1, Django REST Framework |
-| Database | PostgreSQL 16+ (required: it enforces the overlap rules) |
+| Database | PostgreSQL 16+ in production and tests; local development falls back to SQLite |
 | Background jobs | Celery and Redis (emails, retries, hold expiry, document purge, payment reconciliation) |
 | Frontend | React 19, Vite 7, Tailwind CSS 4, TanStack Query |
 | PDFs | ReportLab (server-side) |
@@ -60,7 +60,7 @@ car/
 
 ### Prerequisites
 - Python 3.13 or later, and Node.js 20 or later
-- PostgreSQL 16 or later, running locally
+- PostgreSQL 16 or later for PostgreSQL-specific local testing (optional for ordinary local development)
 - Redis (optional locally: set `CELERY_TASK_ALWAYS_EAGER=True` to run tasks inline)
 
 ### Backend
@@ -68,11 +68,13 @@ car/
 cd backend
 python -m venv ../venv && ../venv/Scripts/activate      # macOS/Linux: source ../venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env                                     # set DATABASE_URL and DATABASE_URL_POOLED (see section 3)
+cp .env.local.example .env                               # SQLite fallback; leave both DATABASE_URL values empty
 python manage.py migrate                                 # also seeds the core fees and site settings
 python manage.py createsuperuser                         # your first ADMIN user
 python manage.py runserver
 ```
+
+The repository-root `.env.local` is loaded before `backend/.env`. Set `DJANGO_USE_SQLITE=True` in the process environment to force SQLite for local development even when `backend/.env` contains PostgreSQL URLs. The local database is `backend/db.sqlite3` and is ignored by Git. Production and automated tests remain PostgreSQL-only; SQLite does not provide production's database-level booking-overlap exclusion constraint.
 
 ### Frontend
 ```bash
@@ -103,9 +105,9 @@ All secrets are read from environment variables. `backend/.env.example` document
 | Variable | Purpose |
 |---|---|
 | `DJANGO_SECRET_KEY` | Long random string. Different in each environment. |
-| `DATABASE_URL` | Direct Neon PostgreSQL URL for migrations |
-| `DATABASE_URL_POOLED` | Neon pooled URL for normal app traffic |
-| `TEST_DATABASE_URL` | Direct URL on a dedicated Neon test branch; Django creates and drops a test database here |
+| `DATABASE_URL` | Direct PostgreSQL URL for migrations; optional locally |
+| `DATABASE_URL_POOLED` | Neon pooled URL for app traffic; optional locally, SQLite is used when both DB URLs are blank |
+| `TEST_DATABASE_URL` | Required direct URL on a dedicated PostgreSQL test branch; Django creates and drops a test database here |
 | `REDIS_URL` | Celery broker, cache and rate-limit store |
 | `FRONTEND_URL`, `BACKEND_URL` | Used in email links, payment callbacks and the webhook URL |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP relay (Brevo, Resend, Postmark and others) |

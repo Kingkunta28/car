@@ -15,14 +15,38 @@ export function unitPrice(extra, qty) {
   return Number(extra?.price || 0);
 }
 
-/** "$60.00 per seat ($50.00 each for 2 or more)" */
-export function babySeatText(options) {
+const SEAT_PRICING_EN = {
+  PER_BOOKING: "per booking",
+  PER_UNIT: "per seat, for the whole rental",
+  PER_DAY: "per day",
+  PER_UNIT_PER_DAY: "per seat, per day",
+};
+
+/** True when an extra is charged for every rental day. */
+export const isPerDay = (pricingType) => pricingType === "PER_DAY" || pricingType === "PER_UNIT_PER_DAY";
+
+/**
+ * "$5.00 per seat, per day" — follows the configured price and pricing type,
+ * so the copy can never contradict the calculation. Pass `t` to localise.
+ */
+export function babySeatText(options, t) {
   const e = options?.extras?.find((x) => x.code === "baby_seat");
-  if (!e) return "Ask us for details";
-  return `${usd(e.price)} per seat`;
+  if (!e) return t ? t("booking.seatAsk", { defaultValue: "Ask us for details" }) : "Ask us for details";
+  const fallback = SEAT_PRICING_EN[e.pricing_type] || "";
+  const rule = t ? t(`booking.seatPricing.${e.pricing_type}`, { defaultValue: fallback }) : fallback;
+  return `${usd(e.price)} ${rule}`.trim();
+}
+
+/** "1 × $5.00 × 3 days = $15.00" for per-day extras, "2 × $25.00 = $50.00" otherwise. */
+export function extraMath(line, days, t) {
+  const perDay = isPerDay(line.pricing_type);
+  const span = perDay ? ` × ${t("booking.durationDays", { count: days })}` : "";
+  const base = line.pricing_type === "PER_DAY" ? usd(line.unit_price) : `${line.quantity} × ${usd(line.unit_price)}`;
+  return `${base}${span} = ${usd(line.total)}`;
 }
 
 export function faqs(options) {
+  const seat = options?.extras?.find((x) => x.code === "baby_seat");
   return [
     {
       q: "Can you deliver the car to Zanzibar Airport?",
@@ -38,7 +62,9 @@ export function faqs(options) {
     },
     {
       q: "Do you have child seats?",
-      a: `Yes. Baby and child seats are ${babySeatText(options)} — charged once for your whole rental, not per day. Choose how many you need in the booking form.`,
+      a: seat
+        ? `Yes. Baby and child seats cost ${babySeatText(options)} — for example, one seat for 3 days is ${usd(Number(seat.price) * (isPerDay(seat.pricing_type) ? 3 : 1))}. Choose how many you need in the booking form and the total appears in your price summary.`
+        : "Yes — ask us for details when you book.",
     },
     {
       q: "Is fuel included?",

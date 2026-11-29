@@ -202,7 +202,7 @@
     "permit": "Assistenza per il permesso",
     "permitText": "I visitatori hanno bisogno di un permesso locale. Ti aiutiamo con la richiesta; l'approvazione dipende dall'autorità competente.",
     "children": "In viaggio con bambini",
-    "childrenText": "Chiedici dei seggiolini per bambini.",
+    "childrenText": "I seggiolini per bambini costano {{price}}: aggiungili al momento della prenotazione.",
     "how": "Come funziona",
     "howTitle": "Dalla prenotazione alla spiaggia in quattro passaggi.",
     "start": "Inizia a prenotare",
@@ -255,9 +255,7 @@
     "exampleOnly": "Solo un esempio",
     "findCar": "Trova un’auto",
     "videoControls": "Scegli il video principale",
-    "showVideo": "Mostra il video {{number}}",
-    "pauseVideo": "Metti in pausa il video di sfondo",
-    "playVideo": "Riproduci il video di sfondo"
+    "showVideo": "Mostra il video {{number}}"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Noleggio — {{days}} — {{rate}}",
     "tax": "Imposta",
     "finalPrice": "Questo è il totale incluso nella prenotazione.",
-    "seatWhole": "per l’intera prenotazione, non al giorno.",
     "chooseFile": "Scegli un file",
     "fileSize": "PDF, JPG, PNG o WebP — max {{size}} MB",
     "uploadDocument": "Carica documento",
@@ -413,7 +410,14 @@
     "priceConfigError": "Non è stato possibile calcolare un totale affidabile per il veicolo e le opzioni selezionati.",
     "deliveryFeeRule": "Si applica una sola tariffa di consegna di {{amount}} per prenotazione se il ritiro o la riconsegna è fuori dalla zona gratuita.",
     "submitError": "Non possiamo confermare l’esito della prenotazione. Controlla lo stato o contattaci prima di riprovare.",
-    "submitNetworkError": "Il servizio prenotazioni non è raggiungibile e non possiamo confermare se la prenotazione è stata salvata. Contattaci prima di riprovare."
+    "submitNetworkError": "Il servizio prenotazioni non è raggiungibile e non possiamo confermare se la prenotazione è stata salvata. Contattaci prima di riprovare.",
+    "seatPricing": {
+      "PER_BOOKING": "per prenotazione",
+      "PER_UNIT": "per seggiolino, per l'intero noleggio",
+      "PER_DAY": "al giorno",
+      "PER_UNIT_PER_DAY": "per seggiolino, al giorno"
+    },
+    "seatAsk": "Chiedici i dettagli"
   },
   "seo": {
     "home": "Noleggio auto self-drive a Zanzibar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Contatti",
       "contactQuestion": "Hai domande su queste condizioni?",
       "contactLink": "Contattaci"
+    },
+    "inspect": {
+      "eyebrow": "Alla consegna",
+      "title": "Ispeziona l'auto prima di partire",
+      "intro": "Prima di iniziare il viaggio, dedica qualche minuto a ispezionare il veicolo a noleggio e assicurati che sia tutto in ordine.",
+      "steps": [
+        {
+          "title": "Cerca danni esistenti",
+          "text": "Controlla con attenzione l'esterno e l'interno del veicolo per individuare eventuali danni visibili."
+        },
+        {
+          "title": "Fotografa i graffi",
+          "text": "Scatta foto nitide di graffi, ammaccature o altri danni esistenti prima di metterti alla guida."
+        },
+        {
+          "title": "Controlla il tipo di carburante",
+          "text": "Verifica il tipo di carburante corretto per il tuo veicolo a noleggio prima di fare rifornimento."
+        },
+        {
+          "title": "Paga all'arrivo",
+          "text": "Effettua il pagamento al tuo arrivo, quando ritiri il veicolo a noleggio."
+        }
+      ]
     }
   },
   "errors": {

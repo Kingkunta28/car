@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -70,8 +70,43 @@ export function AdminShell() {
   const nav = useNavigate();
   const [mobile, setMobile] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const mobileMenuRef = useRef(null);
+  const mobileToggleRef = useRef(null);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get("/admin/auth/me/"), retry: false, staleTime: 5 * 60_000 });
   useEffect(() => { setMobile(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobile) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const menu = mobileMenuRef.current;
+    const focusable = () => [...(menu?.querySelectorAll('a[href], button:not(:disabled), select:not(:disabled)') || [])]
+      .filter((element) => element.getClientRects().length);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobile(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      if (event.shiftKey && document.activeElement === items[0]) {
+        event.preventDefault();
+        items[items.length - 1].focus();
+      } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
+        event.preventDefault();
+        items[0].focus();
+      }
+    };
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+    const focusFrame = window.requestAnimationFrame(() => focusable()[0]?.focus());
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+      window.cancelAnimationFrame(focusFrame);
+      mobileToggleRef.current?.focus();
+    };
+  }, [mobile]);
 
   if (me.isLoading) return <PageLoader />;
   if (me.error) {
@@ -88,21 +123,21 @@ export function AdminShell() {
     <div className="flex h-full flex-col">
       <div className={cx("flex h-16 items-center border-b border-white/10 px-5", collapsed && "lg:justify-center lg:px-0")}>
         <Link to="/admin" className={collapsed ? "lg:hidden" : ""}><Logo light /></Link>
-        {collapsed && <span className="hidden font-display text-xl font-extrabold text-white lg:block">R<span className="text-orange-500">.</span></span>}
+        {collapsed && <span className="hidden font-display text-xl font-extrabold text-white lg:block">M<span className="text-orange-400">.</span></span>}
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Dashboard">
         {items.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end} title={collapsed ? n.label : undefined}
             className={({ isActive }) => cx("flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition",
-              isActive ? "bg-orange-500 text-navy-950" : "text-white/70 hover:bg-white/10 hover:text-white", collapsed && "lg:justify-center")}>
+              isActive ? "bg-orange-400 text-navy-950" : "text-white/70 hover:bg-white/10 hover:text-white", collapsed && "lg:justify-center")}>
             <n.icon className="size-5 shrink-0" aria-hidden /><span className={collapsed ? "lg:sr-only" : ""}>{n.label}</span>
           </NavLink>
         ))}
       </nav>
       <div className="border-t border-white/10 p-3">
         <div className={cx("px-3 py-2", collapsed && "lg:hidden")}>
-          <p className="truncate text-sm font-semibold text-white">{user.full_name}</p>
-          <p className="truncate text-xs text-white/50">{user.role_display}</p>
+          <p className="break-words text-sm font-semibold text-white">{user.full_name}</p>
+          <p className="break-words text-xs text-white/70">{user.role_display}</p>
         </div>
         <button onClick={logout} className={cx("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/70 hover:bg-white/10 hover:text-white", collapsed && "lg:justify-center")}>
           <LogOut className="size-5" /><span className={collapsed ? "lg:sr-only" : ""}>Sign out</span>
@@ -117,22 +152,23 @@ export function AdminShell() {
   return (
     <AuthCtx.Provider value={user}>
       <Seo title="Dashboard" noindex />
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to dashboard content</a>
       <div className="flex min-h-dvh bg-slate-50">
         <aside className={cx("sticky top-0 hidden h-dvh shrink-0 bg-navy-950 transition-[width] duration-300 lg:block", collapsed ? "w-20" : "w-64")}>{sidebar}</aside>
         {mobile && (
-          <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard navigation">
             <button className="absolute inset-0 bg-navy-950/60" onClick={() => setMobile(false)} aria-label="Close menu" />
-            <aside className="absolute inset-y-0 left-0 w-72 bg-navy-950">{sidebar}</aside>
+            <aside ref={mobileMenuRef} id="admin-mobile-navigation" className="absolute inset-y-0 left-0 w-72 bg-navy-950">{sidebar}</aside>
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur lg:hidden">
-            <button onClick={() => setMobile(true)} className="grid size-10 place-items-center rounded-lg hover:bg-slate-100" aria-label="Open menu">
+            <button ref={mobileToggleRef} onClick={() => setMobile((value) => !value)} className="grid size-11 place-items-center rounded-lg hover:bg-slate-100" aria-label={mobile ? "Close menu" : "Open menu"} aria-expanded={mobile} aria-controls="admin-mobile-navigation">
               {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
             <Logo />
           </header>
-          <main className="flex-1 p-4 sm:p-6 lg:p-8"><Outlet /></main>
+          <main id="admin-main" tabIndex={-1} className="scroll-mt-20 flex-1 p-4 sm:p-6 lg:p-8"><Outlet /></main>
         </div>
       </div>
     </AuthCtx.Provider>

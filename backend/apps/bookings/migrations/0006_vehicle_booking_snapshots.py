@@ -23,8 +23,9 @@ def populate_vehicle_snapshots(apps, schema_editor):
         else:
             images = list(VehicleImage.objects.using(alias).filter(vehicle_id=vehicle.pk).order_by(
                 "display_order", "id"))
+            # VehicleFeature has no display_order field; it is ordered by id.
             features = list(VehicleFeature.objects.using(alias).filter(vehicle_id=vehicle.pk).order_by(
-                "display_order", "id").values_list("feature_name", flat=True))
+                "id").values_list("feature_name", flat=True))
             snapshot = {
                 "id": vehicle.slug, "slug": vehicle.slug, "name": vehicle.name, "brand": vehicle.brand,
                 "model": vehicle.model, "year": vehicle.year, "category": vehicle.category,

@@ -33,7 +33,7 @@ export const DEFAULT_BOOKING_OPTIONS = {
     { code: "OUTSIDE_ZONE", label: "Outside Free Zone", fee: "25.00" },
   ],
   extras: [
-    { code: "baby_seat", name: "Baby seat", description: "Per seat, for the whole booking (not per day).", price: "60.00", pricing_type: "PER_UNIT", max_quantity: 4, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: false },
+    { code: "baby_seat", name: "Baby seat", description: "Per seat, per day.", price: "5.00", pricing_type: "PER_UNIT_PER_DAY", max_quantity: 4, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: false },
     { code: "driving_permit", name: "Driving permit arrangement", description: "We arrange the Zanzibar driving permit. Requires passport and driving licence copies.", price: "25.00", pricing_type: "PER_BOOKING", max_quantity: 1, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: true },
   ],
   default_arrival_airport: "Abeid Amani Karume International Airport",

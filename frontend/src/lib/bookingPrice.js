@@ -53,7 +53,8 @@ export function calculateBookingPrice({ vehicle, pickupDate, pickupTime, returnD
     const total = unitPrice * multiplier;
     extrasTotal += total;
     if (code === "baby_seat") babySeatTotal += total;
-    lines.push({ code, description: service.name, quantity, unit_price: asMoney(unitPrice), total: asMoney(total), kind: "extra" });
+    lines.push({ code, description: service.name, quantity, unit_price: asMoney(unitPrice), total: asMoney(total), kind: "extra",
+      pricing_type: service.pricing_type, days });
   }
 
   const subtotal = rentalTotal + pickupFee + returnFee + extrasTotal;

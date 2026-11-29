@@ -31,6 +31,7 @@ class QuoteLine:
     kind: str  # rental | pickup | return | extra
     pricing_type: str = PricingType.PER_BOOKING
     extra_service_id: str | None = None
+    name: str = ""  # plain service name; ``description`` may add the day count
 
     def as_dict(self):
         return {
@@ -170,8 +171,15 @@ def build_quote(*, vehicle, pickup_at: datetime, return_at: datetime, pickup_typ
         if qty > svc.max_quantity:
             raise ValidationError({"extras": f"A maximum of {svc.max_quantity} × {svc.name} can be booked."})
         unit, total = _extra_total(svc, qty, days)
+        # Per-day extras show their day count so "1 × $5.00 = $15.00" never
+        # appears on an invoice or voucher without the days that explain it.
+        day_label = f"{days} day{'s' if days != 1 else ''}"
+        description = {
+            PricingType.PER_DAY: f"{svc.name} — {day_label}",
+            PricingType.PER_UNIT_PER_DAY: f"{svc.name} — {qty} × {day_label}",
+        }.get(svc.pricing_type, svc.name)
         quote.lines.append(QuoteLine(
-            code=code, description=svc.name, quantity=qty, unit_price=unit, total=total, kind="extra",
-            pricing_type=svc.pricing_type, extra_service_id=str(svc.pk),
+            code=code, description=description, quantity=qty, unit_price=unit, total=total, kind="extra",
+            pricing_type=svc.pricing_type, extra_service_id=str(svc.pk), name=svc.name,
         ))
     return quote

@@ -56,3 +56,39 @@ export function Parallax({ speed = 0.15, className, children }) {
   }, [speed]);
   return <div ref={ref} className={className} style={{ willChange: "transform" }}>{children}</div>;
 }
+
+/**
+ * Smoothly tweens a displayed amount when it changes (e.g. a booking total).
+ * The real value is always what screen readers get and what renders first;
+ * only the visual digits ease between values.
+ */
+export function AnimatedPrice({ value, format, duration = 520, className }) {
+  const target = Number(value) || 0;
+  const [shown, setShown] = useState(target);
+  const [pulse, setPulse] = useState(0);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target) return undefined;
+    setPulse((p) => p + 1);
+    if (reduced()) { from.current = target; setShown(target); return undefined; }
+    let raf;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / duration);
+      const v = start + (target - start) * (1 - Math.pow(1 - p, 3));
+      from.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else { from.current = target; setShown(target); }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return (
+    <span className={className}>
+      <span className="sr-only">{format(target)}</span>
+      <span key={pulse} aria-hidden className="inline-block tabular-nums motion-safe:animate-[price-pop_0.6s_var(--ease-out-soft)]">{format(Math.round(shown * 100) / 100)}</span>
+    </span>
+  );
+}

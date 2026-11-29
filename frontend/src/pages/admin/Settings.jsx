@@ -132,7 +132,7 @@ function Testimonials() {
       <div className="card overflow-hidden">
         <Table rows={data} onRow={(r) => setDraft({ ...r })} empty="No reviews yet." columns={[
           { key: "n", label: "Guest", render: (r) => <><span className="font-semibold">{r.customer_name}</span><span className="block text-xs text-muted">{r.country}</span></> },
-          { key: "q", label: "Review", render: (r) => <span className="line-clamp-2 text-muted">{r.quote}</span> },
+          { key: "q", label: "Review", render: (r) => <span className="whitespace-normal break-words text-muted">{r.quote}</span> },
           { key: "r", label: "Rating", render: (r) => `${r.rating}/5` },
           { key: "p", label: "", render: (r) => <span className="flex items-center gap-2"><Badge tone={r.is_published ? "green" : "slate"}>{r.is_published ? "Published" : "Draft"}</Badge>
             <button onClick={(e) => { e.stopPropagation(); remove(r); }} className="grid size-8 place-items-center rounded-lg hover:bg-red-50" aria-label="Delete review"><Trash2 className="size-4 text-red-600" /></button></span> },
@@ -164,7 +164,7 @@ function Messages() {
       <Table rows={data.results} onRow={setOpen} empty="No enquiries yet." columns={[
         { key: "d", label: "Received", render: (r) => fmtDateTime(r.created_at) },
         { key: "n", label: "From", render: (r) => <><span className="font-semibold">{r.name}</span><span className="block text-xs text-muted">{r.email}</span></> },
-        { key: "s", label: "Subject", render: (r) => r.subject || <span className="text-muted line-clamp-1">{r.message}</span> },
+        { key: "s", label: "Subject", render: (r) => r.subject || <span className="whitespace-normal break-words text-muted">{r.message}</span> },
         { key: "h", label: "", render: (r) => <Badge tone={r.is_handled ? "green" : "amber"}>{r.is_handled ? "Handled" : "New"}</Badge> },
       ]} />
       <Modal open={!!open} onClose={() => setOpen(null)} title={open?.subject || "Enquiry"}
@@ -191,7 +191,16 @@ function EmailLog() {
           { key: "d", label: "Created", render: (r) => fmtDateTime(r.created_at) },
           { key: "t", label: "Email", render: (r) => <><span className="font-medium">{r.notification_type_display}</span><span className="block text-xs text-muted">{r.booking_reference}{r.invoice_number && ` · ${r.invoice_number}`}</span></> },
           { key: "r", label: "To", render: (r) => r.recipient },
-          { key: "s", label: "Status", render: (r) => <><Badge status={r.delivery_status}>{r.delivery_status_display}</Badge>{r.error_message && <span className="mt-1 block max-w-xs truncate text-xs text-red-600" title={r.error_message}>{r.error_message}</span>}</> },
+          {
+            key: "s",
+            label: "Status",
+            render: (r) => (
+              <div className="space-y-1">
+                <Badge status={r.delivery_status}>{r.delivery_status_display}</Badge>
+                {r.error_message && <p className="max-w-xs whitespace-normal break-words text-xs text-red-600">{r.error_message}</p>}
+              </div>
+            ),
+          },
           { key: "a", label: "Attempts", render: (r) => r.attempts },
           { key: "x", label: "", render: (r) => <button onClick={() => resend(r)} className="grid size-8 place-items-center rounded-lg hover:bg-slate-100" aria-label="Resend"><Send className="size-4" /></button> },
         ]} />}

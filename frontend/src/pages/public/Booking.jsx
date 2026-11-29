@@ -2,19 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, Baby, Building2, Check, ChevronDown, FileCheck2, Landmark, Lock, MapPin, Minus, Plane,
+  ArrowLeft, ArrowRight, Baby, Building2, Check, FileCheck2, Landmark, Lock, MapPin, Minus, Plane,
   Plus, ShieldCheck, Upload,
 } from "lucide-react";
 import { api, ApiError, fetchPdf, triggerDownload } from "../../lib/api";
 import { useBookingOptions, useVehicles } from "../../lib/hooks";
 import { cx, fmtDate, rentalDays, todayISO, usd } from "../../lib/format";
-import { babySeatText } from "../../lib/content";
+import { babySeatText, extraMath, isPerDay } from "../../lib/content";
 import { calculateBookingPrice } from "../../lib/bookingPrice";
 import { DEFAULT_BOOKING_OPTIONS, vehicleSnapshot } from "../../data/vehicles";
 import { saveGuest } from "../../lib/guest";
 import { Seo } from "../../lib/seo";
 import { Alert, Button, ErrorState, Field, PageLoader } from "../../components/ui";
 import { VehicleImage } from "../../components/VehicleCard";
+import { AnimatedPrice } from "../../components/Motion";
 
 const STEPS = Array.from({ length: 8 }, (_, index) => `booking.steps.${index}`);
 const DRAFT_KEY = "rafiki.booking-draft";
@@ -170,10 +171,10 @@ function LocationPicker({ prefix, leg, onChange, options, errors, isReturn }) {
             return (
               <button key={l.code} type="button" role="radio" aria-checked={active} onClick={() => onChange({ ...leg, type: l.code })}
                 className={cx("flex flex-col items-start rounded-2xl border-2 p-4 text-left transition",
-                  active ? "border-navy-900 bg-navy-50" : "border-line hover:border-navy-600")}>
-                <Icon className={cx("size-6", active ? "text-orange-600" : "text-navy-600")} aria-hidden />
+                  active ? "border-orange-400 bg-white shadow-[0_14px_30px_-18px_rgb(253_102_3/0.6)]" : "border-line bg-white/60 hover:-translate-y-0.5 hover:border-navy-600 hover:bg-white")}>
+                <Icon className={cx("size-6", active ? "text-orange-500" : "text-navy-600")} aria-hidden />
                 <span className="mt-3 font-semibold text-navy-900">{t(`booking.locations.${l.code}`, { defaultValue: l.label })}</span>
-                <span className={cx("mt-1 text-sm font-semibold", Number(l.fee) ? "text-orange-600" : "text-emerald-700")}>
+                <span className={cx("mt-1 text-sm font-semibold", Number(l.fee) ? "text-navy-900" : "text-navy-600")}>
                   {Number(l.fee) ? usd(l.fee) : t("booking.free").toUpperCase()}
                 </span>
               </button>
@@ -243,17 +244,17 @@ function FileDrop({ id, label, file, onFile, error, maxMb, uploading, progress }
     <div>
       <span className="label">{label} <span className="text-orange-600">*</span></span>
       <div className={cx("rounded-xl border-2 border-dashed p-4 transition",
-        error || fileError ? "border-red-400 bg-red-50" : file ? "border-emerald-500 bg-emerald-50" : "border-line")}>
+        error || fileError ? "border-red-400 bg-red-50" : file ? "border-navy-600 bg-navy-50" : "border-line")}>
         <div className="flex min-w-0 items-start gap-3">
-          {file ? <FileCheck2 className="mt-1 size-6 shrink-0 text-emerald-700" /> : <Upload className="mt-1 size-6 shrink-0 text-navy-600" />}
+          {file ? <FileCheck2 className="mt-1 size-6 shrink-0 text-navy-600" /> : <Upload className="mt-1 size-6 shrink-0 text-navy-600" />}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-navy-900">{file?.name || t("booking.chooseFile")}</p>
+            <p className="min-w-0 break-words font-medium text-navy-900">{file?.name || t("booking.chooseFile")}</p>
             <p id={`${id}-h`} className="text-sm text-muted">{t("booking.fileSize", { size: maxMb })}</p>
-            {file && !uploading && <p className="mt-1 text-xs font-medium text-emerald-800">{t("booking.documentReady")}</p>}
+            {file && !uploading && <p className="mt-1 text-xs font-medium text-navy-700">{t("booking.documentReady")}</p>}
             {uploading && file && <div className="mt-3">
               <div className="flex justify-between text-xs text-muted"><span>{t("booking.uploadingDocument")}</span><span>{progress ?? 0}%</span></div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-label={t("booking.uploadingDocument")} aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress ?? 0}>
-                <div className="h-full rounded-full bg-emerald-600 transition-[width]" style={{ width: `${progress ?? 0}%` }} />
+                <div className="h-full rounded-full bg-orange-400 transition-[width]" style={{ width: `${progress ?? 0}%` }} />
               </div>
             </div>}
           </div>
@@ -277,9 +278,12 @@ function Summary({ s, price, vehicle, compact }) {
   const q = price?.grand_total ? price : null;
   const deliveryFee = q ? (q.delivery_fee ?? (Number(q.pickup_fee) + Number(q.return_fee))) : 0;
   return (
-    <div className="card overflow-hidden">
+    <div data-sheen className="glass-frost glass-rim overflow-hidden rounded-[var(--radius-panel)]">
       {vehicle && !compact && (
-        <div className="aspect-[16/9] bg-slate-100"><VehicleImage vehicle={vehicle} /></div>
+        <div className="relative aspect-[16/9] bg-sand-100">
+          <VehicleImage vehicle={vehicle} />
+          <span className="glass-chip absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]">{vehicle.category_display}</span>
+        </div>
       )}
       <div className="p-5">
         <h2 className="text-lg font-semibold">{vehicle ? vehicle.name : t("booking.yourBooking")}</h2>
@@ -291,15 +295,17 @@ function Summary({ s, price, vehicle, compact }) {
         {q && (
           <>
             <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-muted">{t("booking.rentalLine", { days: q.rental_days, rate: usd(q.daily_rate) })}</dt><dd className="font-medium tabular-nums">{usd(q.rental_total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">{t("booking.rentalLine", { days: t("booking.durationDays", { count: q.rental_days }), rate: usd(q.daily_rate) })}</dt><dd className="font-medium tabular-nums">{usd(q.rental_total)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">{t("booking.deliveryFee")}</dt><dd className="tabular-nums">{Number(deliveryFee) ? usd(deliveryFee) : t("booking.free")}</dd></div>
               {q.lines.filter((l) => l.kind === "extra").map((l) => (
-                <div key={l.code} className="flex justify-between"><dt className="text-muted">{extraLabel({ code: l.code, name: l.description }, t)}{l.quantity > 1 ? ` × ${l.quantity}` : ""}</dt><dd className="tabular-nums">{usd(l.total)}</dd></div>
+                <div key={l.code} className="flex justify-between gap-3"><dt className="text-muted">{extraLabel({ code: l.code, name: l.description }, t)}{isPerDay(l.pricing_type)
+                  ? `${l.pricing_type === "PER_DAY" ? "" : ` × ${l.quantity}`} · ${t("booking.durationDays", { count: q.rental_days })}`
+                  : l.quantity > 1 ? ` × ${l.quantity}` : ""}</dt><dd className="tabular-nums">{usd(l.total)}</dd></div>
               ))}
               {Number(q.tax_amount) > 0 && <div className="flex justify-between"><dt className="text-muted">{t("booking.tax")} ({q.tax_rate}%)</dt><dd className="tabular-nums">{usd(q.tax_amount)}</dd></div>}
               <div className="flex items-baseline justify-between border-t border-line pt-3">
                 <dt className="font-semibold text-navy-900">{t("booking.total")}</dt>
-                <dd className="font-display text-2xl font-bold text-navy-900 tabular-nums">{usd(q.grand_total)}</dd>
+                <dd className="font-display text-3xl font-bold text-navy-900"><AnimatedPrice value={q.grand_total} format={usd} /></dd>
               </div>
             </dl>
             <p className="mt-3 text-xs text-muted">{t("booking.finalPrice")}</p>
@@ -452,37 +458,40 @@ export default function Booking() {
   return (
     <>
       <Seo title={t("booking.title")} path="/book" description={t("seo.book")} />
-      <div ref={topRef} className="scroll-mt-24 border-b border-line bg-sand-50">
+      <div ref={topRef} className="relative isolate scroll-mt-24 overflow-hidden border-b border-navy-900/15 bg-sand-50">
+        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-orange-400/15 blur-3xl" aria-hidden />
         <div className="container-x py-8">
-          <p className="eyebrow">{t("booking.title")}</p>
-          <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{t(STEPS[step])}</h1>
+          <div className="grid items-end gap-6 lg:grid-cols-[1fr_1.25fr]">
+            <div>
+              <p className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.28em] text-navy-700"><span className="h-0.5 w-8 rounded-full bg-orange-400" />{t("booking.title")}</p>
+              <h1 key={step} className="mt-2 animate-fade-up font-display text-5xl leading-none sm:text-6xl">{t(STEPS[step])}</h1>
+            </div>
+            <div>
           <ol className="mt-6 flex gap-1.5" aria-label={t("booking.progress", "Booking progress")}>
             {STEPS.map((label, i) => (
               <li key={label} className="flex-1">
                 <button type="button" onClick={() => i < step && go(i)} disabled={i > step}
                   aria-current={i === step ? "step" : undefined} aria-label={t("booking.stepLabel", { number: i + 1, label: t(label), defaultValue: `Step ${i + 1}: ${t(label)}` })}
-                  className={cx("h-1.5 w-full rounded-full transition", i < step ? "bg-navy-900" : i === step ? "bg-orange-500" : "bg-slate-200")} />
+                  className={cx("h-1.5 w-full rounded-full transition duration-500", i < step ? "bg-navy-900 hover:bg-navy-600" : i === step ? "bg-gradient-to-r from-orange-400 to-gold-300 shadow-[0_0_14px_rgb(253_102_3/0.55)]" : "bg-navy-900/10")} />
                 <span className="mt-2 hidden text-xs font-medium text-muted lg:block">{t(label)}</span>
               </li>
             ))}
           </ol>
           <p className="mt-3 text-sm text-muted lg:hidden">{t("booking.stepOf", { current: step + 1, total: STEPS.length, defaultValue: `Step ${step + 1} of ${STEPS.length}` })}</p>
+            </div>
+          </div>
         </div>
       </div>
 
+      <div className="ambient">
       <div className="container-x grid gap-10 py-10 lg:grid-cols-[1fr_380px]">
-        <form noValidate onSubmit={(e) => { e.preventDefault(); step === STEPS.length - 1 ? submit() : next(); }} className="min-w-0">
+        <form noValidate onSubmit={(e) => { e.preventDefault(); step === STEPS.length - 1 ? submit() : next(); }}
+          className="glass-frost glass-rim min-w-0 rounded-[var(--radius-panel)] p-5 sm:p-8">
               {options.isFallback && <Alert tone="info" className="mb-6">{t("booking.optionsFallback")}</Alert>}
-          {step < STEPS.length - 1 && (
-            <details className="group mb-8 rounded-2xl border border-line bg-sand-50 lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">
-                <span>{t("booking.priceSummary")}</span>
-                <span className="flex items-center gap-2 font-display text-lg">{price?.grand_total ? usd(price.grand_total) : "—"}
-                  <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden /></span>
-              </summary>
-              <div className="px-2 pb-2"><Summary s={s} price={price} vehicle={vehicle} compact /></div>
-            </details>
-          )}
+          <div className="mb-8 lg:hidden">
+            <Summary s={s} price={price} vehicle={vehicle} compact />
+          </div>
+          <div key={step} className="step-pane">
           {step === 0 && (
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label={t("booking.fullName")} required error={errors["customer.full_name"]} className="sm:col-span-2">
@@ -570,8 +579,8 @@ export default function Booking() {
                     <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-600"><Baby className="size-6" /></span>
                     <div>
                       <h3 className="font-semibold">{t("booking.babySeats")}</h3>
-                      <p className="text-sm text-muted">{babySeatText(options)} {t("booking.seatWhole")}</p>
-                      {babySeatLine && <p className="mt-1 text-sm font-semibold text-navy-900">{babySeatLine.quantity} × {usd(babySeatLine.unit_price)} = {usd(babySeatLine.total)}</p>}
+                      <p className="text-sm text-muted">{babySeatText(options, t)}</p>
+                      {babySeatLine && <p className="mt-1 text-sm font-semibold text-navy-900" aria-live="polite">{extraMath(babySeatLine, price.rental_days, t)}</p>}
                     </div>
                   </div>
                   <Qty label={t("booking.babySeats")} value={s.extras.baby_seat || 0} max={babySeat.max_quantity} onChange={(q) => setExtra("baby_seat", q)} />
@@ -591,7 +600,7 @@ export default function Booking() {
                   </label>
                   {!!s.extras.driving_permit && (
                     <div className="mt-5 space-y-4 border-t border-line pt-5">
-                      <p className="flex items-start gap-2 text-sm text-navy-900"><Lock className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+                      <p className="flex items-start gap-2 text-sm text-navy-900"><Lock className="mt-0.5 size-4 shrink-0 text-navy-600" />
                         {t("booking.documentPrivacy")}</p>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <FileDrop id="passport" label={t("booking.passport")} file={files.passport} error={errors.passport} maxMb={options.max_upload_mb}
@@ -671,10 +680,12 @@ export default function Booking() {
                 <span>{t("booking.termsIntro")} <a href="/terms" target="_blank" className="font-semibold text-navy-700 underline">{t("footer.terms")}</a> {t("booking.and")} <a href="/privacy" target="_blank" className="font-semibold text-navy-700 underline">{t("footer.privacy")}</a>, {t("booking.termsConfirm")}</span>
               </label>
               {errors.accept_terms && <p className="text-sm text-red-600" role="alert">{errors.accept_terms}</p>}
-              <p className="flex items-center gap-2 text-sm text-muted"><ShieldCheck className="size-4 text-emerald-700" />
+              <p className="flex items-center gap-2 text-sm text-muted"><ShieldCheck className="size-4 text-navy-600" />
                 {t("booking.holdNotice", { hours: options.hold_hours })}</p>
             </div>
           )}
+
+          </div>
 
           {submitError && <Alert tone="error" className="mt-6">{submitError}</Alert>}
 
@@ -687,6 +698,7 @@ export default function Booking() {
         </form>
 
         <aside className="hidden lg:block"><div className="sticky top-24"><Summary s={s} price={price} vehicle={vehicle} /></div></aside>
+      </div>
       </div>
     </>
   );

@@ -2,13 +2,19 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "./api";
-import { filterVehicles, findDefaultVehicle } from "../data/vehicles";
+import { DEFAULT_BOOKING_OPTIONS, filterVehicles, findDefaultVehicle } from "../data/vehicles";
 
 export const useSite = () =>
   useQuery({ queryKey: ["site"], queryFn: () => api.get("/site/"), staleTime: 10 * 60_000 });
 
 export const useBookingOptions = () =>
   useQuery({ queryKey: ["booking-options"], queryFn: () => api.get("/booking-options/"), staleTime: 5 * 60_000 });
+
+/** Live booking options when the API returns a usable payload, otherwise the bundled defaults. */
+export function useResolvedBookingOptions() {
+  const { data } = useBookingOptions();
+  return Array.isArray(data?.extras) && Array.isArray(data?.locations) ? data : DEFAULT_BOOKING_OPTIONS;
+}
 
 function localizedVehicle(vehicle, t) {
   if (!vehicle) return vehicle;
@@ -53,13 +59,19 @@ export function useReveal(deps = []) {
   const ref = useRef(null);
   useEffect(() => {
     const root = ref.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      || !("IntersectionObserver" in window)) return;
+    const timers = new Set();
     const els = [...root.querySelectorAll("[data-reveal]:not(.reveal-in)")];
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) {
           const delay = Number(e.target.dataset.reveal || 0);
-          setTimeout(() => e.target.classList.add("reveal-in"), delay);
+          const timer = window.setTimeout(() => {
+            e.target.classList.add("reveal-in");
+            timers.delete(timer);
+          }, delay);
+          timers.add(timer);
           io.unobserve(e.target);
         }
       }),
@@ -69,7 +81,10 @@ export function useReveal(deps = []) {
       const r = el.getBoundingClientRect();
       if (r.top > window.innerHeight) { el.classList.add("reveal-ready"); io.observe(el); }
     });
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return ref;

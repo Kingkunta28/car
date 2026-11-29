@@ -202,7 +202,7 @@
     "permit": "Aide pour le permis de conduire",
     "permitText": "Les visiteurs ont besoin d'un permis local. Nous vous aidons à faire la demande ; l'autorité compétente décide de l'approbation.",
     "children": "Voyager avec des enfants",
-    "childrenText": "Renseignez-vous sur les sièges enfant.",
+    "childrenText": "Les sièges enfant coûtent {{price}} — ajoutez-les lors de la réservation.",
     "how": "Comment ça marche",
     "howTitle": "De la réservation à la plage en quatre étapes.",
     "start": "Commencer la réservation",
@@ -255,9 +255,7 @@
     "exampleOnly": "Exemple uniquement",
     "findCar": "Trouver une voiture",
     "videoControls": "Choisir une vidéo d’accueil",
-    "showVideo": "Afficher la vidéo {{number}}",
-    "pauseVideo": "Mettre la vidéo de fond en pause",
-    "playVideo": "Lire la vidéo de fond"
+    "showVideo": "Afficher la vidéo {{number}}"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Location — {{days}} — {{rate}}",
     "tax": "Taxe",
     "finalPrice": "Ce montant total est inclus dans votre réservation.",
-    "seatWhole": "pour toute la réservation, et non par jour.",
     "chooseFile": "Choisir un fichier",
     "fileSize": "PDF, JPG, PNG ou WebP — max. {{size}} Mo",
     "uploadDocument": "Téléverser un document",
@@ -413,7 +410,14 @@
     "priceConfigError": "Impossible de calculer un total fiable pour le véhicule et les options sélectionnés.",
     "deliveryFeeRule": "Des frais de livraison de {{amount}} s'appliquent une seule fois par réservation si le retrait ou le retour a lieu hors de la zone gratuite.",
     "submitError": "Nous n’avons pas pu confirmer le résultat de votre réservation. Vérifiez son état ou contactez-nous avant de réessayer.",
-    "submitNetworkError": "Le service de réservation est injoignable et nous ne pouvons pas confirmer si votre réservation a été enregistrée. Contactez-nous avant de réessayer."
+    "submitNetworkError": "Le service de réservation est injoignable et nous ne pouvons pas confirmer si votre réservation a été enregistrée. Contactez-nous avant de réessayer.",
+    "seatPricing": {
+      "PER_BOOKING": "par réservation",
+      "PER_UNIT": "par siège, pour toute la location",
+      "PER_DAY": "par jour",
+      "PER_UNIT_PER_DAY": "par siège et par jour"
+    },
+    "seatAsk": "Demandez-nous les détails"
   },
   "seo": {
     "home": "Location de voiture en autonomie à Zanzibar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Contact",
       "contactQuestion": "Des questions sur ces conditions ?",
       "contactLink": "Contactez-nous"
+    },
+    "inspect": {
+      "eyebrow": "À la remise du véhicule",
+      "title": "Inspectez votre voiture avant de prendre la route",
+      "intro": "Avant de commencer votre voyage, prenez quelques instants pour inspecter votre véhicule de location et vérifier que tout est en ordre.",
+      "steps": [
+        {
+          "title": "Repérez les dommages existants",
+          "text": "Inspectez attentivement l'extérieur et l'intérieur du véhicule pour détecter tout dommage visible."
+        },
+        {
+          "title": "Photographiez les rayures",
+          "text": "Prenez des photos nettes des rayures, bosses ou autres dommages existants avant de prendre la route."
+        },
+        {
+          "title": "Vérifiez le type de carburant",
+          "text": "Confirmez le bon type de carburant pour votre véhicule de location avant de faire le plein."
+        },
+        {
+          "title": "Payez à votre arrivée",
+          "text": "Réglez votre paiement à votre arrivée, lorsque vous récupérez votre véhicule de location."
+        }
+      ]
     }
   },
   "errors": {

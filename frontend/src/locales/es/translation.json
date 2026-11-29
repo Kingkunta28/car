@@ -202,7 +202,7 @@
     "permit": "Ayuda con el permiso de conducir",
     "permitText": "Los visitantes necesitan un permiso local. Te ayudamos con la solicitud; la aprobación depende de la autoridad competente.",
     "children": "Viajar con niños",
-    "childrenText": "Consúltanos por sillas infantiles.",
+    "childrenText": "Las sillas infantiles cuestan {{price}}: añádelas al hacer tu reserva.",
     "how": "Cómo funciona",
     "howTitle": "De la reserva a la playa en cuatro pasos.",
     "start": "Empezar reserva",
@@ -255,9 +255,7 @@
     "exampleOnly": "Solo un ejemplo",
     "findCar": "Encuentra un coche",
     "videoControls": "Elegir vídeo principal",
-    "showVideo": "Mostrar vídeo {{number}}",
-    "pauseVideo": "Pausar vídeo de fondo",
-    "playVideo": "Reproducir vídeo de fondo"
+    "showVideo": "Mostrar vídeo {{number}}"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Alquiler — {{days}} — {{rate}}",
     "tax": "Impuesto",
     "finalPrice": "Este es el total incluido en la reserva.",
-    "seatWhole": "para toda la reserva, no por día.",
     "chooseFile": "Elegir archivo",
     "fileSize": "PDF, JPG, PNG o WebP — máx. {{size}} MB",
     "uploadDocument": "Subir documento",
@@ -413,7 +410,14 @@
     "priceConfigError": "No se pudo calcular un total fiable para el vehículo y las opciones seleccionados.",
     "deliveryFeeRule": "Se aplica una sola tarifa de entrega de {{amount}} por reserva si la recogida o la devolución es fuera de la zona gratuita.",
     "submitError": "No pudimos confirmar el resultado de la reserva. Comprueba su estado o contáctanos antes de volver a intentarlo.",
-    "submitNetworkError": "No pudimos conectar con el servicio de reservas ni confirmar si se guardó tu reserva. Contáctanos antes de volver a intentarlo."
+    "submitNetworkError": "No pudimos conectar con el servicio de reservas ni confirmar si se guardó tu reserva. Contáctanos antes de volver a intentarlo.",
+    "seatPricing": {
+      "PER_BOOKING": "por reserva",
+      "PER_UNIT": "por silla, para todo el alquiler",
+      "PER_DAY": "por día",
+      "PER_UNIT_PER_DAY": "por silla y día"
+    },
+    "seatAsk": "Pregúntanos por los detalles"
   },
   "seo": {
     "home": "Alquiler de coches sin conductor en Zanzíbar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Contacto",
       "contactQuestion": "¿Tienes preguntas sobre estas condiciones?",
       "contactLink": "Contáctanos"
+    },
+    "inspect": {
+      "eyebrow": "En la entrega",
+      "title": "Inspecciona tu coche antes de conducir",
+      "intro": "Antes de empezar tu viaje, dedica unos minutos a revisar tu vehículo de alquiler y asegurarte de que todo está en orden.",
+      "steps": [
+        {
+          "title": "Busca daños existentes",
+          "text": "Revisa con atención el exterior y el interior del vehículo para detectar cualquier daño visible."
+        },
+        {
+          "title": "Fotografía los arañazos",
+          "text": "Haz fotos claras de cualquier arañazo, abolladura u otro daño existente antes de conducir."
+        },
+        {
+          "title": "Comprueba el tipo de combustible",
+          "text": "Confirma el tipo de combustible correcto de tu vehículo de alquiler antes de repostar."
+        },
+        {
+          "title": "Paga a tu llegada",
+          "text": "Realiza el pago cuando llegues y recojas tu vehículo de alquiler."
+        }
+      ]
     }
   },
   "errors": {

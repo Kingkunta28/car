@@ -99,7 +99,7 @@ export default function ManageBooking() {
             <Alert tone="info" title={t("manage.awaiting")}>{t("manage.awaitingText")}</Alert>
           )}
           <div className="card overflow-hidden sm:flex">
-            <div className="aspect-[16/10] sm:aspect-auto sm:w-64 shrink-0 bg-slate-100"><VehicleImage vehicle={b.vehicle} image={b.vehicle.image ? { url: b.vehicle.image } : null} /></div>
+            <div className="aspect-[16/10] sm:aspect-auto sm:w-64 shrink-0 bg-sand-100"><VehicleImage vehicle={b.vehicle} image={b.vehicle.image ? { url: b.vehicle.image } : null} /></div>
             <dl className="grid flex-1 gap-4 p-5 sm:grid-cols-2">
               <div className="sm:col-span-2"><dt className="text-sm text-muted">{t("manage.vehicle")}</dt><dd className="font-semibold">{b.vehicle.name}</dd></div>
               <div><dt className="text-sm text-muted">{t("manage.pickup")}</dt><dd className="font-medium">{fmtDate(b.pickup_date)}, {fmtTime(b.pickup_time)}</dd><dd className="text-sm text-muted">{b.pickup_type_display}{b.pickup_area && ` — ${b.pickup_area}`}{b.pickup_address && <><br />{b.pickup_address}</>}</dd></div>
@@ -158,7 +158,7 @@ export default function ManageBooking() {
               {b.extras.map((e) => <div key={e.code} className="flex justify-between"><dt className="text-muted">{e.code === "baby_seat" ? t("booking.babySeats") : e.code === "driving_permit" ? t("booking.permit") : e.service_name} × {e.quantity}</dt><dd>{usd(e.total_price)}</dd></div>)}
               {Number(b.tax_amount) > 0 && <div className="flex justify-between"><dt className="text-muted">{t("manage.tax")}</dt><dd>{usd(b.tax_amount)}</dd></div>}
               <div className="flex justify-between border-t border-line pt-3 font-semibold"><dt>{t("manage.total")}</dt><dd>{usd(b.grand_total)}</dd></div>
-              <div className="flex justify-between text-emerald-700"><dt>{t("manage.paid")}</dt><dd>{usd(b.amount_paid)}</dd></div>
+              <div className="flex justify-between text-navy-600"><dt>{t("manage.paid")}</dt><dd>{usd(b.amount_paid)}</dd></div>
               <div className="flex justify-between font-display text-lg font-bold text-navy-900"><dt>{t("manage.balance")}</dt><dd>{usd(b.balance_due)}</dd></div>
             </dl>
             {b.payment_method === "MANUAL" && Number(b.balance_due) > 0 && (

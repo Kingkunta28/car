@@ -108,7 +108,7 @@ export default function Confirmation() {
       <section className="bg-sand-50">
         <div className="container-x max-w-5xl py-14 sm:py-20">
           <div className="stagger text-center">
-            <span className={`mx-auto grid size-16 place-items-center rounded-full ${voucherReady ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+            <span className={`mx-auto grid size-16 place-items-center rounded-full ${voucherReady ? "bg-navy-50 text-navy-600" : "bg-orange-100 text-orange-600"}`}>
               {voucherReady ? <CheckCircle2 className="size-9" /> : <FileText className="size-8" />}
             </span>
             <p className="eyebrow mt-6 justify-center">{voucherReady && bookingStatus === "CONFIRMED" ? t("confirmation.accepted") : t("confirmation.submitted")}</p>
@@ -126,7 +126,7 @@ export default function Confirmation() {
               {booking.isLoading ? <div className="space-y-3 p-5"><Skeleton className="h-32" /><Skeleton className="h-16" /></div> : b ? (
                 <div className="p-5">
                   <div className="flex gap-4">
-                    <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100"><VehicleImage vehicle={b.vehicle} image={b.vehicle.image ? { url: b.vehicle.image } : null} /></div>
+                    <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-sand-100"><VehicleImage vehicle={b.vehicle} image={b.vehicle.image ? { url: b.vehicle.image } : null} /></div>
                     <div>
                       <p className="font-display text-lg font-semibold text-navy-900">{b.vehicle.name}</p>
                       <p className="text-sm text-muted">{b.vehicle.transmission} · {b.vehicle.passenger_capacity} {t("vehicle.passengers")}</p>
@@ -171,7 +171,7 @@ export default function Confirmation() {
               </div>
               {previewUrl && <div className="card overflow-hidden">
                 <div className="border-b border-line px-5 py-4"><h2 className="font-semibold text-navy-900">{t("confirmation.preview")}</h2></div>
-                <iframe title={t("confirmation.preview")} src={previewUrl} className="h-[65vh] min-h-[420px] w-full bg-slate-100" />
+                <iframe title={t("confirmation.preview")} src={previewUrl} className="h-[65vh] min-h-[420px] w-full bg-sand-100" />
               </div>}
               {!!b?.documents?.length && <div className="card p-5">
                 <h2 className="font-semibold text-navy-900">{t("confirmation.uploadedDocuments")}</h2>

@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import { rentalDays, usd } from "../src/lib/format.js";
 import { calculateBookingPrice } from "../src/lib/bookingPrice.js";
 import { DEFAULT_BOOKING_OPTIONS, DEFAULT_VEHICLES } from "../src/data/vehicles.js";
@@ -28,10 +28,22 @@ assert.equal(basePrice.rental_days, 3);
 assert.equal(basePrice.rental_total, "105.00");
 assert.equal(basePrice.grand_total, "105.00");
 
+// Baby seats: $5 per seat, per day. 1 seat × 3 days = $15.
+const oneSeat = calculateBookingPrice({ ...booking, extras: { baby_seat: 1 } });
+assert.equal(oneSeat.baby_seat_total, "15.00");
+assert.equal(oneSeat.grand_total, "120.00");
+const seatLine = oneSeat.lines.find((line) => line.code === "baby_seat");
+assert.equal(seatLine.unit_price, "5.00");
+assert.equal(seatLine.quantity, 1);
+assert.equal(seatLine.pricing_type, "PER_UNIT_PER_DAY");
 const twoSeats = calculateBookingPrice({ ...booking, extras: { baby_seat: 2 } });
-assert.equal(twoSeats.baby_seat_total, "120.00");
-assert.equal(twoSeats.grand_total, "225.00");
-assert.equal(unitPrice({ code: "baby_seat", price: "60.00", bulk_min_quantity: 2, bulk_unit_price: "50.00" }, 2), 60);
+assert.equal(twoSeats.baby_seat_total, "30.00");
+assert.equal(twoSeats.grand_total, "135.00");
+const oneSeatOneDay = calculateBookingPrice({ ...booking, returnDate: "2026-12-02", extras: { baby_seat: 1 } });
+assert.equal(oneSeatOneDay.baby_seat_total, "5.00");
+const oneSeatWeek = calculateBookingPrice({ ...booking, returnDate: "2026-12-08", extras: { baby_seat: 1 } });
+assert.equal(oneSeatWeek.baby_seat_total, "35.00");
+assert.equal(unitPrice({ code: "baby_seat", price: "5.00", bulk_min_quantity: 2, bulk_unit_price: "1.00" }, 2), 5);
 
 for (const locations of [
   { pickupType: "OUTSIDE_ZONE", returnType: "TOWN" },
@@ -49,6 +61,7 @@ const extrasAndTax = calculateBookingPrice({
   extras: { baby_seat: 2, driving_permit: 1 },
   options: { ...DEFAULT_BOOKING_OPTIONS, tax_rate: "10.00" },
 });
-assert.equal(extrasAndTax.extras_total, "145.00");
-assert.equal(extrasAndTax.grand_total, "275.00");
+// 2 seats × 3 days × $5 + $25 permit = $55; ($105 + $55) × 1.10 = $176
+assert.equal(extrasAndTax.extras_total, "55.00");
+assert.equal(extrasAndTax.grand_total, "176.00");
 console.log("Booking calculation checks passed.");

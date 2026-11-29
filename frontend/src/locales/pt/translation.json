@@ -202,7 +202,7 @@
     "permit": "Apoio para a autorização de condução",
     "permitText": "Os visitantes precisam de uma autorização local. Ajudamos com o pedido; a aprovação é decidida pela autoridade competente.",
     "children": "Viajar com crianças",
-    "childrenText": "Pergunte-nos sobre cadeiras infantis.",
+    "childrenText": "As cadeiras infantis custam {{price}} — adicione-as ao fazer a reserva.",
     "how": "Como funciona",
     "howTitle": "Da reserva à praia em quatro passos.",
     "start": "Começar reserva",
@@ -255,9 +255,7 @@
     "exampleOnly": "Apenas um exemplo",
     "findCar": "Encontrar um carro",
     "videoControls": "Escolher vídeo principal",
-    "showVideo": "Mostrar vídeo {{number}}",
-    "pauseVideo": "Pausar vídeo de fundo",
-    "playVideo": "Reproduzir vídeo de fundo"
+    "showVideo": "Mostrar vídeo {{number}}"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Aluguer — {{days}} — {{rate}}",
     "tax": "Imposto",
     "finalPrice": "Este é o valor total incluído na reserva.",
-    "seatWhole": "para toda a reserva, não por dia.",
     "chooseFile": "Escolher ficheiro",
     "fileSize": "PDF, JPG, PNG ou WebP — máx. {{size}} MB",
     "uploadDocument": "Carregar documento",
@@ -413,7 +410,14 @@
     "priceConfigError": "Não foi possível calcular um total fiável para o veículo e as opções selecionados.",
     "deliveryFeeRule": "Aplica-se uma taxa de entrega de {{amount}} uma só vez por reserva se o levantamento ou a devolução ocorrer fora da zona gratuita.",
     "submitError": "Não foi possível confirmar o resultado da reserva. Verifique o estado ou contacte-nos antes de tentar novamente.",
-    "submitNetworkError": "Não foi possível contactar o serviço de reservas nem confirmar se a reserva foi guardada. Contacte-nos antes de tentar novamente."
+    "submitNetworkError": "Não foi possível contactar o serviço de reservas nem confirmar se a reserva foi guardada. Contacte-nos antes de tentar novamente.",
+    "seatPricing": {
+      "PER_BOOKING": "por reserva",
+      "PER_UNIT": "por cadeira, para todo o aluguer",
+      "PER_DAY": "por dia",
+      "PER_UNIT_PER_DAY": "por cadeira, por dia"
+    },
+    "seatAsk": "Pergunte-nos os detalhes"
   },
   "seo": {
     "home": "Aluguer de carros sem condutor em Zanzibar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Contacto",
       "contactQuestion": "Tem dúvidas sobre estas condições?",
       "contactLink": "Contacte-nos"
+    },
+    "inspect": {
+      "eyebrow": "Na entrega",
+      "title": "Inspecione o seu carro antes de conduzir",
+      "intro": "Antes de iniciar a sua viagem, reserve alguns minutos para inspecionar o veículo alugado e confirmar que está tudo em ordem.",
+      "steps": [
+        {
+          "title": "Procure danos existentes",
+          "text": "Inspecione cuidadosamente o exterior e o interior do veículo para detetar quaisquer danos visíveis."
+        },
+        {
+          "title": "Fotografe os riscos",
+          "text": "Tire fotografias nítidas de quaisquer riscos, amolgadelas ou outros danos existentes antes de conduzir."
+        },
+        {
+          "title": "Confirme o tipo de combustível",
+          "text": "Confirme o tipo de combustível correto para o seu veículo alugado antes de abastecer."
+        },
+        {
+          "title": "Pague quando chegar",
+          "text": "Efetue o pagamento quando chegar e levantar o seu veículo alugado."
+        }
+      ]
     }
   },
   "errors": {

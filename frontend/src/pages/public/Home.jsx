@@ -3,11 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight, BadgeCheck, Baby, CalendarDays, CarFront, Check, ChevronDown, FileText, Lock, MapPin, MessageCircle,
+  ArrowRight, BadgeCheck, Baby, CalendarDays, CarFront, Check, FileText, Lock, MapPin, MessageCircle,
   Plane, Quote, ShieldCheck, Star, Wallet,
 } from "lucide-react";
 import { api } from "../../lib/api";
-import { useBookingOptions, useReveal, useSite, useVehicles } from "../../lib/hooks";
+import { useResolvedBookingOptions, useReveal, useSite, useVehicles } from "../../lib/hooks";
 import { DESTINATIONS, HOW_IT_WORKS, babySeatText, faqs, priceOf, zoneFee } from "../../lib/content";
 import { cx, todayISO, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
@@ -18,6 +18,9 @@ import ZanzibarMap from "../../components/ZanzibarMap";
 import { Counter } from "../../components/Motion";
 import CinematicHero from "../../components/CinematicHero";
 import heroBeach from "../../assets/hero-beach.webp";
+import heroPoster from "../../assets/hero-poster.webp";
+import zanzibarCruiser from "../../images/toyota-land-cruiser-hero-zanzibar.webp";
+import { useScrollFx } from "../../lib/motion";
 
 /* ---------------------------------- Hero */
 
@@ -28,11 +31,11 @@ function QuickSearch() {
   const days = Math.max(0, Math.round((new Date(f.return_date) - new Date(f.pickup_date)) / 86_400_000));
   const submit = (e) => { e.preventDefault(); nav(`/book?${new URLSearchParams(f)}`); };
   return (
-    <form onSubmit={submit} aria-label={t("home.quickSearch")}
-      className="grid gap-4 rounded-[var(--radius-panel)] bg-white p-4 text-ink shadow-[var(--shadow-lift)] sm:p-5 md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-end">
+    <form onSubmit={submit} aria-label={t("home.quickSearch")} data-sheen
+      className="glass-frost glass-rim grid gap-3 rounded-[1.5rem] p-4 text-ink sm:p-5 md:grid-cols-[1.3fr_1fr_1fr_auto] md:items-end md:gap-4">
       <label className="block">
         <span className="label flex items-center gap-1.5"><MapPin className="size-4 text-orange-600" aria-hidden /> {t("home.pickup")}</span>
-        <select className="input" value={f.pickup_type} onChange={(e) => setF({ ...f, pickup_type: e.target.value })}>
+        <select className="input-glass" value={f.pickup_type} onChange={(e) => setF({ ...f, pickup_type: e.target.value })}>
           <option value="AIRPORT">{t("home.airportFree")}</option>
           <option value="TOWN">{t("home.townFree")}</option>
           <option value="OUTSIDE_ZONE">{t("home.outsideZone")}</option>
@@ -40,15 +43,15 @@ function QuickSearch() {
       </label>
       <label className="block">
         <span className="label flex items-center gap-1.5"><CalendarDays className="size-4 text-orange-600" aria-hidden /> {t("home.pickupDate")}</span>
-        <input type="date" className="input" min={todayISO()} value={f.pickup_date} required
+        <input type="date" className="input-glass" min={todayISO()} value={f.pickup_date} required
           onChange={(e) => setF({ ...f, pickup_date: e.target.value, return_date: e.target.value >= f.return_date ? e.target.value : f.return_date })} />
       </label>
       <label className="block">
-        <span className="label flex items-center justify-between"><span className="flex items-center gap-1.5"><CalendarDays className="size-4 text-orange-600" aria-hidden /> {t("home.returnDate")}</span>
-          {days > 0 && <span className="text-xs font-normal text-muted">{t("booking.durationDays", { count: days })}</span>}</span>
-        <input type="date" className="input" min={f.pickup_date} value={f.return_date} required onChange={(e) => setF({ ...f, return_date: e.target.value })} />
+        <span className="label flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><CalendarDays className="size-4 text-orange-600" aria-hidden /> {t("home.returnDate")}</span>
+          {days > 0 && <span key={days} className="animate-fade-up rounded-full bg-navy-900 px-2 py-0.5 text-[11px] font-semibold text-white" aria-live="polite">{t("booking.durationDays", { count: days })}</span>}</span>
+        <input type="date" className="input-glass" min={f.pickup_date} value={f.return_date} required onChange={(e) => setF({ ...f, return_date: e.target.value })} />
       </label>
-      <Button type="submit" size="lg" className="h-[46px] w-full md:w-auto" arrow>{t("home.findCar")}</Button>
+      <Button type="submit" size="lg" magnetic className="h-12 w-full md:w-auto" arrow>{t("home.findCar")}</Button>
     </form>
   );
 }
@@ -88,7 +91,7 @@ function FleetShowcase({ vehicles, loading }) {
   const list = (vehicles || []).filter((v) => !tab || v.category === tab)
     .sort((a, b) => Number(b.is_featured) - Number(a.is_featured)).slice(0, 6);
   return (
-    <section className="py-24 sm:py-32">
+    <section className="border-t border-navy-900/10 py-20 sm:py-24">
       <div className="container-x">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end" data-reveal>
           <div>
@@ -98,8 +101,9 @@ function FleetShowcase({ vehicles, loading }) {
           </div>
           <Button to="/fleet" variant="outline" arrow>{t("home.viewFleet")}</Button>
         </div>
+        <div className="relative mt-10 h-px bg-navy-900/10" aria-hidden><span data-scrub-line className="absolute inset-0 origin-left bg-gradient-to-r from-orange-500 via-orange-400 to-transparent" /></div>
         {available.length > 2 && (
-          <div className="mt-10 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("fleet.vehicleType")}>
+          <div className="mt-8 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={t("fleet.vehicleType")}>
             {available.map(([k, l]) => (
               <button key={l} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
                 className={cx("shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition",
@@ -130,12 +134,12 @@ function Zones({ options }) {
   const { t } = useTranslation();
   const fee = zoneFee(options);
   const tiers = [
-    { icon: Plane, title: t("booking.airport"), price: t("booking.free"), text: t("home.airportText") },
-    { icon: MapPin, title: t("booking.town"), price: t("booking.free"), text: t("home.townText") },
+    { icon: Plane, title: t("booking.airport"), price: t("booking.free"), free: true, text: t("home.airportText") },
+    { icon: MapPin, title: t("booking.town"), price: t("booking.free"), free: true, text: t("home.townText") },
     { icon: CarFront, title: t("booking.locations.OUTSIDE_ZONE"), price: fee ? usd(fee) : t("home.flatFee"), text: t("home.outsideText") },
   ];
   return (
-    <section id="zones" className="scroll-mt-24 bg-sand-50 py-24 sm:py-32">
+    <section id="zones" data-tint="#ffffff|#F5F8FD" className="scroll-mt-24 bg-sand-50 py-20 sm:py-24">
       <div className="container-x grid gap-14 lg:grid-cols-[1fr_1fr] lg:items-center">
         <div data-reveal>
           <p className="eyebrow">{t("home.deliveryEyebrow")}</p>
@@ -143,12 +147,12 @@ function Zones({ options }) {
           <p className="lead mt-4 max-w-lg">{t("home.deliveryLead")}</p>
           <ul className="mt-10 space-y-3">
             {tiers.map((t) => (
-              <li key={t.title} className="card flex items-start gap-4 p-5">
+              <li key={t.title} data-sheen className="card card-hover flex items-start gap-4 p-5">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy-900 text-orange-400"><t.icon className="size-5" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-semibold">{t.title}</h3>
-                    <span className={cx("font-display text-lg font-bold", t.price === "Free" ? "text-emerald-700" : "text-navy-900")}>{t.price}</span>
+                    <span className={cx("font-display text-lg font-bold", t.free ? "text-navy-600" : "text-navy-900")}>{t.price}</span>
                   </div>
                   <p className="mt-0.5 text-sm text-muted">{t.text}</p>
                 </div>
@@ -167,14 +171,15 @@ function Zones({ options }) {
 function Bento({ options }) {
   const { t } = useTranslation();
   return (
-    <section className="py-24 sm:py-32">
+    <section className="ambient py-20 sm:py-28">
       <div className="container-x">
         <div className="max-w-2xl" data-reveal>
           <p className="eyebrow">{t("home.why")}</p>
           <h2 className="display-lg mt-4">{t("home.whyTitle")}</h2>
         </div>
         <div className="mt-12 grid auto-rows-[minmax(200px,auto)] gap-4 md:grid-cols-6">
-          <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-navy-950 p-7 text-white md:col-span-4 md:row-span-2 sm:p-9" data-reveal>
+          <div data-sheen data-parallax-root className="relative overflow-hidden rounded-[var(--radius-panel)] bg-navy-950 p-7 text-white md:col-span-4 md:row-span-2 sm:p-9" data-reveal>
+            <div data-parallax="0.3" className="pointer-events-none absolute -right-20 -top-24 size-80 rounded-full bg-orange-500/20 blur-3xl" aria-hidden />
             <div className="hairline-grid absolute inset-0 opacity-70" aria-hidden />
             <div className="relative grid h-full gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
               <div>
@@ -184,35 +189,35 @@ function Bento({ options }) {
               </div>
               {/* Invoice motif */}
               <div className="animate-float w-full max-w-[230px] rotate-2 rounded-2xl bg-white p-4 text-ink shadow-2xl sm:w-[230px]" aria-hidden>
-                <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">MAMBO<span className="text-orange-500">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
+                <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">MAMBO<span className="text-orange-400">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
                 <div className="mt-3 h-px bg-orange-500" />
-                {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "25.00"], [t("home.sampleBabySeats"), "120.00"]].map(([a, b]) => (
+                {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "25.00"], [t("home.sampleBabySeats"), "40.00"]].map(([a, b]) => (
                   <div key={a} className="mt-2 flex justify-between text-[11px]"><span className="text-muted">{a}</span><span className="tabular-nums">${b}</span></div>
                 ))}
-                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$365.00</span></div>
+                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$285.00</span></div>
                 <p className="mt-1 text-[9px] text-muted">{t("home.exampleOnly")}</p>
               </div>
             </div>
           </div>
-          <div className="card p-7 md:col-span-2" data-reveal="80">
+          <div data-sheen className="glass-frost glass-rim card-hover rounded-[var(--radius-panel)] p-7 md:col-span-2" data-reveal="80">
             <Lock className="size-7 text-orange-600" />
             <h3 className="mt-5 text-xl font-semibold">{t("home.privateDocs")}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t("home.privateDocsText")}</p>
           </div>
-          <div className="card p-7 md:col-span-2" data-reveal="160">
+          <div data-sheen className="glass-frost glass-rim card-hover rounded-[var(--radius-panel)] p-7 md:col-span-2" data-reveal="160">
             <MessageCircle className="size-7 text-orange-600" />
             <h3 className="mt-5 text-xl font-semibold">{t("home.realPeople")}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t("home.realPeopleText")}</p>
           </div>
-          <div className="card p-7 md:col-span-3" data-reveal>
+          <div data-sheen className="glass-frost glass-rim card-hover rounded-[var(--radius-panel)] p-7 md:col-span-3" data-reveal>
             <ShieldCheck className="size-7 text-orange-600" />
             <h3 className="mt-5 text-xl font-semibold">{t("home.permit")}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t("home.permitText", { price: priceOf(options, "driving_permit") ? usd(priceOf(options, "driving_permit")) : "" })}</p>
           </div>
-          <div className="card p-7 md:col-span-3" data-reveal="80">
+          <div data-sheen className="glass-frost glass-rim card-hover rounded-[var(--radius-panel)] p-7 md:col-span-3" data-reveal="80">
             <Baby className="size-7 text-orange-600" />
             <h3 className="mt-5 text-xl font-semibold">{t("home.children")}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t("home.childrenText", { price: babySeatText(options) })}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{t("home.childrenText", { price: babySeatText(options, t) })}</p>
           </div>
         </div>
       </div>
@@ -223,23 +228,25 @@ function Bento({ options }) {
 function HowItWorks() {
   const { t } = useTranslation();
   return (
-    <section id="how-it-works" className="relative scroll-mt-20 overflow-hidden bg-navy-950 py-24 text-white sm:py-32">
-      <div className="pointer-events-none absolute -right-40 top-0 size-[36rem] rounded-full bg-orange-500/15 blur-3xl" aria-hidden />
-      <div className="container-x relative">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-reveal>
-          <div>
-            <p className="eyebrow eyebrow-light">{t("home.how")}</p>
-            <h2 className="display-lg mt-4 text-white">{t("home.howTitle")}</h2>
-          </div>
-          <Button to="/book" arrow>{t("home.start")}</Button>
+    <section id="how-it-works" data-parallax-root className="relative scroll-mt-20 overflow-hidden bg-navy-950 py-20 text-white sm:py-28">
+      <div data-parallax="0.35" className="pointer-events-none absolute -right-40 top-0 size-[36rem] rounded-full bg-orange-500/15 blur-3xl" aria-hidden />
+      <div data-parallax="0.18" className="pointer-events-none absolute -left-52 bottom-0 size-[30rem] rounded-full bg-navy-600/25 blur-3xl" aria-hidden />
+      <div className="hairline-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
+      <div className="container-x relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <div className="lg:sticky lg:top-32 lg:self-start" data-reveal>
+          <p className="eyebrow eyebrow-light">{t("home.how")}</p>
+          <h2 className="display-lg mt-4 text-white">{t("home.howTitle")}</h2>
+          <Button to="/book" arrow magnetic className="mt-8">{t("home.start")}</Button>
         </div>
-        <ol className="relative mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          <div className="absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-orange-500/0 via-orange-500/50 to-orange-500/0 lg:block" aria-hidden />
+        <ol className="relative grid gap-5 pl-10 sm:pl-14">
+          <span className="absolute bottom-6 left-[19px] top-6 w-px bg-white/10 sm:left-[23px]" aria-hidden>
+            <span data-scrub-line="y" className="absolute inset-0 origin-top bg-gradient-to-b from-gold-300 via-orange-400 to-orange-500" />
+          </span>
           {HOW_IT_WORKS.map((s, i) => (
-            <li key={s.title} className="relative" data-reveal={i * 100}>
-              <span className="relative grid size-12 place-items-center rounded-full border border-orange-500/40 bg-navy-900 font-display text-lg font-bold text-orange-400">{i + 1}</span>
-              <h3 className="mt-6 text-xl font-semibold text-white">{t(`home.steps.${i}.title`)}</h3>
-              <p className="mt-2 leading-relaxed text-white/65">{t(`home.steps.${i}.text`)}</p>
+            <li key={s.title} className="glass-navy glass-rim relative rounded-[var(--radius-panel)] p-6 sm:p-7" data-sheen data-reveal={i * 60}>
+              <span className="absolute -left-10 top-6 grid size-10 place-items-center rounded-full border border-orange-400/50 bg-navy-900 font-display text-lg font-bold text-orange-400 shadow-[0_0_0_6px_var(--color-navy-950)] sm:-left-14 sm:size-12" aria-hidden>{i + 1}</span>
+              <h3 className="text-xl font-semibold text-white sm:text-2xl">{t(`home.steps.${i}.title`)}</h3>
+              <p className="mt-2 leading-relaxed text-white/75">{t(`home.steps.${i}.text`)}</p>
             </li>
           ))}
         </ol>
@@ -251,26 +258,33 @@ function HowItWorks() {
 function Destinations() {
   const { t } = useTranslation();
   return (
-    <section className="py-24 sm:py-32">
+    <section data-parallax-root className="relative isolate overflow-hidden bg-navy-950 py-24 text-white sm:py-32" aria-labelledby="destinations-title">
+      {/* Image layer is taller than the section so its drift never exposes an edge. */}
+      <div data-parallax="0.14" className="absolute inset-x-0 -inset-y-[10%] -z-20" aria-hidden>
+        <img src={zanzibarCruiser} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-center" />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(3_6_6/0.82)_0%,rgb(4_31_112/0.55)_45%,rgb(3_6_6/0.88)_100%)]" aria-hidden />
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end" data-reveal>
           <div>
-            <p className="eyebrow">{t("home.driving")}</p>
-            <h2 className="display-lg mt-4">{t("home.drivingTitle")}</h2>
+            <p className="eyebrow eyebrow-light">{t("home.driving")}</p>
+            <h2 id="destinations-title" className="display-lg mt-4 text-white">{t("home.drivingTitle")}</h2>
           </div>
-          <p className="lead">{t("home.drivingLead")}</p>
+          <p className="text-lg leading-relaxed text-white/80 sm:text-xl">{t("home.drivingLead")}</p>
         </div>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
           {DESTINATIONS.map((d, i) => (
-            <article key={d.name} className="card card-hover group relative overflow-hidden p-6" data-reveal={i * 80}>
-              <span className="absolute -right-6 -top-6 size-24 rounded-full bg-orange-100 transition-transform duration-700 group-hover:scale-[2.2]" aria-hidden />
-              <p className="relative text-xs font-semibold uppercase tracking-wider text-orange-600">{t(`home.destinations.${i}.time`)}</p>
-              <h3 className="relative mt-3 text-2xl font-semibold">{d.name}</h3>
-              <p className="relative mt-2 text-sm leading-relaxed text-muted">{t(`home.destinations.${i}.text`)}</p>
-            </article>
+            <div key={d.name} className={cx(i % 2 === 1 && "lg:translate-y-10")} data-reveal={i * 80}>
+              <article data-sheen className="glass-navy glass-rim group relative h-full overflow-hidden rounded-[var(--radius-panel)] p-6 transition duration-500 ease-[var(--ease-out-soft)] hover:-translate-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-orange-400">{t(`home.destinations.${i}.time`)}</p>
+                <h3 className="mt-3 text-2xl font-semibold text-white">{d.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/80">{t(`home.destinations.${i}.text`)}</p>
+                <span className="mt-5 block h-px w-10 bg-orange-400 transition-all duration-500 group-hover:w-20" aria-hidden />
+              </article>
+            </div>
           ))}
         </div>
-        <Link to="/before-you-rent" className="link-u mt-8 inline-flex items-center gap-1.5">{t("home.tips")} <ArrowRight className="arrow size-4" /></Link>
+        <Link to="/before-you-rent" className="mt-14 inline-flex items-center gap-1.5 font-semibold text-white underline decoration-orange-400 decoration-2 underline-offset-[6px] transition hover:text-gold-300 lg:mt-20">{t("home.tips")} <ArrowRight className="arrow size-4" /></Link>
       </div>
     </section>
   );
@@ -280,7 +294,7 @@ function Testimonials({ items }) {
   const { t } = useTranslation();
   if (!items?.length) return null;
   return (
-    <section className="bg-sand-50 py-24 sm:py-32">
+    <section className="bg-sand-50 py-20 sm:py-24">
       <div className="container-x">
         <div className="max-w-2xl" data-reveal>
           <p className="eyebrow">{t("home.stories")}</p>
@@ -294,7 +308,7 @@ function Testimonials({ items }) {
               <figcaption className="mt-6 flex items-center justify-between border-t border-line pt-4 text-sm">
                 <span className="font-semibold text-navy-900">{t.customer_name}{t.country && <span className="font-normal text-muted"> · {t.country}</span>}</span>
                 <span className="flex gap-0.5" aria-label={`${t.rating} out of 5 stars`}>
-                  {Array.from({ length: 5 }).map((_, s) => <Star key={s} className={cx("size-3.5", s < t.rating ? "fill-orange-500 text-orange-500" : "text-slate-300")} aria-hidden />)}
+                  {Array.from({ length: 5 }).map((_, s) => <Star key={s} className={cx("size-3.5", s < t.rating ? "fill-orange-500 text-orange-500" : "text-navy-100")} aria-hidden />)}
                 </span>
               </figcaption>
             </figure>
@@ -307,32 +321,20 @@ function Testimonials({ items }) {
 
 function Faq({ list }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(0);
   return (
-    <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
+    <section id="faq" className="scroll-mt-24 py-20 sm:py-24">
       <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-        <div data-reveal>
+        <div className="lg:sticky lg:top-32 lg:self-start" data-reveal>
           <p className="eyebrow">{t("home.questions")}</p>
           <h2 className="display-lg mt-4">{t("home.goodToKnow")}</h2>
           <p className="lead mt-4">{t("home.faqLead")} <Link to="/contact" className="link-u">{t("home.askDirect")}</Link>.</p>
         </div>
-        <div className="divide-y divide-line border-y border-line" data-reveal>
-          {list.map((f, i) => (
-            <div key={f.q}>
-              <h3>
-                <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}
-                  className="flex w-full items-center justify-between gap-6 py-6 text-left font-display text-lg font-semibold text-navy-900 transition hover:text-orange-600 sm:text-xl">
-                  {f.q}
-                  <span className={cx("grid size-9 shrink-0 place-items-center rounded-full border transition duration-300",
-                    open === i ? "rotate-180 border-orange-500 bg-orange-500 text-navy-950" : "border-line")}>
-                    <ChevronDown className="size-4" aria-hidden />
-                  </span>
-                </button>
-              </h3>
-              <div className={cx("grid transition-all duration-500 ease-[var(--ease-out-soft)]", open === i ? "grid-rows-[1fr] pb-6" : "grid-rows-[0fr]")}>
-                <p className="overflow-hidden pr-12 leading-relaxed text-muted">{f.a}</p>
-              </div>
-            </div>
+        <div className="grid gap-3" data-reveal>
+          {list.map((f) => (
+            <article key={f.q} className="rounded-2xl border border-line bg-white p-5 transition duration-300 hover:border-navy-200 hover:shadow-[var(--shadow-card)] sm:p-6">
+              <h3 className="font-display text-lg font-semibold text-navy-900 sm:text-xl">{f.q}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{f.a}</p>
+            </article>
           ))}
         </div>
       </div>
@@ -344,18 +346,21 @@ function Faq({ list }) {
 function FinalCta({ wa }) {
   const { t } = useTranslation();
   return (
-    <section className="pb-24 sm:pb-32" aria-labelledby="final-cta">
+    <section className="pb-20 sm:pb-24" aria-labelledby="final-cta">
       <div className="container-x">
-        <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-navy-950 px-6 py-14 text-white sm:px-14" data-reveal>
-          <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-orange-500/20 blur-3xl" aria-hidden />
-          <div className="relative grid gap-8 lg:grid-cols-[1.4fr_auto] lg:items-center">
+        <div data-parallax-root data-reveal-img className="relative isolate overflow-hidden rounded-[var(--radius-panel)] bg-navy-950 px-5 py-16 text-white sm:px-12 sm:py-24">
+          <div data-parallax="0.12" className="absolute inset-x-0 -inset-y-[12%] -z-20" aria-hidden>
+            <img src={heroBeach} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          </div>
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(110deg,rgb(3_6_6/0.78),rgb(4_31_112/0.45)_60%,rgb(253_102_3/0.18))]" aria-hidden />
+          <div data-sheen className="glass-navy glass-rim relative grid max-w-3xl gap-8 rounded-[var(--radius-panel)] p-6 sm:p-10">
             <div>
               <p className="eyebrow eyebrow-light">{t("home.ready")}</p>
               <h2 id="final-cta" className="display-lg mt-4 text-white">{t("home.readyTitle")}</h2>
-              <p className="mt-4 max-w-xl text-white/70">{t("home.readyText")}</p>
+              <p className="mt-4 max-w-xl text-white/80">{t("home.readyText")}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Button to="/book" size="lg" arrow>{t("home.book")}</Button>
+              <Button to="/book" size="lg" magnetic arrow>{t("home.book")}</Button>
               {wa && <Button href={wa} target="_blank" rel="noopener noreferrer" size="lg" variant="outlineLight" icon={MessageCircle}>{t("home.whatsapp")}</Button>}
             </div>
           </div>
@@ -369,10 +374,11 @@ export default function Home() {
   const { t } = useTranslation();
   const { data: site } = useSite();
   const business = getBusinessInfo(site);
-  const { data: options } = useBookingOptions();
+  const options = useResolvedBookingOptions();
   const vehicles = useVehicles({});
   const testimonials = useQuery({ queryKey: ["testimonials"], queryFn: () => api.get("/testimonials/"), staleTime: 600_000 });
   const ref = useReveal([vehicles.data, testimonials.data]);
+  useScrollFx(ref, [vehicles.data?.length, testimonials.data?.length]);
   const fromPrice = vehicles.data?.length ? Math.min(...vehicles.data.map((v) => Number(v.price_per_day))) : null;
   const faqList = faqs(options);
   const wa = whatsappLink(business.whatsappNumber);
@@ -384,21 +390,22 @@ export default function Home() {
         jsonLd={[businessJsonLd(site), { "@context": "https://schema.org", "@type": "FAQPage",
           mainEntity: faqList.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]} />
       <CinematicHero
-        fallback={site?.hero_image_url || heroBeach}
+        poster={heroPoster}
+        still={site?.hero_image_url}
         title={t("home.title")}
         accent={t("home.accent")}
         description={t("home.lead")}
         location={business.location}
       />
-      <div id="quick-search" className="container-x relative z-20 -mt-14 scroll-mt-24 pb-4 sm:-mt-16">
+      <div id="quick-search" className="container-x relative z-20 -mt-16 scroll-mt-28 pb-4 sm:-mt-20">
         <QuickSearch />
       </div>
       <Stats vehicles={vehicles.data} fromPrice={fromPrice} />
       <FleetShowcase vehicles={vehicles.data} loading={vehicles.isLoading} />
-      <Zones options={options} />
-      <Bento options={options} />
-      <HowItWorks />
       <Destinations />
+      <Bento options={options} />
+      <Zones options={options} />
+      <HowItWorks />
       <Testimonials items={testimonials.data} />
       <Faq list={faqList} />
       <FinalCta wa={wa ? whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire! I would like to book a car.") : null} />

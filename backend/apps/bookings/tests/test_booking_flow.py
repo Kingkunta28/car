@@ -47,7 +47,8 @@ class BookingFlowTests(TestCase):
         self.assertEqual(response.data["tax_rate"], "0.00")
         self.assertEqual(response.data["locations"][2]["fee"], "25.00")
         baby_seat = next(extra for extra in response.data["extras"] if extra["code"] == "baby_seat")
-        self.assertEqual(baby_seat["price"], "60.00")
+        self.assertEqual(baby_seat["price"], "5.00")
+        self.assertEqual(baby_seat["pricing_type"], "PER_UNIT_PER_DAY")
         self.assertIsNone(baby_seat["bulk_unit_price"])
 
     # ---- Happy path ----------------------------------------------------------
@@ -60,18 +61,18 @@ class BookingFlowTests(TestCase):
         self.assertEqual(res.data["voucher_pdf_url"], "/api/v1/bookings/confirmation/download/")
         self.assertEqual(res.data["booking_status"], "PENDING_CONFIRMATION")
         self.assertEqual(res.data["payment_status"], "UNPAID")
-        # 3 days × 55 + 25 outside zone + 2 × 60 baby seats
-        self.assertEqual(res.data["grand_total"], "310.00")
+        # 3 days × 55 + 25 outside zone + 2 baby seats × 3 days × $5
+        self.assertEqual(res.data["grand_total"], "220.00")
         self.assertTrue(res.data["invoice_number"].startswith(f"RCI-{timezone.localdate().year}-"))
 
         b = Booking.objects.get(booking_reference=res.data["booking_reference"])
         self.assertTrue(b.blocks_inventory)
         self.assertIsNotNone(b.hold_expires_at)
-        self.assertEqual(b.pricing_breakdown["grand_total"], "310.00")
+        self.assertEqual(b.pricing_breakdown["grand_total"], "220.00")
         self.assertEqual(b.extras.get(code="baby_seat").quantity, 2)
         inv = Invoice.objects.get(booking=b)
         self.assertTrue(inv.pdf_file)
-        self.assertEqual(inv.total_amount, Decimal("310.00"))
+        self.assertEqual(inv.total_amount, Decimal("220.00"))
 
         # Emails to guest and owner, with invoice attached and a secure link (no raw token stored).
         recipients = sorted(m.to[0] for m in mail.outbox)
@@ -86,7 +87,7 @@ class BookingFlowTests(TestCase):
         # Guest can view their booking and download the invoice PDF.
         track = self.client.get("/api/v1/bookings/track/", **self.guest_headers(res))
         self.assertEqual(track.status_code, 200)
-        self.assertEqual(track.data["grand_total"], "310.00")
+        self.assertEqual(track.data["grand_total"], "220.00")
         pdf = self.client.get("/api/v1/invoices/download/", **self.guest_headers(res))
         self.assertEqual(pdf.status_code, 200)
         self.assertEqual(pdf["Content-Type"], "application/pdf")
@@ -97,7 +98,7 @@ class BookingFlowTests(TestCase):
         payload.update(grand_total="1.00", rental_total="0.01", pickup_fee="0")
         res = self.create(payload)
         self.assertEqual(res.status_code, 201)
-        self.assertEqual(res.data["grand_total"], "225.00")
+        self.assertEqual(res.data["grand_total"], "180.00")  # 3 × 55 + 1 seat × 3 days × $5
 
     def test_submitted_frontend_total_does_not_block_and_server_price_is_saved(self):
         payload = f.booking_payload(self.v)
@@ -461,5 +462,5 @@ class BookingFlowTests(TestCase):
             "vehicle", "pickup_date", "pickup_time", "return_date", "return_time", "pickup_type", "return_type",
             "extras")}, format="json")
         self.assertEqual(quote.status_code, 200)
-        self.assertEqual(quote.data["grand_total"], "275.00")
+        self.assertEqual(quote.data["grand_total"], "230.00")  # 165 + 25 delivery + 15 seat + 25 permit
         self.assertNotIn("available", quote.data)

@@ -7,6 +7,7 @@ import { cx, usd } from "../../lib/format";
 import { Seo, SITE_URL } from "../../lib/seo";
 import { Alert, Button, ErrorState, PageLoader } from "../../components/ui";
 import VehicleCard, { VehicleImage } from "../../components/VehicleCard";
+import { useScrollFx } from "../../lib/motion";
 
 function Lightbox({ images, index, setIndex, onClose }) {
   const { t } = useTranslation();
@@ -47,12 +48,13 @@ function Gallery({ vehicle }) {
   return (
     <div>
       <button type="button" disabled={!images.length} onClick={() => setOpen(true)}
-        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-panel)] bg-slate-100 disabled:cursor-default"
+        data-reveal-img
+        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-panel)] bg-sand-100 shadow-[var(--shadow-lift)] disabled:cursor-default"
         aria-label={images.length ? t("vehicle.openGallery") : undefined}>
         <VehicleImage vehicle={vehicle} image={images[i]} eager sizes="(min-width:1024px) 60vw, 100vw"
-          className="transition duration-700 group-hover:scale-[1.03]" />
+          className="transition-opacity duration-300 group-hover:opacity-95" />
         {images.length > 0 && (
-          <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-navy-950/75 px-3.5 py-2 text-sm font-medium text-white backdrop-blur">
+          <span className="glass-chip absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium">
             <Expand className="size-4" /> {images.length} {t("vehicle.photos")}
           </span>
         )}
@@ -77,6 +79,8 @@ export default function VehicleDetail() {
   const { slug } = useParams();
   const { data: v, isLoading, error, refetch } = useVehicle(slug);
   const fleet = useVehicles({});
+  const fx = useRef(null);
+  useScrollFx(fx, [v?.slug, isLoading]);
 
   if (isLoading) return <PageLoader />;
   if (error) return <div className="container-x py-16"><ErrorState error={error} onRetry={refetch} title={error.status === 404 ? "Vehicle not found" : undefined} /></div>;
@@ -96,6 +100,7 @@ export default function VehicleDetail() {
           offers: { "@type": "Offer", priceCurrency: "USD", price: v.price_per_day, url: `${SITE_URL}/fleet/${v.slug}`,
             availability: "https://schema.org/InStock" },
         }} />
+      <div ref={fx} className="ambient">
       <div className="container-x py-8 sm:py-12">
         <Link to="/fleet" className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-700 hover:text-navy-900">
           <ArrowLeft className="size-4" /> {t("vehicle.backFleet")}
@@ -111,7 +116,7 @@ export default function VehicleDetail() {
               <h2 className="display-md">{t("vehicle.specifications")}</h2>
               <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                 {specs.map(([Icon, k, val]) => (
-                  <div key={k} className="flex items-center gap-3 rounded-xl bg-sand-50 p-4">
+                  <div key={k} className="glass-frost flex items-center gap-3 rounded-xl p-4">
                     <Icon className="size-5 text-navy-600" aria-hidden />
                     <div><dt className="text-xs text-muted">{k}</dt><dd className="font-semibold text-navy-900">{val}</dd></div>
                   </div>
@@ -122,7 +127,7 @@ export default function VehicleDetail() {
               <div className="mt-10">
                 <h2 className="display-md">{t("vehicle.features")}</h2>
                 <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                  {v.features.map((f) => <li key={f} className="flex items-center gap-2.5"><Check className="size-5 text-emerald-600" aria-hidden />{f}</li>)}
+                  {v.features.map((f) => <li key={f} className="flex items-center gap-2.5"><Check className="size-5 text-orange-500" aria-hidden />{f}</li>)}
                 </ul>
               </div>
             )}
@@ -136,11 +141,12 @@ export default function VehicleDetail() {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="card p-6">
+            <div data-sheen className="glass-frost glass-rim rounded-[var(--radius-panel)] p-6 sm:p-7">
+              <p className="eyebrow">{v.category_display}</p>
               <h1 className="display-md mt-3">{v.name}</h1>
               <p className="text-muted">{v.brand} {v.model}{v.year ? ` · ${v.year}` : ""} · {v.category_display}</p>
-              <p className="mt-6">
-                <span className="font-display text-4xl font-bold text-navy-900">{usd(v.price_per_day)}</span>
+              <p className="mt-6 flex items-baseline gap-1 border-y border-navy-900/10 py-4">
+                <span className="font-display text-5xl font-bold tracking-tight text-navy-900">{usd(v.price_per_day)}</span>
                 <span className="text-muted"> {t("vehicle.perDay")}</span>
               </p>
               <Alert tone="info" className="mt-4">{t("vehicle.chooseDates")}</Alert>
@@ -148,10 +154,11 @@ export default function VehicleDetail() {
                 <li className="flex items-center gap-2"><Plane className="size-4 text-orange-600" /> {t("vehicle.freeHandover")}</li>
                 <li className="flex items-center gap-2"><Check className="size-4 text-orange-600" /> {t("vehicle.priceShown")}</li>
               </ul>
-              <Button to={`/book?vehicle=${v.slug}`} size="lg" className="mt-6 w-full">{t("actions.book")}</Button>
+              <Button to={`/book?vehicle=${v.slug}`} size="lg" magnetic arrow className="mt-6 w-full">{t("actions.book")}</Button>
             </div>
           </aside>
         </div>
+      </div>
       </div>
       {/* Related vehicles: same category first, then closest price */}
       {(() => {
@@ -176,7 +183,7 @@ export default function VehicleDetail() {
         );
       })()}
       {/* Mobile sticky booking bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 py-3 backdrop-blur-lg lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+      <div className="glass-frost fixed inset-x-0 bottom-0 z-40 rounded-t-2xl px-4 py-3 lg:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <div className="flex items-center justify-between gap-4">
           <p><span className="font-display text-2xl font-bold text-navy-900">{usd(v.price_per_day)}</span><span className="text-sm text-muted"> / {t("vehicle.perDay")}</span></p>
           <Button to={`/book?vehicle=${v.slug}`} arrow>{t("actions.book")}</Button>

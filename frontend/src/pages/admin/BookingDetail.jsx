@@ -292,7 +292,7 @@ export default function BookingDetail() {
               ))}
               {Number(b.tax_amount) > 0 && <div className="flex justify-between"><dt className="text-muted">Tax</dt><dd>{usd(b.tax_amount)}</dd></div>}
               <div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>Grand total</dt><dd>{usd(b.grand_total)}</dd></div>
-              <div className="flex justify-between text-emerald-700"><dt>Paid (verified)</dt><dd>{usd(b.amount_paid)}</dd></div>
+              <div className="flex justify-between text-navy-600"><dt>Paid (verified)</dt><dd>{usd(b.amount_paid)}</dd></div>
               <div className="flex justify-between font-display text-lg font-bold"><dt>Balance</dt><dd>{usd(b.balance_due)}</dd></div>
             </dl>
           </Section>
@@ -332,8 +332,8 @@ export default function BookingDetail() {
             <ul className="space-y-2.5 text-sm">
               {b.notifications.map((n) => (
                 <li key={n.id} className="flex items-start justify-between gap-2">
-                  <span className="min-w-0"><span className="block truncate">{n.notification_type_display}</span>
-                    <span className="text-xs text-muted">{n.recipient} · {n.attempts} attempt(s){n.error_message && ` · ${n.error_message.slice(0, 60)}`}</span></span>
+                  <span className="min-w-0 break-words"><span className="block">{n.notification_type_display}</span>
+                    <span className="text-xs text-muted">{n.recipient} · {n.attempts} attempt(s){n.error_message && ` · ${n.error_message}`}</span></span>
                   <span className="flex shrink-0 items-center gap-1">
                     <Badge status={n.delivery_status}>{n.delivery_status_display.split(" ")[0]}</Badge>
                     {["FAILED", "ABANDONED", "SENT"].includes(n.delivery_status) && <button onClick={() => resendNotification(n)} className="grid size-8 place-items-center rounded-lg hover:bg-slate-100" aria-label="Resend email"><Send className="size-4" /></button>}

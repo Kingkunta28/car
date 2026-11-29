@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* =====================================================================
    MAMBO DESIGN SYSTEM
@@ -6,43 +7,50 @@
    tokens only — never raw values.
    ===================================================================== */
 @theme {
-  /* Brand */
-  --color-navy-950: #050E1C;
-  --color-navy-900: #0B1F3A;
-  --color-navy-800: #12294B;
-  --color-navy-700: #1B3A66;
-  --color-navy-600: #2A4F85;
-  --color-navy-200: #C5D2E6;
-  --color-navy-100: #E3E9F3;
-  --color-navy-50: #F1F4F9;
-  --color-orange-600: #C2410C; /* text-safe orange (AA on white) */
-  --color-orange-500: #F28C28; /* brand fill — pair with navy text */
-  --color-orange-400: #F6A452;
-  --color-orange-300: #F9C08A;
-  --color-orange-100: #FDEBD7;
-  --color-orange-50: #FFF7ED;
-  /* Neutrals — warm, coral-sand tinted rather than cold grey */
-  --color-sand-50: #FAF8F5;
-  --color-sand-100: #F3EFE8;
-  --color-sand-200: #E8E1D6;
-  --color-ocean-400: #3FB6C4; /* map water accent only */
-  --color-ink: #0F172A;
-  --color-muted: #4B5565;
-  --color-line: #E4E2DD;
+  /* Brand — every base value below is sampled from the official logo
+     (src/images/logo.png). "tint" values are those same colours mixed with
+     white for light surfaces; no other hues are used. */
+  --color-navy-950: #071743; /* deep dark blue — logo outline */
+  --color-navy-900: #041F70; /* royal navy — dominant logo blue, the foundation */
+  --color-navy-800: #012882; /* tagline pill */
+  --color-navy-700: #0237A4; /* MAMBO letter face */
+  --color-navy-600: #1166E5; /* electric blue — letter highlights; interactive */
+  --color-navy-200: #B8D1F7; /* tint */
+  --color-navy-100: #DBE8FB; /* tint */
+  --color-navy-50: #EEF4FD; /* tint */
+  --color-orange-700: #FD4C02; /* deep orange — lettering gradient */
+  --color-orange-600: #FD4C02; /* deep orange — icons and large accents on white */
+  --color-orange-500: #FD4C02; /* deep orange — pressed states, rules, gradients */
+  --color-orange-400: #FD6603; /* vibrant orange — "Car Hire" lettering; the signature accent */
+  --color-orange-300: #FD8003; /* light orange — lettering gradient; hover */
+  --color-orange-200: #FEBA8E; /* tint */
+  --color-orange-100: #FFE3D2; /* tint */
+  --color-orange-50: #FFF4ED; /* tint */
+  --color-gold-300: #FCCB03; /* golden yellow — sun; highlights only, sparingly */
+  --color-gold-400: #FCAE03; /* amber — sun gradient */
+  --color-coal: #030606; /* logo black — cinematic contrast */
+  /* Neutrals are navy-tinted so greys never drift off-brand. */
+  --color-sand-50: #F5F8FD;
+  --color-sand-100: #EAF0F8;
+  --color-sand-200: #D6E0EE;
+  --color-ocean-400: #1166E5;
+  --color-ink: #071743;
+  --color-muted: #3C5A8D; /* the logo's own muted blue shading */
+  --color-line: #DCE3ED;
 
-  /* Type: Outfit (display) · Inter (UI/body) · Instrument Serif (editorial accent) */
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  /* One clean sans family for the interface, with a restrained editorial serif. */
+  --font-display: "Cormorant", Georgia, serif;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant", ui-serif, Georgia, serif;
 
   /* Radius scale */
-  --radius-card: 1.25rem;
-  --radius-panel: 1.75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.375rem;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgb(11 31 58 / 0.04), 0 10px 30px -14px rgb(11 31 58 / 0.18);
-  --shadow-lift: 0 2px 6px rgb(11 31 58 / 0.06), 0 28px 60px -24px rgb(11 31 58 / 0.38);
-  --shadow-glow: 0 18px 50px -12px rgb(242 140 40 / 0.45);
+  --shadow-card: 0 1px 2px rgb(4 31 112 / 0.04), 0 10px 30px -14px rgb(4 31 112 / 0.18);
+  --shadow-lift: 0 2px 6px rgb(4 31 112 / 0.06), 0 28px 60px -24px rgb(4 31 112 / 0.30);
+  --shadow-glow: 0 18px 50px -12px rgb(253 102 3 / 0.34);
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -65,9 +73,12 @@
 @keyframes reveal { from { clip-path: inset(0 0 100% 0 round 2rem); } to { clip-path: inset(0 0 0 0 round 2rem); } }
 @keyframes car-in { from { opacity: 0; transform: translateX(14%); } to { opacity: 1; transform: none; } }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes price-pop { 0% { color: var(--color-orange-600); transform: translateY(-2px); } 100% { color: inherit; transform: none; } }
+@keyframes step-in { from { opacity: 0.35; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  html.lenis { scroll-behavior: auto; }
   body {
     @apply bg-white font-sans text-ink antialiased;
     overflow-x: clip;
@@ -85,8 +96,8 @@
 
 @layer components {
   .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-orange-600; }
-  .eyebrow::before { content: ""; @apply h-px w-6 bg-current opacity-70; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-navy-700; }
+  .eyebrow::before { content: ""; @apply h-0.5 w-6 rounded-full bg-orange-400; }
   .eyebrow-light { @apply text-orange-400; }
 
   /* Display type scale */
@@ -102,6 +113,80 @@
     @apply border border-white/15 bg-white/[0.07] backdrop-blur-xl;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 30px 60px -30px rgb(0 0 0 / 0.6);
   }
+
+  /* ---- MAMBO glass system ------------------------------------------------
+     Four treatments, each tuned for the surface it sits on. Text on every
+     treatment meets 4.5:1 — the tint is dense enough that the blur is a
+     finish, not the thing carrying contrast. */
+  .glass-navy {            /* over photography / dark bands */
+    background: linear-gradient(155deg, rgb(1 40 130 / 0.62), rgb(4 31 112 / 0.74));
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: 0 18px 50px -18px rgb(3 6 6 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  .glass-frost {           /* over light pages and the hero seam */
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.84), rgb(245 248 253 / 0.72));
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid rgb(255 255 255 / 0.75);
+    box-shadow: 0 1px 0 rgb(4 31 112 / 0.04), 0 30px 70px -34px rgb(4 31 112 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  .glass-ember {           /* orange-tinted accent glass, used sparingly */
+    background: linear-gradient(150deg, rgb(253 102 3 / 0.16), rgb(252 203 3 / 0.08) 60%, rgb(255 255 255 / 0.04));
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(253 128 3 / 0.34);
+    box-shadow: inset 0 1px 0 rgb(254 186 142 / 0.22), 0 18px 40px -22px rgb(253 102 3 / 0.45);
+  }
+  .glass-chip {            /* small labels over images */
+    background: rgb(3 6 6 / 0.52);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    color: #fff;
+  }
+  /* Edge light: a 1px gradient rim that catches the "light source" top-left. */
+  .glass-rim { position: relative; }
+  .glass-rim::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 38%, rgb(253 102 3 / 0) 70%, rgb(253 102 3 / 0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  /* Pointer-following highlight. --mx/--my are written by initPointerFx. */
+  [data-sheen] { position: relative; isolation: isolate; }
+  [data-sheen]::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgb(255 255 255 / 0.16), transparent 45%);
+    opacity: 0; transition: opacity 0.5s var(--ease-out-soft);
+  }
+  [data-sheen]:hover::after { opacity: 1; }
+  .glass-frost[data-sheen]::after { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgb(253 102 3 / 0.08), transparent 45%); }
+
+  /* Translucent inputs for glass forms — labels stay visible, focus goes orange. */
+  .input-glass {
+    @apply block min-h-12 w-full rounded-xl px-3.5 py-2.5 text-navy-900 transition duration-200 focus:outline-none;
+    background: rgb(255 255 255 / 0.66);
+    border: 1px solid rgb(4 31 112 / 0.14);
+    box-shadow: inset 0 1px 2px rgb(4 31 112 / 0.06);
+  }
+  .input-glass:hover { border-color: rgb(17 102 229 / 0.4); background: rgb(255 255 255 / 0.82); }
+  .input-glass:focus { border-color: var(--color-orange-400); background: #fff; box-shadow: 0 0 0 4px rgb(253 102 3 / 0.16); }
+  .input-glass[aria-invalid="true"] { border-color: #dc2626; box-shadow: 0 0 0 4px rgb(220 38 38 / 0.12); }
+
+  /* Ambient backdrop for pages whose glass panels sit on white. */
+  .ambient { position: relative; isolation: isolate; }
+  .ambient::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(38rem 26rem at 88% 4%, rgb(253 102 3 / 0.10), transparent 70%),
+      radial-gradient(42rem 30rem at 4% 30%, rgb(17 102 229 / 0.09), transparent 70%),
+      radial-gradient(30rem 24rem at 70% 92%, rgb(252 203 3 / 0.08), transparent 70%),
+      linear-gradient(180deg, #F5F8FD, #fff 40%);
+  }
+
   .grain::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.07; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -114,9 +199,9 @@
   }
 
   .input {
-    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink shadow-[0_1px_0_rgb(11_31_58/0.03)] transition duration-200
-      placeholder:text-slate-400 hover:border-navy-200 focus:border-navy-600 focus:outline-none focus:ring-4 focus:ring-navy-100
-      disabled:cursor-not-allowed disabled:bg-slate-50;
+    @apply block min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink shadow-[0_1px_0_rgb(4_31_112/0.03)] transition duration-200
+      placeholder:text-muted/60 hover:border-navy-200 focus:border-orange-400 focus:outline-none focus:ring-4 focus:ring-orange-400/15
+      disabled:cursor-not-allowed disabled:bg-sand-50;
   }
   .input[aria-invalid="true"] { @apply border-red-500 focus:ring-red-100; }
   .label { @apply mb-1.5 block text-sm font-medium text-navy-900; }
@@ -126,19 +211,64 @@
   .link-u:hover { background-size: 100% 1.5px; }
 }
 
+/* Without backdrop-filter, glass becomes a dense solid so text stays legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-navy { background: rgb(4 31 112 / 0.94); }
+  .glass-frost { background: rgb(255 255 255 / 0.97); }
+  .glass-ember { background: rgb(255 227 210 / 0.96); }
+  .glass-chip { background: rgb(3 6 6 / 0.86); }
+  .glass-nav { --nav-glass: 0.97; }
+  .glass-nav[data-tone="hero"] { background: rgb(4 31 112 / calc(var(--p) * 0.9)); }
+}
+
+/* Header glass lives on a background layer (never on <header> itself, which
+   would trap the fixed mobile menu). Over the hero it starts clear and deepens
+   into navy glass with --nav-p (0→1); past the hero seam it turns frosted white. */
+.glass-nav {
+  --p: var(--nav-p, 1);
+  background: rgb(255 255 255 / var(--nav-glass, 0.76));
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-bottom: 1px solid rgb(4 31 112 / 0.08);
+  box-shadow: 0 14px 34px -28px rgb(4 31 112 / calc(0.2 + var(--p) * 0.35));
+  transition: background-color 0.5s var(--ease-out-soft), border-color 0.5s;
+}
+.glass-nav[data-tone="hero"] {
+  background:
+    linear-gradient(180deg, rgb(3 6 6 / calc(0.42 - var(--p) * 0.2)), rgb(3 6 6 / 0)),
+    rgb(4 31 112 / calc(var(--p) * 0.5));
+  -webkit-backdrop-filter: blur(calc(var(--p) * 18px)) saturate(calc(100% + var(--p) * 50%));
+  backdrop-filter: blur(calc(var(--p) * 18px)) saturate(calc(100% + var(--p) * 50%));
+  border-bottom-color: rgb(255 255 255 / calc(0.08 + var(--p) * 0.08));
+  box-shadow: none;
+}
+.nav-row { height: calc(76px - var(--nav-p, 1) * 8px); transition: height 0.2s linear; }
+.scroll-meter { transform-origin: 0 50%; transform: scaleX(var(--scroll-p, 0)); }
+
 /* Page transition */
 .page-enter { animation: page-in 0.55s var(--ease-out-soft) both; }
+.step-pane { animation: step-in 0.5s var(--ease-out-soft) both; }
 
 /* Scroll reveal — content is visible by default; JS opts elements in. */
-.reveal-ready { opacity: 0; transform: translateY(26px); }
-.reveal-in { opacity: 1; transform: none; transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft); }
+/* Keep content readable if the observer is unavailable or delayed. Motion only
+   adjusts position; it never makes meaningful page content transparent. */
+.reveal-ready { opacity: 1; transform: translateY(26px); }
+.reveal-in { opacity: 1; transform: none; transition: transform 0.9s var(--ease-out-soft); }
 
-/* The source clips are 16:9. Preserve the full frame on narrow and portrait
-   viewports; fill only desktop viewports close to the source aspect ratio. */
-.hero-video-frame { object-fit: contain; object-position: center center; transform: scale(1); }
+/* The hero clip is 16:9 and is never artificially zoomed. Narrow, portrait and
+   unusually wide screens show the whole frame over a softened copy of the
+   poster; desktop screens close to 16:9 fill edge to edge with minimal crop. */
+.hero-video-frame { object-fit: contain; object-position: center center; pointer-events: none; }
+.hero-backdrop { filter: blur(28px) saturate(1.1) brightness(0.62); transform: scale(1.12); }
 @media (min-width: 1024px) and (min-aspect-ratio: 16/10) and (max-aspect-ratio: 19/10) {
   .hero-video-frame { object-fit: cover; }
+  .hero-backdrop { filter: none; transform: none; }
 }
+/* No native play glyph or controls, even where a browser blocks autoplay. */
+.hero-video-frame::-webkit-media-controls,
+.hero-video-frame::-webkit-media-controls-panel,
+.hero-video-frame::-webkit-media-controls-start-playback-button,
+.hero-video-frame::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
 
 /* Hero entrance stagger */
 .stagger > * { animation: fade-up 0.95s var(--ease-out-soft) both; }
@@ -148,7 +278,7 @@
 .stagger > *:nth-child(5) { animation-delay: 0.32s; }
 .stagger > *:nth-child(6) { animation-delay: 0.4s; }
 
-.skeleton { @apply relative overflow-hidden rounded-xl bg-slate-100; }
+.skeleton { @apply relative overflow-hidden rounded-xl bg-sand-100; }
 .skeleton::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
@@ -163,6 +293,7 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .reveal-ready { opacity: 1; transform: none; }
+  .nav-row { height: 76px; }
 }
 
 @media print { header, footer, .no-print { display: none !important; } }

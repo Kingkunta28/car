@@ -52,7 +52,7 @@ i18n.use(initReactI18next).init({
   },
   // English is the authoritative final fallback. If a key is missing in both
   // the active language and English, never expose an implementation key.
-  parseMissingKeyHandler: () => import.meta.env.DEV ? "[missing translation]" : "Text unavailable",
+  parseMissingKeyHandler: (key, defaultValue) => defaultValue ?? (import.meta.env.DEV ? "[missing translation]" : "Text unavailable"),
 });
 
 i18n.on("languageChanged", (language) => {

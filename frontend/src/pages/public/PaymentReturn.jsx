@@ -34,16 +34,16 @@ export default function PaymentReturn() {
   }, [trackingId, cancelled]);
 
   const d = state.data;
-  let icon = <Clock className="size-9 text-amber-600" />, title = "processing", text = "processingText";
-  if (cancelled || !trackingId) { icon = <XCircle className="size-9 text-slate-500" />; title = "notCompleted"; text = "notCompletedText"; }
-  else if (d?.status === "VERIFIED") { icon = <CheckCircle2 className="size-9 text-emerald-600" />; title = "confirmed"; text = "confirmedText"; }
+  let icon = <Clock className="size-9 text-navy-600" />, title = "processing", text = "processingText";
+  if (cancelled || !trackingId) { icon = <XCircle className="size-9 text-muted" />; title = "notCompleted"; text = "notCompletedText"; }
+  else if (d?.status === "VERIFIED") { icon = <CheckCircle2 className="size-9 text-navy-600" />; title = "confirmed"; text = "confirmedText"; }
   else if (d?.status === "FAILED") { icon = <XCircle className="size-9 text-red-600" />; title = "failed"; text = "failedText"; }
   else if (state.error) { title = "checkError"; text = "checkErrorText"; }
 
   return (
     <div className="container-x max-w-xl py-20 text-center">
       <Seo title={t("paymentStatus.title")} noindex />
-      <span className="mx-auto grid size-16 place-items-center rounded-full bg-slate-100">{state.loading ? <Spinner /> : icon}</span>
+      <span className="mx-auto grid size-16 place-items-center rounded-full bg-sand-100">{state.loading ? <Spinner /> : icon}</span>
       <h1 className="mt-6 text-3xl font-bold">{state.loading ? t("paymentStatus.checking") : t(`paymentStatus.${title}`)}</h1>
       {!state.loading && <p className="mt-3 text-lg text-muted">{t(`paymentStatus.${text}`, { amount: usd(d?.amount), reference: d?.booking_reference })}</p>}
       {d && !state.loading && <p className="mt-4 text-sm text-muted">{t("paymentStatus.status")} <strong>{d.booking_payment_status}</strong> · {t("paymentStatus.balance")} {usd(d.balance_due)}</p>}

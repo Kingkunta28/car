@@ -9,6 +9,7 @@ import { Button } from "./ui";
 import ErrorBoundary from "./ErrorBoundary";
 import mamboLogo from "../images/mambo-logo.webp";
 import i18n, { LANGUAGES } from "../i18n";
+import { initPointerFx, initScrollProgress, initSmoothScroll, scrollToTarget } from "../lib/motion";
 
 const NAV = [
   { to: "/", key: "nav.home", end: true },
@@ -41,7 +42,7 @@ export function Logo({ light = false, compact = false }) {
         <img src={mamboLogo} alt="" width="640" height="640" className="h-full w-full object-contain" />
       </span>
       <span className={cx("font-display text-[1.35rem] font-extrabold leading-none tracking-[0.06em]", light ? "text-white" : "text-navy-900")}>
-        MAMBO<span className="text-orange-500">.</span>
+        MAMBO<span className="text-orange-400">.</span>
         {!compact && <span className={cx("mt-1 block text-[0.58rem] font-semibold tracking-[0.32em]", light ? "text-white/60" : "text-muted")}>CAR HIRE</span>}
       </span>
     </span>
@@ -61,7 +62,7 @@ function Header() {
 
   useEffect(() => { setMobile(false); }, [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 140);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -104,18 +105,19 @@ function Header() {
   }, [mobile]);
 
   return (
-    <header className={cx("fixed inset-x-0 top-0 z-50 transition-[background,box-shadow,border-color] duration-500",
-      overHero ? "border-b border-transparent bg-transparent" : "border-b border-line/70 bg-white/85 shadow-[0_1px_0_rgb(11_31_58/0.02)] backdrop-blur-xl")}>
+    <header data-site-header className="fixed inset-x-0 top-0 z-50">
+      <span data-tone={overHero ? "hero" : "glass"} className="glass-nav pointer-events-none absolute inset-0 -z-10" aria-hidden />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">{t("nav.skip")}</a>
-      <div className="container-x flex h-[76px] items-center justify-between gap-3 sm:gap-6">
+      <div className="nav-row container-x flex items-center justify-between gap-3 sm:gap-6">
         <Link to="/" aria-label={t("nav.homeAria")} className="relative z-10 shrink-0"><Logo light={overHero} /></Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label={t("nav.main")}>
           {NAV.map((m) => (
             <NavLink key={m.to} to={m.to} end={m.end} className={({ isActive }) => cx(
-              "relative rounded-full px-3.5 py-2 text-[15px] font-medium transition",
+              "relative rounded-full px-3.5 py-2 text-[15px] font-medium transition duration-300",
+              isActive && !overHero && "bg-navy-900/[0.05]",
               overHero ? "text-white/80 hover:text-white" : "text-navy-900/75 hover:text-navy-900",
               isActive && (overHero ? "text-white" : "text-navy-900"),
-              "after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-orange-500 after:transition-transform after:duration-300",
+              "after:absolute after:inset-x-3.5 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-orange-400 after:transition-transform after:duration-300",
               isActive ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100")}>{t(m.key)}</NavLink>
           ))}
         </nav>
@@ -123,18 +125,20 @@ function Header() {
           <div className="hidden lg:flex"><LanguageSelect overHero={overHero} /></div>
           <Link to="/booking/manage" className={cx("hidden rounded-full px-3.5 py-2 text-sm font-medium transition xl:inline-flex",
             overHero ? "text-white/75 hover:text-white" : "text-muted hover:text-navy-900")}>{t("nav.myBooking")}</Link>
-          <Button to="/book" size="sm" arrow className="hidden sm:inline-flex">{t("nav.book")}</Button>
+          <Button to="/book" size="sm" arrow magnetic className="hidden sm:inline-flex">{t("nav.book")}</Button>
           <button ref={mobileToggleRef} type="button" onClick={() => setMobile((o) => !o)} aria-expanded={mobile} aria-controls="mobile-nav" aria-haspopup="dialog" aria-label={mobile ? t("nav.close") : t("nav.open")}
-            className={cx("grid size-10 shrink-0 place-items-center rounded-full transition lg:hidden", overHero ? "text-white hover:bg-white/10" : "text-navy-900 hover:bg-navy-50")}>
+            className={cx("grid size-11 shrink-0 place-items-center rounded-full transition lg:hidden", overHero ? "text-white hover:bg-white/10" : "text-navy-900 hover:bg-navy-50")}>
             {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
 
+      <span className="scroll-meter pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-orange-500 via-orange-400 to-gold-300" aria-hidden />
       {mobile && <button type="button" tabIndex={-1} aria-label={t("nav.close")} onClick={() => setMobile(false)}
-        className="fixed inset-x-0 bottom-0 top-[76px] z-40 bg-navy-950/25 backdrop-blur-[2px] lg:hidden" />}
-      <div ref={mobileMenuRef} id="mobile-nav" role="dialog" aria-modal="true" aria-label={t("nav.mobile")}
-        className={cx("fixed inset-x-0 top-[76px] z-[60] max-h-[calc(100dvh-76px)] overflow-y-auto rounded-b-3xl border-t border-line bg-white shadow-[0_20px_50px_-25px_rgb(11_31_58/0.45)] transition duration-300 ease-[var(--ease-out-soft)] lg:hidden",
+        style={{ top: "calc(76px - var(--nav-p, 1) * 8px)" }} className="fixed inset-x-0 bottom-0 z-40 bg-navy-950/25 backdrop-blur-[2px] lg:hidden" />}
+      <div ref={mobileMenuRef} id="mobile-nav" data-lenis-prevent role="dialog" aria-modal="true" aria-label={t("nav.mobile")}
+        style={{ top: "calc(76px - var(--nav-p, 1) * 8px)" }}
+        className={cx("fixed inset-x-0 z-[60] max-h-[calc(100dvh-68px)] overflow-y-auto rounded-b-3xl border-t border-line bg-white shadow-[0_20px_50px_-25px_rgb(7_23_67/0.45)] transition duration-300 ease-[var(--ease-out-soft)] lg:hidden",
           mobile ? "visible translate-y-0 opacity-100" : "invisible pointer-events-none -translate-y-2 opacity-0")} aria-hidden={!mobile}>
         <nav className="container-x py-3" aria-label={t("nav.mobile")}>
           {[...NAV, { to: "/booking/manage", key: "nav.manageBooking" }].map((n, i) => (
@@ -142,7 +146,7 @@ function Header() {
               onClick={() => setMobile(false)}
               style={{ transitionDelay: mobile ? `${60 + i * 40}ms` : "0ms" }}
               className={({ isActive }) => cx("flex items-center justify-between border-b border-line py-3 font-display text-xl font-semibold transition duration-300",
-                mobile ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0", isActive ? "text-orange-600" : "text-navy-900")}>
+                mobile ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0", isActive ? "text-navy-600" : "text-navy-900")}>
               {t(n.key)}<ArrowUpRight className="size-5 text-muted" aria-hidden />
             </NavLink>
           ))}
@@ -205,7 +209,7 @@ function FooterLinks({ title, links }) {
 function ContactItem({ icon: Icon, label, children, href, external }) {
   const body = (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 text-orange-400 transition-colors duration-300 group-hover:border-orange-400 group-hover:bg-orange-500 group-hover:text-navy-950">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 text-orange-400 transition-colors duration-300 group-hover:border-orange-400 group-hover:bg-orange-400 group-hover:text-navy-950">
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0">
@@ -298,7 +302,7 @@ function MobileBookCta() {
   const hidden = pathname.startsWith("/book") || pathname.startsWith("/fleet/") || pathname.startsWith("/payment") || pathname.startsWith("/admin");
   if (hidden || !show) return null;
   return (
-    <Link to="/book" className="no-print fixed bottom-5 left-5 z-40 inline-flex h-12 animate-fade-up items-center gap-2 rounded-full bg-orange-500 px-5 font-semibold text-navy-950 shadow-lg shadow-black/20 sm:hidden">
+    <Link to="/book" className="no-print fixed bottom-5 left-5 z-40 inline-flex h-12 animate-fade-up items-center gap-2 rounded-full bg-orange-400 px-5 font-semibold text-navy-950 shadow-lg shadow-black/20 sm:hidden">
       <CalendarCheck className="size-5" /> {t("nav.book")}
     </Link>
   );
@@ -323,11 +327,26 @@ function WhatsAppFab() {
 export default function PublicLayout() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
+    const stopScroll = initSmoothScroll();
+    const stopPointer = initPointerFx();
+    const stopProgress = initScrollProgress();
+    return () => { stopScroll(); stopPointer(); stopProgress(); };
+  }, []);
+  useEffect(() => {
     if (hash) {
-      const el = document.getElementById(hash.slice(1));
-      if (el) { setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 80); return; }
+      // The target page may still be rendering: retry briefly before giving up.
+      let tries = 0;
+      let timer = 0;
+      const attempt = () => {
+        if (scrollToTarget(hash)) return;
+        if (++tries < 20) timer = setTimeout(attempt, 80);
+        else scrollToTarget(0);
+      };
+      timer = setTimeout(attempt, 80);
+      return () => clearTimeout(timer);
     }
-    window.scrollTo(0, 0); // block body: scrollTo() may return a Promise
+    scrollToTarget(0);
+    return undefined;
   }, [pathname, hash]);
   return (
     <div className="flex min-h-dvh flex-col">

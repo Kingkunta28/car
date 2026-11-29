@@ -202,7 +202,7 @@
     "permit": "Driving permit assistance",
     "permitText": "Visitors need a local permit. We can help with the application; approval is decided by the issuing authority.",
     "children": "Travelling with children",
-    "childrenText": "Ask about child seats for your rental.",
+    "childrenText": "Child seats cost {{price}} — add them when you book.",
     "how": "How it works",
     "howTitle": "From booking to beach in four steps.",
     "start": "Start booking",
@@ -255,9 +255,7 @@
     "exampleOnly": "Example only",
     "findCar": "Find a car",
     "videoControls": "Choose a hero video",
-    "showVideo": "Show video {{number}}",
-    "pauseVideo": "Pause background video",
-    "playVideo": "Play background video"
+    "showVideo": "Show video {{number}}"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Rental — {{days}} — {{rate}}",
     "tax": "Tax",
     "finalPrice": "This is the total included with your booking.",
-    "seatWhole": "for your whole booking, not per day.",
     "chooseFile": "Choose a file",
     "fileSize": "PDF, JPG, PNG or WebP — max {{size}} MB",
     "uploadDocument": "Upload document",
@@ -413,7 +410,14 @@
     "priceConfigError": "A reliable total could not be calculated from the selected vehicle and booking options.",
     "deliveryFeeRule": "A delivery fee of {{amount}} applies once per booking if either pickup or return is outside the free zone.",
     "submitError": "We could not confirm the booking result. Check your booking status or contact us before trying again.",
-    "submitNetworkError": "We could not reach the booking service, so we could not confirm whether your booking was saved. Please contact us before trying again."
+    "submitNetworkError": "We could not reach the booking service, so we could not confirm whether your booking was saved. Please contact us before trying again.",
+    "seatPricing": {
+      "PER_BOOKING": "per booking",
+      "PER_UNIT": "per seat, for the whole rental",
+      "PER_DAY": "per day",
+      "PER_UNIT_PER_DAY": "per seat, per day"
+    },
+    "seatAsk": "Ask us for details"
   },
   "seo": {
     "home": "Self-drive car rental in Zanzibar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Contact",
       "contactQuestion": "Questions about these terms?",
       "contactLink": "Contact us"
+    },
+    "inspect": {
+      "eyebrow": "At handover",
+      "title": "Inspect Your Car Before Driving",
+      "intro": "Before starting your journey, take a few moments to inspect your rental vehicle and make sure everything is in order.",
+      "steps": [
+        {
+          "title": "Look for Existing Damage",
+          "text": "Carefully inspect the vehicle's exterior and interior for any visible damage."
+        },
+        {
+          "title": "Take Photos of Scratches",
+          "text": "Take clear photos of any scratches, dents or other existing damage before driving."
+        },
+        {
+          "title": "Check the Fuel Type",
+          "text": "Confirm the correct fuel type for your rental vehicle before refuelling."
+        },
+        {
+          "title": "Pay When You Arrive",
+          "text": "Complete your payment when you arrive and collect your rental vehicle."
+        }
+      ]
     }
   },
   "errors": {

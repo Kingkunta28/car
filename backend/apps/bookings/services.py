@@ -110,7 +110,7 @@ def _write_extras(booking: Booking, quote: Quote):
     booking.extras.all().delete()
     BookingExtra.objects.bulk_create([
         BookingExtra(
-            booking=booking, extra_service_id=line.extra_service_id, code=line.code, service_name=line.description,
+            booking=booking, extra_service_id=line.extra_service_id, code=line.code, service_name=line.name or line.description,
             pricing_type=line.pricing_type, quantity=line.quantity, unit_price=line.unit_price, total_price=line.total,
         )
         for line in quote.extra_lines()
@@ -361,7 +361,9 @@ def modify_booking(booking: Booking, changes: dict, *, actor, reason: str, reque
 
     try:
         with transaction.atomic():
-            b = Booking.objects.select_for_update().select_related("vehicle").get(pk=booking.pk)
+            # Lock only the booking row: the vehicle link is nullable, and PostgreSQL
+            # rejects FOR UPDATE on the nullable side of an outer join.
+            b = Booking.objects.select_for_update(of=("self",)).select_related("vehicle").get(pk=booking.pk)
             original_vehicle_slug = b.vehicle_slug
             if not b.is_open:
                 raise BusinessRuleError("Only pending or confirmed bookings can be modified.")

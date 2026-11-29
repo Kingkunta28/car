@@ -202,7 +202,7 @@
     "permit": "Hilfe bei der Fahrerlaubnis",
     "permitText": "Besucher benötigen eine lokale Fahrerlaubnis. Wir helfen beim Antrag; die zuständige Behörde entscheidet über die Genehmigung.",
     "children": "Mit Kindern unterwegs",
-    "childrenText": "Fragen Sie nach Kindersitzen.",
+    "childrenText": "Kindersitze kosten {{price}} – fügen Sie sie bei der Buchung hinzu.",
     "how": "So funktioniert es",
     "howTitle": "In vier Schritten von der Buchung zum Strand.",
     "start": "Buchung starten",
@@ -255,9 +255,7 @@
     "exampleOnly": "Nur ein Beispiel",
     "findCar": "Auto finden",
     "videoControls": "Hero-Video auswählen",
-    "showVideo": "Video {{number}} anzeigen",
-    "pauseVideo": "Hintergrundvideo anhalten",
-    "playVideo": "Hintergrundvideo abspielen"
+    "showVideo": "Video {{number}} anzeigen"
   },
   "booking": {
     "steps": [
@@ -368,7 +366,6 @@
     "rentalLine": "Miete — {{days}} — {{rate}}",
     "tax": "Steuer",
     "finalPrice": "Dieser Gesamtbetrag ist in Ihrer Buchung enthalten.",
-    "seatWhole": "für die gesamte Buchung, nicht pro Tag.",
     "chooseFile": "Datei auswählen",
     "fileSize": "PDF, JPG, PNG oder WebP — max. {{size}} MB",
     "uploadDocument": "Dokument hochladen",
@@ -413,7 +410,14 @@
     "priceConfigError": "Für das ausgewählte Fahrzeug und die Optionen konnte kein zuverlässiger Gesamtbetrag berechnet werden.",
     "deliveryFeeRule": "Eine Liefergebühr von {{amount}} fällt einmal pro Buchung an, wenn Abholung oder Rückgabe außerhalb der kostenlosen Zone liegt.",
     "submitError": "Wir konnten das Ergebnis Ihrer Buchung nicht bestätigen. Prüfen Sie Ihren Buchungsstatus oder kontaktieren Sie uns, bevor Sie es erneut versuchen.",
-    "submitNetworkError": "Der Buchungsdienst war nicht erreichbar. Wir konnten nicht bestätigen, ob Ihre Buchung gespeichert wurde. Bitte kontaktieren Sie uns, bevor Sie es erneut versuchen."
+    "submitNetworkError": "Der Buchungsdienst war nicht erreichbar. Wir konnten nicht bestätigen, ob Ihre Buchung gespeichert wurde. Bitte kontaktieren Sie uns, bevor Sie es erneut versuchen.",
+    "seatPricing": {
+      "PER_BOOKING": "pro Buchung",
+      "PER_UNIT": "pro Sitz für die gesamte Miete",
+      "PER_DAY": "pro Tag",
+      "PER_UNIT_PER_DAY": "pro Sitz und Tag"
+    },
+    "seatAsk": "Fragen Sie uns nach Details"
   },
   "seo": {
     "home": "Mietwagen zur Selbstfahrt auf Sansibar",
@@ -657,6 +661,29 @@
       "contactTitle": "9. Kontakt",
       "contactQuestion": "Haben Sie Fragen zu diesen Bedingungen?",
       "contactLink": "Kontaktieren Sie uns"
+    },
+    "inspect": {
+      "eyebrow": "Bei der Übergabe",
+      "title": "Prüfen Sie Ihr Auto vor der Fahrt",
+      "intro": "Nehmen Sie sich vor Reiseantritt einen Moment Zeit, um Ihr Mietfahrzeug zu prüfen und sicherzustellen, dass alles in Ordnung ist.",
+      "steps": [
+        {
+          "title": "Auf vorhandene Schäden achten",
+          "text": "Prüfen Sie das Fahrzeug innen und außen sorgfältig auf sichtbare Schäden."
+        },
+        {
+          "title": "Kratzer fotografieren",
+          "text": "Machen Sie vor der Fahrt deutliche Fotos von Kratzern, Dellen oder anderen vorhandenen Schäden."
+        },
+        {
+          "title": "Kraftstoffart prüfen",
+          "text": "Vergewissern Sie sich vor dem Tanken, welche Kraftstoffart Ihr Mietwagen benötigt."
+        },
+        {
+          "title": "Bei Ankunft bezahlen",
+          "text": "Bezahlen Sie bei Ihrer Ankunft, wenn Sie Ihr Mietfahrzeug übernehmen."
+        }
+      ]
     }
   },
   "errors": {
