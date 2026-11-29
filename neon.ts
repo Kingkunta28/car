@@ -7,6 +7,7 @@ export default defineConfig({
   buckets: {
     "rafiki-public": { access: "public_read" },
     "rafiki-private": { access: "private" },
+    uploads: { access: "private" },
   },
   // Branch policy: per-branch tuning
   branch: (branch) => {
