@@ -74,7 +74,7 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         value: https://car-lovat-two.vercel.app,https://www.rafikicarhire.com
       - key: USE_S3
-        sync: false # Set true in Render before accepting passport/licence uploads; private uploads must be durable.
+        value: "true" # Private booking documents must use durable Neon Object Storage in production.
       - key: AWS_ACCESS_KEY_ID
         sync: false # Branch-scoped Neon Object Storage credential.
       - key: AWS_SECRET_ACCESS_KEY
