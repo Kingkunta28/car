@@ -14,6 +14,7 @@ import { initPointerFx, initScrollProgress, initSmoothScroll, scrollToTarget } f
 const NAV = [
   { to: "/", key: "nav.home", end: true },
   { to: "/fleet", key: "nav.fleet" },
+  { to: "/transfer", key: "nav.transfer" },
   { to: "/about", key: "nav.about" },
   { to: "/before-you-rent", key: "nav.guide" },
   { to: "/contact", key: "nav.contact" },
@@ -175,6 +176,7 @@ const FOOTER_LINKS = {
     { to: "/", key: "nav.home" },
     { to: "/about", key: "nav.about" },
     { to: "/fleet", key: "nav.fleet" },
+    { to: "/transfer", key: "nav.transfer" },
     { to: "/contact", key: "nav.contact" },
     { to: "/before-you-rent", key: "nav.guide" },
   ],

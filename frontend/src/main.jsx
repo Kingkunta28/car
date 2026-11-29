@@ -12,6 +12,7 @@ import Home from "./pages/public/Home";
 const Fleet = lazy(() => import("./pages/public/Fleet"));
 const VehicleDetail = lazy(() => import("./pages/public/VehicleDetail"));
 const Booking = lazy(() => import("./pages/public/Booking"));
+const TransferService = lazy(() => import("./pages/public/TransferService"));
 const Confirmation = lazy(() => import("./pages/public/Confirmation"));
 const ManageBooking = lazy(() => import("./pages/public/ManageBooking"));
 const PaymentReturn = lazy(() => import("./pages/public/PaymentReturn"));
@@ -58,6 +59,7 @@ createRoot(document.getElementById("root")).render(
                 <Route path="fleet" element={<Fleet />} />
                 <Route path="fleet/:slug" element={<VehicleDetail />} />
                 <Route path="book" element={<Booking />} />
+                <Route path="transfer" element={<TransferService />} />
                 <Route path="booking/confirmation/:bookingReference" element={<Confirmation />} />
                 <Route path="booking/confirmation" element={<Confirmation />} />
                 <Route path="booking/manage" element={<ManageBooking />} />

@@ -5,6 +5,7 @@
   "nav": {
     "home": "Home",
     "fleet": "Our Fleet",
+    "transfer": "Transfers",
     "about": "About",
     "guide": "Before You Rent",
     "contact": "Contact",
@@ -29,6 +30,30 @@
     "whatsapp": "WhatsApp us",
     "filters": "Filters",
     "close": "Close"
+  },
+  "transfer": {
+    "eyebrow": "Private transfers",
+    "title": "Your island journey, made simple.",
+    "lead": "Tell us where and when you need to go. We’ll confirm your transfer price with you on WhatsApp.",
+    "formTitle": "Plan your transfer",
+    "formLead": "Share the journey details and our team will get back to you directly.",
+    "fullName": "Full Name",
+    "pickupLocation": "Pickup Location",
+    "destination": "Destination",
+    "pickupDate": "Pickup Date",
+    "passengers": "Number of Passengers",
+    "submit": "BOOK VIA WHATSAPP",
+    "priceNote": "Your transfer price will be confirmed through WhatsApp before the journey.",
+    "messageIntro": "Hello Mambo Car Hire, I would like to request a transfer.",
+    "messageDate": "Pickup Date",
+    "messagePassengers_one": "Passenger",
+    "messagePassengers_other": "Passengers",
+    "validationName": "Enter your full name.",
+    "validationPickup": "Enter your pickup location.",
+    "validationDestination": "Enter your destination.",
+    "validationDate": "Choose today or a future pickup date.",
+    "validationPassengers": "Enter at least one passenger.",
+    "whatsappUnavailable": "WhatsApp contact is temporarily unavailable. Please try again later."
   },
   "footer": {
     "quick": "Quick links",

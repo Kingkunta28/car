@@ -16,6 +16,13 @@ assert.equal(usd(20), String.fromCharCode(36) + "20.00");
 assert.equal(usd(20.5), String.fromCharCode(36) + "20.50");
 assert.equal(usd("not-a-price"), String.fromCharCode(0x2014));
 
+const suzukiVehicles = DEFAULT_VEHICLES.filter((item) => item.brand.toLowerCase() === "suzuki");
+assert.ok(suzukiVehicles.length > 0, "the fleet should include Suzuki vehicles");
+assert.ok(suzukiVehicles.every((item) => item.price_per_day === "25.00"), "all Suzuki vehicles should cost $25/day");
+assert.equal(DEFAULT_VEHICLES.find((item) => item.slug === "toyota-alphard")?.passenger_capacity, 6);
+assert.equal(DEFAULT_VEHICLES.find((item) => item.slug === "toyota-land-cruiser-prado-classic")?.passenger_capacity, 5);
+assert.equal(DEFAULT_VEHICLES.find((item) => item.slug === "toyota-ist-2018")?.passenger_capacity, 4);
+
 const vehicle = DEFAULT_VEHICLES.find((item) => item.slug === "toyota-rav4-2018");
 const booking = {
   vehicle,
@@ -58,6 +65,11 @@ for (const pickupType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
 
 const differentVehicle = calculateBookingPrice({ ...booking, vehicle: DEFAULT_VEHICLES.find((item) => item.slug === "toyota-ist-2018") });
 assert.equal(differentVehicle.rental_total, "60.00");
+for (const suzuki of suzukiVehicles) {
+  const suzukiPrice = calculateBookingPrice({ ...booking, vehicle: suzuki });
+  assert.equal(suzukiPrice.daily_rate, "25.00");
+  assert.equal(suzukiPrice.rental_total, "75.00");
+}
 
 const extrasAndTax = calculateBookingPrice({
   ...booking,

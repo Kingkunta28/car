@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from apps.bookings.models import ExtraService
 from apps.bookings.pricing import build_quote, rental_days_between
+from apps.bookings.vehicle_data import STATIC_VEHICLE_RATES, quote_vehicle
 from apps.core.models import SiteSettings
 from apps.core.tests import factories as f
 
@@ -25,6 +26,16 @@ class PricingEngineTests(TestCase):
         self.assertEqual(q.rental_days, 3)
         self.assertEqual(q.rental_total, Decimal("150.00"))
         self.assertEqual(q.grand_total, Decimal("150.00"))
+
+    def test_all_static_suzuki_vehicles_use_twenty_five_dollars_per_day(self):
+        suzuki_rates = {slug: rate for slug, rate in STATIC_VEHICLE_RATES.items() if slug.startswith("suzuki-")}
+        self.assertTrue(suzuki_rates)
+        self.assertEqual(set(suzuki_rates.values()), {Decimal("25.00")})
+        for slug, rate in suzuki_rates.items():
+            vehicle = quote_vehicle({"slug": slug, "name": slug, "price_per_day": str(rate)})
+            quote = build_quote(vehicle=vehicle, pickup_at=self.start, return_at=self.start + timedelta(days=3),
+                                pickup_type="AIRPORT", return_type="AIRPORT")
+            self.assertEqual(quote.rental_total, Decimal("75.00"))
 
     def test_partial_day_rounds_up(self):
         self.assertEqual(self.q(days=2, hours=1).rental_days, 3)
