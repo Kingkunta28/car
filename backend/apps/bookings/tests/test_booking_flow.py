@@ -52,8 +52,12 @@ class BookingFlowTests(TestCase):
 
     # ---- Happy path ----------------------------------------------------------
     def test_complete_guest_workflow(self):
+        self.assertEqual(self.client.get(URL).status_code, 405)
         res = self.create(pickup_type="OUTSIDE_ZONE", return_type="TOWN", extras={"baby_seat": 2})
         self.assertEqual(res.status_code, 201, res.data)
+        booking = Booking.objects.get(booking_reference=res.data["booking_reference"])
+        self.assertEqual(res.data["booking_id"], str(booking.pk))
+        self.assertEqual(res.data["voucher_pdf_url"], "/api/v1/bookings/confirmation/download/")
         self.assertEqual(res.data["booking_status"], "PENDING_CONFIRMATION")
         self.assertEqual(res.data["payment_status"], "UNPAID")
         # 3 days × 55 + 25 outside zone + 2 × 60 baby seats

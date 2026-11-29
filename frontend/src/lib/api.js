@@ -1,22 +1,31 @@
 // Thin fetch wrapper. All requests go to same-origin /api (proxied in dev,
 // rewritten in production), so session cookies and CSRF behave normally.
 import i18n from "../i18n";
-const BASE = (import.meta.env.VITE_API_BASE || "") + "/api/v1";
+const API_ORIGIN = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+const BASE = `${API_ORIGIN}/api/v1`;
 
 export class ApiError extends Error {
   constructor(status, body) {
-    const err = body?.error || {};
+    const err = body?.error || body || {};
     super("");
     this.status = status;
-    this.code = err.code;
-    this.originalMessage = err.message || `Request failed (${status})`;
-    this.details = err.details || null;
+    this.code = err.code || (status === 400 ? "validation_error" : null);
+    this.originalMessage = typeof err.message === "string" ? err.message
+      : typeof err.detail === "string" ? err.detail : `Request failed (${status})`;
+    // DRF's standard validation response is a field-to-errors object. The
+    // application's exception handler wraps that object in error.details.
+    this.details = err.details || (body?.error ? null : body) || null;
   }
   get message() {
     const code = this.code || (this.status === 404 ? "not_found"
       : this.status === 409 ? "conflict"
         : this.status >= 500 || this.status === 401 || this.status === 403 || this.status === 405 || this.status === 429
           ? "server_error" : this.status === 400 ? "validation_error" : null);
+    // Keep the server's actual validation/method error visible instead of
+    // replacing it with a generic translated message.
+    if (code === "validation_error" || code === "method_not_allowed" || this.status === 405) {
+      return this.originalMessage;
+    }
     const key = code ? `errors.api.${code}` : "";
     return key && i18n.exists(key) ? i18n.t(key) : this.originalMessage;
   }
@@ -26,6 +35,7 @@ export class ApiError extends Error {
       if (!obj || typeof obj !== "object") return;
       for (const [k, v] of Object.entries(obj)) {
         const key = prefix ? `${prefix}.${k}` : k;
+        if (key === "detail" || key === "non_field_errors") continue;
         if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[key] = v[0];
         else if (typeof v === "string") out[key] = v;
         else walk(v, key);

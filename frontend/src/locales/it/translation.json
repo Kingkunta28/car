@@ -408,7 +408,8 @@
     },
     "priceConfigError": "Non è stato possibile calcolare un totale affidabile per il veicolo e le opzioni selezionati.",
     "deliveryFeeRule": "Si applica una sola tariffa di consegna di {{amount}} per prenotazione se il ritiro o la riconsegna è fuori dalla zona gratuita.",
-    "submitError": "Un errore tecnico ha impedito l'invio della prenotazione. Non è stata salvata. Riprova."
+    "submitError": "Non possiamo confermare l’esito della prenotazione. Controlla lo stato o contattaci prima di riprovare.",
+    "submitNetworkError": "Il servizio prenotazioni non è raggiungibile e non possiamo confermare se la prenotazione è stata salvata. Contattaci prima di riprovare."
   },
   "seo": {
     "home": "Noleggio auto self-drive a Zanzibar",

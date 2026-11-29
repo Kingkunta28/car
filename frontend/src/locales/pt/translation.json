@@ -408,7 +408,8 @@
     },
     "priceConfigError": "Não foi possível calcular um total fiável para o veículo e as opções selecionados.",
     "deliveryFeeRule": "Aplica-se uma taxa de entrega de {{amount}} uma só vez por reserva se o levantamento ou a devolução ocorrer fora da zona gratuita.",
-    "submitError": "Um erro técnico impediu o envio da reserva. A reserva não foi guardada. Tente novamente."
+    "submitError": "Não foi possível confirmar o resultado da reserva. Verifique o estado ou contacte-nos antes de tentar novamente.",
+    "submitNetworkError": "Não foi possível contactar o serviço de reservas nem confirmar se a reserva foi guardada. Contacte-nos antes de tentar novamente."
   },
   "seo": {
     "home": "Aluguer de carros sem condutor em Zanzibar",

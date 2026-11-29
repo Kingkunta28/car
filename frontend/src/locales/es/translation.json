@@ -408,7 +408,8 @@
     },
     "priceConfigError": "No se pudo calcular un total fiable para el vehículo y las opciones seleccionados.",
     "deliveryFeeRule": "Se aplica una sola tarifa de entrega de {{amount}} por reserva si la recogida o la devolución es fuera de la zona gratuita.",
-    "submitError": "Un error técnico impidió enviar la reserva. No se ha guardado. Inténtalo de nuevo."
+    "submitError": "No pudimos confirmar el resultado de la reserva. Comprueba su estado o contáctanos antes de volver a intentarlo.",
+    "submitNetworkError": "No pudimos conectar con el servicio de reservas ni confirmar si se guardó tu reserva. Contáctanos antes de volver a intentarlo."
   },
   "seo": {
     "home": "Alquiler de coches sin conductor en Zanzíbar",

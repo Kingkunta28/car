@@ -425,13 +425,15 @@ export default function Booking() {
         const fe = err.fieldErrors();
         const keys = Object.keys(fe);
         if (keys.length) {
-          const mapped = Object.fromEntries(keys.map((k) => [k.replace(/^(\w+)\.0$/, "$1"), localizedApiFieldError(k, t)]));
+          const mapped = Object.fromEntries(keys.map((k) => [
+            k.replace(/^(\w+)\.0$/, "$1"), fe[k] || localizedApiFieldError(k, t),
+          ]));
           setErrors(mapped);
           setStep(Math.min(...keys.map(FIELD_STEP)));
         }
-        setSubmitError(t("booking.submitError"));
+        setSubmitError(err.message);
       } else {
-        setSubmitError(t("booking.submitError"));
+        setSubmitError(t("booking.submitNetworkError"));
       }
     } finally {
       submitLock.current = false;

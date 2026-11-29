@@ -408,7 +408,8 @@
     },
     "priceConfigError": "Für das ausgewählte Fahrzeug und die Optionen konnte kein zuverlässiger Gesamtbetrag berechnet werden.",
     "deliveryFeeRule": "Eine Liefergebühr von {{amount}} fällt einmal pro Buchung an, wenn Abholung oder Rückgabe außerhalb der kostenlosen Zone liegt.",
-    "submitError": "Ein technischer Fehler hat das Absenden Ihrer Buchung verhindert. Sie wurde nicht gespeichert. Bitte versuchen Sie es erneut."
+    "submitError": "Wir konnten das Ergebnis Ihrer Buchung nicht bestätigen. Prüfen Sie Ihren Buchungsstatus oder kontaktieren Sie uns, bevor Sie es erneut versuchen.",
+    "submitNetworkError": "Der Buchungsdienst war nicht erreichbar. Wir konnten nicht bestätigen, ob Ihre Buchung gespeichert wurde. Bitte kontaktieren Sie uns, bevor Sie es erneut versuchen."
   },
   "seo": {
     "home": "Mietwagen zur Selbstfahrt auf Sansibar",

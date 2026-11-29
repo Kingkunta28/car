@@ -408,7 +408,8 @@
     },
     "priceConfigError": "A reliable total could not be calculated from the selected vehicle and booking options.",
     "deliveryFeeRule": "A delivery fee of {{amount}} applies once per booking if either pickup or return is outside the free zone.",
-    "submitError": "A technical error prevented your booking from being submitted. It has not been saved. Please try again."
+    "submitError": "We could not confirm the booking result. Check your booking status or contact us before trying again.",
+    "submitNetworkError": "We could not reach the booking service, so we could not confirm whether your booking was saved. Please contact us before trying again."
   },
   "seo": {
     "home": "Self-drive car rental in Zanzibar",

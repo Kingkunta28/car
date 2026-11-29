@@ -408,7 +408,8 @@
     },
     "priceConfigError": "Impossible de calculer un total fiable pour le véhicule et les options sélectionnés.",
     "deliveryFeeRule": "Des frais de livraison de {{amount}} s'appliquent une seule fois par réservation si le retrait ou le retour a lieu hors de la zone gratuite.",
-    "submitError": "Une erreur technique a empêché l’envoi de votre réservation. Elle n’a pas été enregistrée. Veuillez réessayer."
+    "submitError": "Nous n’avons pas pu confirmer le résultat de votre réservation. Vérifiez son état ou contactez-nous avant de réessayer.",
+    "submitNetworkError": "Le service de réservation est injoignable et nous ne pouvons pas confirmer si votre réservation a été enregistrée. Contactez-nous avant de réessayer."
   },
   "seo": {
     "home": "Location de voiture en autonomie à Zanzibar",

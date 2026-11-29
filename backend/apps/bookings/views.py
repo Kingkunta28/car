@@ -108,6 +108,7 @@ class BookingCreateView(APIView):
                 "Guest voucher generation failed for saved booking %s", b.booking_reference
             )
         response = Response({
+            "booking_id": str(b.pk),
             "booking_reference": b.booking_reference,
             "access_token": result.access_token,
             "invoice_number": inv.invoice_number,
@@ -122,6 +123,7 @@ class BookingCreateView(APIView):
             "hold_expires_at": b.hold_expires_at,
             "whatsapp_url": guest_to_owner_url(b),
             "voucher_available": voucher_available,
+            "voucher_pdf_url": "/api/v1/bookings/confirmation/download/",
             "voucher_download_url": "/api/v1/bookings/confirmation/download/",
         }, status=status.HTTP_201_CREATED)
         response["Cache-Control"] = "private, no-store, max-age=0"
