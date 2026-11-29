@@ -96,6 +96,7 @@ class Booking(UUIDModel, TimeStampedModel):
     voucher_file = models.FileField(storage=private_storage, upload_to=RandomUploadPath("vouchers"), blank=True,
                                     max_length=255)
     voucher_sha256 = models.CharField(max_length=64, blank=True)
+    voucher_source_digest = models.CharField(max_length=64, blank=True)
     customer = models.ForeignKey("customers.Customer", on_delete=models.PROTECT, related_name="bookings")
     # ``vehicle`` is retained only to keep older bookings linked to their
     # original inventory rows. New frontend-catalogue bookings use the slug and
@@ -247,6 +248,8 @@ class DocumentStatus(models.TextChoices):
 class BookingDocument(UUIDModel):
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="documents")
     document_type = models.CharField(max_length=20, choices=DocumentType.choices)
+    guest_number = models.PositiveSmallIntegerField(default=1)
+    guest_name = models.CharField(max_length=120, blank=True)
     # Stored in PRIVATE storage under a random name; never publicly addressable.
     secure_file = models.FileField(storage=private_storage, upload_to=RandomUploadPath("documents"),
                                    max_length=255, blank=True)
@@ -263,7 +266,7 @@ class BookingDocument(UUIDModel):
     purged_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ["document_type", "uploaded_at"]
+        ordering = ["guest_number", "document_type", "uploaded_at"]
 
     def __str__(self):
         return f"{self.get_document_type_display()} — {self.booking}"

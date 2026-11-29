@@ -87,12 +87,9 @@ class BookingCreateView(APIView):
             raise ValidationError({
                 "documents": "Secure durable document storage is not configured. Please contact us to arrange this booking."
             })
-        documents = {}
-        if request.FILES.get("passport"):
-            documents[DocumentType.PASSPORT] = request.FILES["passport"]
-        if request.FILES.get("driving_licence"):
-            documents[DocumentType.DRIVING_LICENCE] = request.FILES["driving_licence"]
-        result = services.create_booking(dict(s.validated_data), documents=documents, request=request)
+        validated_data = dict(s.validated_data)
+        documents = validated_data.pop("permit_document_groups", [])
+        result = services.create_booking(validated_data, documents=documents, request=request)
         b, inv = result.booking, result.invoice
         # The booking is already committed before voucher rendering starts.
         # If PDF generation fails, keep the saved booking and let the guest
@@ -165,7 +162,7 @@ class GuestBookingConfirmationDownloadView(APIView):
 
 
 class GuestBookingDocumentsDownloadView(APIView):
-    """The guest's own Driving Permit Document Package, after validating their booking token."""
+    """Legacy URL that now returns the same combined guest booking PDF."""
 
     permission_classes = [AllowAny]
     throttle_classes = [BookingAccessThrottle]
@@ -174,11 +171,11 @@ class GuestBookingDocumentsDownloadView(APIView):
         booking = guest_booking_or_404(request)
         if not booking.documents.exclude(verification_status=DocumentStatus.PURGED).exists():
             raise NotFound("No permit documents are stored for this booking.")
-        from .dossier import ensure_dossier
+        from .vouchers import ensure_voucher
 
-        dossier = ensure_dossier(booking, request=request)
+        voucher = ensure_voucher(booking)
         response = private_file_response(
-            dossier.pdf_file, f"Mambo-Permit-Documents-{booking.booking_reference}.pdf",
+            voucher, f"Mambo-Booking-{booking.booking_reference}.pdf",
             as_attachment=request.query_params.get("inline") != "1",
         )
         response["X-Content-Type-Options"] = "nosniff"

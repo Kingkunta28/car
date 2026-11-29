@@ -459,7 +459,7 @@
     "tax": "Imposta",
     "total": "Totale (USD)",
     "downloadInvoice": "Scarica fattura PDF",
-    "downloadConfirmation": "Scarica il voucher PDF",
+    "downloadConfirmation": "Scarica il PDF prenotazione + documenti permesso",
     "retryVoucher": "Riprova a scaricare il voucher",
     "preview": "Anteprima del voucher PDF",
     "uploadedDocuments": "Documenti caricati in modo sicuro",

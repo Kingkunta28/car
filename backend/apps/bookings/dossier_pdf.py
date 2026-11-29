@@ -46,7 +46,7 @@ COPY = {
         "unreadable_body": "This file could not be displayed. The original is kept securely — please contact Mambo Car Hire.",
         "original": "Original upload", "unavailable": "File unavailable", "page_of": "Page {n} of {total}",
         "p5_eyebrow": "Summary", "p5_title": "Document Checklist", "document": "Document",
-        "privacy": "Documents are stored privately and viewed only by authorised staff.",
+        "privacy": "Documents are stored privately and shared only through this secure booking link with you and authorised staff.",
         "questions": "Questions about your permit documents?",
     },
     "de": {
@@ -73,7 +73,7 @@ COPY = {
         "unreadable_body": "Diese Datei kann nicht angezeigt werden. Das Original ist sicher gespeichert – bitte kontaktieren Sie Mambo Car Hire.",
         "original": "Original-Upload", "unavailable": "Datei nicht verfügbar", "page_of": "Seite {n} von {total}",
         "p5_eyebrow": "Übersicht", "p5_title": "Dokumenten-Checkliste", "document": "Dokument",
-        "privacy": "Dokumente werden vertraulich gespeichert und nur von befugten Mitarbeitern eingesehen.",
+        "privacy": "Dokumente werden vertraulich gespeichert und nur über diesen sicheren Buchungslink mit Ihnen und befugtem Personal geteilt.",
         "questions": "Fragen zu Ihren Unterlagen?",
     },
     "es": {
@@ -100,7 +100,7 @@ COPY = {
         "unreadable_body": "No se puede mostrar este archivo. El original se guarda de forma segura; contacta con Mambo Car Hire.",
         "original": "Archivo original", "unavailable": "Archivo no disponible", "page_of": "Página {n} de {total}",
         "p5_eyebrow": "Resumen", "p5_title": "Lista de documentos", "document": "Documento",
-        "privacy": "Los documentos se guardan de forma privada y solo los ve personal autorizado.",
+        "privacy": "Los documentos se guardan de forma privada y solo se comparten mediante este enlace seguro de reserva contigo y con el personal autorizado.",
         "questions": "¿Preguntas sobre tus documentos?",
     },
     "fr": {
@@ -127,7 +127,7 @@ COPY = {
         "unreadable_body": "Ce fichier ne peut pas être affiché. L'original est conservé en sécurité — contactez Mambo Car Hire.",
         "original": "Fichier original", "unavailable": "Fichier indisponible", "page_of": "Page {n} sur {total}",
         "p5_eyebrow": "Récapitulatif", "p5_title": "Liste de contrôle", "document": "Document",
-        "privacy": "Les documents sont conservés de manière privée et consultés uniquement par le personnel autorisé.",
+        "privacy": "Les documents sont conservés de manière privée et partagés uniquement par ce lien de réservation sécurisé avec vous et le personnel autorisé.",
         "questions": "Des questions sur vos documents ?",
     },
     "it": {
@@ -154,7 +154,7 @@ COPY = {
         "unreadable_body": "Impossibile visualizzare questo file. L'originale è conservato in sicurezza: contatta Mambo Car Hire.",
         "original": "File originale", "unavailable": "File non disponibile", "page_of": "Pagina {n} di {total}",
         "p5_eyebrow": "Riepilogo", "p5_title": "Lista di controllo", "document": "Documento",
-        "privacy": "I documenti sono conservati in modo riservato e visibili solo al personale autorizzato.",
+        "privacy": "I documenti sono conservati in modo riservato e condivisi solo tramite questo link sicuro della prenotazione con te e il personale autorizzato.",
         "questions": "Domande sui tuoi documenti?",
     },
     "pt": {
@@ -181,7 +181,7 @@ COPY = {
         "unreadable_body": "Não é possível apresentar este ficheiro. O original está guardado em segurança — contacte a Mambo Car Hire.",
         "original": "Ficheiro original", "unavailable": "Ficheiro indisponível", "page_of": "Página {n} de {total}",
         "p5_eyebrow": "Resumo", "p5_title": "Lista de verificação", "document": "Documento",
-        "privacy": "Os documentos são guardados de forma privada e vistos apenas por pessoal autorizado.",
+        "privacy": "Os documentos são guardados de forma privada e partilhados apenas através deste link seguro da reserva consigo e com o pessoal autorizado.",
         "questions": "Dúvidas sobre os seus documentos?",
     },
 }
@@ -367,28 +367,50 @@ def render_booking_dossier(booking) -> bytes:
     address = site.get("business_address") or "Abeid Amani Karume International Airport, Zanzibar, Tanzania"
     contact_line = "  ·  ".join(x for x in ("Mambo Car Hire", phone, email, site.get("website"), address) if x)
 
-    all_docs = list(booking.documents.order_by("uploaded_at"))
-    docs, states, images = {}, {}, {}
-    for kind in DOC_ORDER:
-        # The latest upload of each type is the one under review.
-        matches = [d for d in all_docs if d.document_type == kind]
-        docs[kind] = matches[-1] if matches else None
-        states[kind], images[kind] = _document_pages(docs[kind])
-    uploaded = [d.uploaded_at for d in docs.values() if d]
-    submitted = min(uploaded).strftime("%d %b %Y") if uploaded else "—"
-    state_key = _cover_state(docs, states)
-
-    passport_pages = _document_section("01", t["passport"], docs[DocumentType.PASSPORT], states[DocumentType.PASSPORT],
-                                       images[DocumentType.PASSPORT], t)
-    licence_pages = _document_section("02", t["licence"], docs[DocumentType.DRIVING_LICENCE],
-                                      states[DocumentType.DRIVING_LICENCE], images[DocumentType.DRIVING_LICENCE], t)
+    all_docs = list(booking.documents.order_by("guest_number", "uploaded_at"))
+    guest_numbers = sorted({d.guest_number for d in all_docs} or {1})
+    document_pages, checklist_rows, all_states = [], [], []
+    uploaded = [d.uploaded_at for d in all_docs]
+    toc_rows = [("01", t["toc"][0], 2)]
+    next_page = 3
+    for guest_number in guest_numbers:
+        guest_docs = {}
+        for kind in DOC_ORDER:
+            matches = [d for d in all_docs if d.guest_number == guest_number and d.document_type == kind]
+            guest_docs[kind] = matches[-1] if matches else None
+        guest_name = next((d.guest_name.strip() for d in guest_docs.values() if d and d.guest_name.strip()), "")
+        guest_name = guest_name or (booking.customer.full_name if guest_number == 1 else f"Guest {guest_number}")
+        toc_rows.append((f"{len(toc_rows) + 1:02d}", f"Guest {guest_number} - {guest_name} - Driving Permit Documents", next_page))
+        for kind, label in ((DocumentType.PASSPORT, t["passport"]), (DocumentType.DRIVING_LICENCE, t["licence"])):
+            document = guest_docs[kind]
+            state, images = _document_pages(document)
+            all_states.append((document, state))
+            title = f"Guest {guest_number} - {guest_name} - {label}"
+            pages = _document_section(f"{guest_number:02d}", title, document, state, images, t)
+            document_pages.extend(pages)
+            next_page += len(pages)
+            ok = state == "ok"
+            status = (t["doc_state"].get(document.verification_status) if document else None) or t["not_provided"].title()
+            if state == "unreadable":
+                status = f'{status} - {t["unavailable"]}'
+            checklist_rows.append([Icon("doc" if ok else "dash", 5 * mm, ELECTRIC if ok else MUTED),
+                                  P(esc(f"Guest {guest_number} - {label}"), "cell_b"), P(esc(status), "cell"),
+                                  P(esc((document.file_kind or "").upper()) if document else "-", "cell"),
+                                  P(str(len(images)) if ok else "-", "cell"),
+                                  P(document.uploaded_at.strftime("%d %b %Y") if document else "-", "cell")])
+    submitted = min(uploaded).strftime("%d %b %Y") if uploaded else "-"
+    if any(state in ("missing", "purged") for _, state in all_states):
+        state_key = "incomplete"
+    elif any(document and document.verification_status == DocumentStatus.REJECTED for document, _ in all_states):
+        state_key = "action"
+    elif all(document and document.verification_status == DocumentStatus.VERIFIED for document, _ in all_states):
+        state_key = "checked"
+    else:
+        state_key = "complete"
+    checklist_page = next_page
+    toc_rows.append((f"{len(toc_rows) + 1:02d}", t["toc"][3], checklist_page))
 
     # ---- Cover: introduction, contents with real page numbers, disclaimer ------
-    first_passport = 3
-    first_licence = first_passport + len(passport_pages)
-    checklist_page = first_licence + len(licence_pages)
-    toc_rows = [("01", t["toc"][0], 2), ("02", t["toc"][1], first_passport), ("03", t["toc"][2], first_licence),
-                ("04", t["toc"][3], checklist_page)]
     toc = Table([[P(f'<font color="#FD6603">{n}</font>', "cell_b"), P(esc(title), "cell_b"),
                   P(f'{esc(t["page"])} {page:02d}', "cell_r")] for n, title, page in toc_rows],
                 colWidths=[12 * mm, CONTENT_W - 42 * mm, 30 * mm], hAlign="LEFT")
@@ -411,8 +433,8 @@ def render_booking_dossier(booking) -> bytes:
     booking_rows = [(t["ref"], booking.booking_reference), (t["vehicle"], vehicle.get("name") or "—"),
                     (t["period"], f"{booking.pickup_date:%d %b %Y} — {booking.return_date:%d %b %Y}"),
                     (t["permit"], t["requested"] if permit_requested else t["not_requested"])]
-    present = [d for d in docs.values() if d and states[d.document_type] != "purged"]
-    submission_rows = [(t["received"], f"{len(present)} {t['of']} {len(DOC_ORDER)}")]
+    present = [d for d in all_docs if d.verification_status != DocumentStatus.PURGED]
+    submission_rows = [(t["received"], f"{len(present)} {t['of']} {len(guest_numbers) * len(DOC_ORDER)}")]
     if uploaded:
         submission_rows += [(t["first"], min(uploaded).strftime("%d %b %Y · %H:%M")),
                             (t["last"], max(uploaded).strftime("%d %b %Y · %H:%M"))]
@@ -424,21 +446,11 @@ def render_booking_dossier(booking) -> bytes:
 
     # ---- Checklist ----------------------------------------------------------------
     head = [P(x.upper(), "th") for x in ("", t["document"], t["status"], t["format"], t["pages"], t["uploaded"])]
-    rows = [head]
-    for kind, title in ((DocumentType.PASSPORT, t["passport"]), (DocumentType.DRIVING_LICENCE, t["licence"])):
-        doc, state = docs[kind], states[kind]
-        ok = state == "ok"
-        status = (t["doc_state"].get(doc.verification_status) if doc else None) or t["not_provided"].title()
-        if state == "unreadable":
-            status = f'{status} · {t["unavailable"]}'
-        rows.append([Icon("check" if ok else "dash", 5 * mm, ELECTRIC if ok else MUTED), P(esc(title), "cell_b"),
-                     P(esc(status), "cell"), P(esc((doc.file_kind or "").upper()) if doc else "—", "cell"),
-                     P(str(len(images[kind])) if ok else "—", "cell"),
-                     P(doc.uploaded_at.strftime("%d %b %Y") if doc else "—", "cell")])
+    rows = [head] + checklist_rows
     checklist = Table(rows, colWidths=[10 * mm, 52 * mm, 50 * mm, 16 * mm, 14 * mm, CONTENT_W - 142 * mm], hAlign="LEFT")
     checklist.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 2 * mm),
-        ("TOPPADDING", (0, 0), (-1, -1), 3.4 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.4 * mm),
+        ("TOPPADDING", (0, 0), (-1, -1), 1.5 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5 * mm),
         ("LINEBELOW", (0, 0), (-1, 0), 0.9, NAVY), ("LINEBELOW", (0, 1), (-1, -1), 0.5, LINE),
     ]))
 
@@ -469,4 +481,4 @@ def render_booking_dossier(booking) -> bytes:
         logo=logo_path(settings), contact_line=contact_line,
         cover_painter=_cover_painter(booking, t, state_key, submitted),
     )
-    return doc.build(cover, [page2] + passport_pages + licence_pages + [page5])
+    return doc.build(cover, [page2] + document_pages + [page5])

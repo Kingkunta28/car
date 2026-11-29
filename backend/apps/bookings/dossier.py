@@ -16,9 +16,10 @@ from .vehicle_data import booking_vehicle_snapshot
 logger = logging.getLogger(__name__)
 
 
-def _source_digest(booking):
+def booking_source_digest(booking):
     docs = list(booking.documents.order_by("document_type", "uploaded_at").values(
-        "id", "document_type", "file_kind", "file_size", "sha256", "verification_status", "secure_file",
+        "id", "document_type", "guest_number", "guest_name", "file_kind", "file_size", "sha256",
+        "verification_status", "secure_file",
         "uploaded_at", "purged_at",
     ))
     flight = getattr(booking, "flight", None)
@@ -47,7 +48,7 @@ def _source_digest(booking):
 def ensure_dossier(booking, *, actor=None, request=None) -> BookingDossier:
     """Create or refresh the private dossier when its source data has changed."""
     dossier, _ = BookingDossier.objects.select_for_update().get_or_create(booking=booking)
-    digest = _source_digest(booking)
+    digest = booking_source_digest(booking)
     if dossier.pdf_file and dossier.source_digest == digest:
         try:
             if dossier.pdf_file.storage.exists(dossier.pdf_file.name):

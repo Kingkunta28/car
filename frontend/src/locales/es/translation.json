@@ -459,7 +459,7 @@
     "tax": "Impuesto",
     "total": "Total (USD)",
     "downloadInvoice": "Descargar factura PDF",
-    "downloadConfirmation": "Descargar bono PDF",
+    "downloadConfirmation": "Descargar PDF de reserva + documentos del permiso",
     "retryVoucher": "Reintentar descarga del bono",
     "preview": "Vista previa del bono PDF",
     "uploadedDocuments": "Documentos subidos de forma segura",

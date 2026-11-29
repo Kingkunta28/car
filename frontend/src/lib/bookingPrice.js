@@ -18,11 +18,11 @@ export function calculateBookingPrice({ vehicle, pickupDate, pickupTime, returnD
   const rentalTotal = dailyRate * days;
   const location = options?.locations?.find((item) => item.code === "OUTSIDE_ZONE");
   const deliveryRate = toCents(location?.fee);
-  const isOutside = pickupType === "OUTSIDE_ZONE" || returnType === "OUTSIDE_ZONE";
-  if (isOutside && deliveryRate == null) return { ready: true, error: "invalid_delivery_price" };
-  // The $25 delivery charge applies once per booking if either leg is outside.
-  const pickupFee = isOutside && pickupType === "OUTSIDE_ZONE" ? deliveryRate : 0;
-  const returnFee = isOutside && pickupType !== "OUTSIDE_ZONE" ? deliveryRate : 0;
+  const pickupOutside = pickupType === "OUTSIDE_ZONE";
+  const returnOutside = returnType === "OUTSIDE_ZONE";
+  if ((pickupOutside || returnOutside) && deliveryRate == null) return { ready: true, error: "invalid_delivery_price" };
+  const pickupFee = pickupOutside ? deliveryRate : 0;
+  const returnFee = returnOutside ? deliveryRate : 0;
 
   const services = options?.extras || [];
   const lines = [];

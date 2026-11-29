@@ -45,12 +45,15 @@ const oneSeatWeek = calculateBookingPrice({ ...booking, returnDate: "2026-12-08"
 assert.equal(oneSeatWeek.baby_seat_total, "35.00");
 assert.equal(unitPrice({ code: "baby_seat", price: "5.00", bulk_min_quantity: 2, bulk_unit_price: "1.00" }, 2), 5);
 
-for (const locations of [
-  { pickupType: "OUTSIDE_ZONE", returnType: "TOWN" },
-  { pickupType: "AIRPORT", returnType: "OUTSIDE_ZONE" },
-  { pickupType: "OUTSIDE_ZONE", returnType: "OUTSIDE_ZONE" },
-]) {
-  assert.equal(calculateBookingPrice({ ...booking, ...locations }).delivery_fee, "25.00");
+for (const pickupType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
+  for (const returnType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
+    const pickupFee = pickupType === "OUTSIDE_ZONE" ? "25.00" : "0.00";
+    const returnFee = returnType === "OUTSIDE_ZONE" ? "25.00" : "0.00";
+    const quote = calculateBookingPrice({ ...booking, pickupType, returnType });
+    assert.equal(quote.pickup_fee, pickupFee, `${pickupType} pickup, ${returnType} return`);
+    assert.equal(quote.return_fee, returnFee, `${pickupType} pickup, ${returnType} return`);
+    assert.equal(quote.delivery_fee, (Number(pickupFee) + Number(returnFee)).toFixed(2));
+  }
 }
 
 const differentVehicle = calculateBookingPrice({ ...booking, vehicle: DEFAULT_VEHICLES.find((item) => item.slug === "toyota-ist-2018") });

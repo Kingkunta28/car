@@ -459,7 +459,7 @@
     "tax": "Imposto",
     "total": "Total (USD)",
     "downloadInvoice": "Descarregar fatura PDF",
-    "downloadConfirmation": "Descarregar voucher em PDF",
+    "downloadConfirmation": "Descarregar PDF da reserva + documentos da licença",
     "retryVoucher": "Tentar descarregar o voucher novamente",
     "preview": "Pré-visualização do voucher em PDF",
     "uploadedDocuments": "Documentos carregados em segurança",

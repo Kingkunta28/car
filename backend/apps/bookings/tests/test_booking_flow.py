@@ -218,7 +218,7 @@ class BookingFlowTests(TestCase):
         self.assertEqual(Booking.objects.filter(submission_key=payload["submission_key"]).count(), 1)
         self.assertEqual(Booking.objects.filter(vehicle_slug=slug).count(), 1)
 
-    def test_guest_voucher_and_permit_package_are_separate_documents(self):
+    def test_guest_booking_pdf_includes_permit_documents_as_one_download(self):
         slug = "toyota-rav4-2018"
         snapshot = {
             "id": slug, "slug": slug, "name": "Toyota RAV4", "brand": "Toyota", "model": "RAV4",
@@ -247,15 +247,18 @@ class BookingFlowTests(TestCase):
         self.assertEqual(booking.documents.count(), 2)
         self.assertTrue(booking.voucher_file)
 
-        # PDF 01: a four-page voucher with no identity pages in it.
+        # The customer receives one PDF: the booking voucher followed by permit documents.
         guest_pdf = self.client.get("/api/v1/bookings/confirmation/download/", **self.guest_headers(response))
         self.assertEqual(guest_pdf.status_code, 200)
-        rendered = pdfium.PdfDocument(b"".join(guest_pdf.streaming_content))
-        self.assertEqual(len(rendered), 4)
+        voucher_bytes = b"".join(guest_pdf.streaming_content)
+        rendered = pdfium.PdfDocument(voucher_bytes)
+        self.assertEqual(len(rendered), 10)  # four voucher pages plus six permit-document pages
         text = " ".join(rendered[index].get_textpage().get_text_range() for index in range(len(rendered)))
         rendered.close()
         self.assertIn("PENDING CONFIRMATION", text.upper())
-        self.assertNotIn("Passport identification page", text)
+        self.assertIn("Passport identification page", text)
+        self.assertIn("Driving licence", text)
+        self.assertIn("not a driving permit", text)
         # The voucher only says "Confirmed" once the backend has confirmed the booking.
         from apps.bookings.pdf import render_confirmation_pdf
 
@@ -267,18 +270,11 @@ class BookingFlowTests(TestCase):
         self.assertNotIn("PENDING CONFIRMATION", cover.upper())
         booking.refresh_from_db()
 
-        # PDF 02: the permit package holds the real uploads — the image and both PDF pages.
+        # Keep the existing download URL compatible, but serve the same combined PDF.
         package = self.client.get("/api/v1/bookings/confirmation/documents/download/", **self.guest_headers(response))
         self.assertEqual(package.status_code, 200)
         self.assertIn("private, no-store", package["Cache-Control"])
-        rendered = pdfium.PdfDocument(b"".join(package.streaming_content))
-        self.assertEqual(len(rendered), 6)  # cover, applicant, passport, two licence pages, checklist
-        text = " ".join(rendered[index].get_textpage().get_text_range() for index in range(len(rendered)))
-        rendered.close()
-        self.assertIn("Passport identification page", text)
-        self.assertIn("Driving licence", text)
-        self.assertIn("not a driving permit", text)
-        self.assertNotIn("NOT PROVIDED", text)
+        self.assertEqual(b"".join(package.streaming_content), voucher_bytes)
         self.assertEqual(self.client.get("/api/v1/bookings/confirmation/documents/download/").status_code, 404)
 
         public_guess = self.client.get(f"/media/{booking.documents.first().secure_file.name}")
@@ -424,6 +420,47 @@ class BookingFlowTests(TestCase):
         owner = next(m for m in mail.outbox if m.to == ["owner@rafiki.test"])
         self.assertTrue(all(a[0].endswith(".pdf") and "Invoice" in a[0] for a in owner.attachments))
 
+    def test_multiple_guest_permit_documents_are_saved_and_included_in_pdf(self):
+        payload = f.booking_payload(self.v, extras={"driving_permit": 1})
+        payload["permit_guests"] = [{"guest_name": name} for name in ("Asha Guest", "Baraka Guest", "Zawadi Guest")]
+        files = {}
+        for number in range(1, 4):
+            files[f"permit_guest_{number}_passport"] = f.pdf_upload(f"passport-{number}.pdf")
+            files[f"permit_guest_{number}_driving_licence"] = f.pdf_upload(f"licence-{number}.pdf")
+        response = self.create(payload, files=files)
+        self.assertEqual(response.status_code, 201, response.data)
+        booking = Booking.objects.get(booking_reference=response.data["booking_reference"])
+        documents = list(booking.documents.order_by("guest_number", "document_type"))
+        self.assertEqual(len(documents), 6)
+        self.assertEqual({(d.guest_number, d.guest_name) for d in documents}, {
+            (1, "Asha Guest"), (2, "Baraka Guest"), (3, "Zawadi Guest")
+        })
+        self.assertEqual(len({d.secure_file.name for d in documents}), 6)
+        pdf_response = self.client.get("/api/v1/bookings/confirmation/download/", **self.guest_headers(response))
+        self.assertEqual(pdf_response.status_code, 200)
+        rendered = pdfium.PdfDocument(b"".join(pdf_response.streaming_content))
+        text = " ".join(rendered[index].get_textpage().get_text_range() for index in range(len(rendered)))
+        rendered.close()
+        for guest in ("Asha Guest", "Baraka Guest", "Zawadi Guest"):
+            self.assertIn(guest, text)
+        for number in range(1, 4):
+            self.assertIn(f"Guest {number}", text)
+
+    def test_multiple_permit_guests_require_each_passport_and_licence(self):
+        for missing_key in ("permit_guest_2_passport", "permit_guest_2_driving_licence"):
+            payload = f.booking_payload(self.v, extras={"driving_permit": 1})
+            payload["permit_guests"] = [{"guest_name": "Guest One"}, {"guest_name": "Guest Two"}]
+            files = {
+                "permit_guest_1_passport": f.pdf_upload("passport-1.pdf"),
+                "permit_guest_1_driving_licence": f.pdf_upload("licence-1.pdf"),
+                "permit_guest_2_passport": f.pdf_upload("passport-2.pdf"),
+                "permit_guest_2_driving_licence": f.pdf_upload("licence-2.pdf"),
+            }
+            files.pop(missing_key)
+            response = self.create(payload, files=files)
+            self.assertEqual(response.status_code, 400, (missing_key, response.data))
+            self.assertEqual(Booking.objects.count(), 0)
+
     def test_disguised_file_rejected(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         fake = SimpleUploadedFile("passport.pdf", b"MZ\x90\x00 not really a pdf", content_type="application/pdf")
@@ -490,5 +527,25 @@ class BookingFlowTests(TestCase):
             "vehicle", "pickup_date", "pickup_time", "return_date", "return_time", "pickup_type", "return_type",
             "extras")}, format="json")
         self.assertEqual(quote.status_code, 200)
-        self.assertEqual(quote.data["grand_total"], "230.00")  # 165 + 25 delivery + 15 seat + 25 permit
+        self.assertEqual(quote.data["grand_total"], "255.00")  # 165 + 50 delivery + 15 seat + 25 permit
         self.assertNotIn("available", quote.data)
+
+    def test_quote_charges_each_outside_zone_leg_independently(self):
+        expected = {
+            ("AIRPORT", "AIRPORT"): ("0.00", "0.00"),
+            ("AIRPORT", "TOWN"): ("0.00", "0.00"),
+            ("OUTSIDE_ZONE", "AIRPORT"): ("25.00", "0.00"),
+            ("OUTSIDE_ZONE", "TOWN"): ("25.00", "0.00"),
+            ("AIRPORT", "OUTSIDE_ZONE"): ("0.00", "25.00"),
+            ("TOWN", "AIRPORT"): ("0.00", "0.00"),
+            ("TOWN", "TOWN"): ("0.00", "0.00"),
+            ("TOWN", "OUTSIDE_ZONE"): ("0.00", "25.00"),
+            ("OUTSIDE_ZONE", "OUTSIDE_ZONE"): ("25.00", "25.00"),
+        }
+        for (pickup, ret), fees in expected.items():
+            payload = f.booking_payload(self.v, pickup_type=pickup, return_type=ret)
+            quote = self.client.post("/api/v1/bookings/quote/", {key: payload[key] for key in (
+                "vehicle", "pickup_date", "pickup_time", "return_date", "return_time", "pickup_type", "return_type",
+                "extras")}, format="json")
+            self.assertEqual(quote.status_code, 200, quote.data)
+            self.assertEqual((quote.data["pickup_fee"], quote.data["return_fee"]), fees)

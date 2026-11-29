@@ -459,7 +459,7 @@
     "tax": "Steuer",
     "total": "Gesamt (USD)",
     "downloadInvoice": "Rechnung als PDF herunterladen",
-    "downloadConfirmation": "PDF-Gutschein herunterladen",
+    "downloadConfirmation": "Buchungs-PDF + Fahrerlaubnisunterlagen herunterladen",
     "retryVoucher": "Gutschein erneut herunterladen",
     "preview": "PDF-Gutscheinvorschau",
     "uploadedDocuments": "Dokumente sicher hochgeladen",

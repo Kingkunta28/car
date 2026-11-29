@@ -20,6 +20,8 @@ import { AnimatedPrice } from "../../components/Motion";
 const STEPS = Array.from({ length: 8 }, (_, index) => `booking.steps.${index}`);
 const DRAFT_KEY = "rafiki.booking-draft";
 const SUBMISSION_KEY = "rafiki.booking-submission-key";
+const MAX_PERMIT_GUESTS = 10;
+const newPermitGuest = (number) => ({ guest_name: `Guest ${number}`, passport: null, driving_licence: null });
 const newSubmissionKey = () => globalThis.crypto?.randomUUID?.()
   || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
     const random = Math.floor(Math.random() * 16);
@@ -75,7 +77,7 @@ function loadDraft(sp) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^\+?[0-9 ()-]{7,25}$/;
 
-function validateStep(step, s, files, options, t, vehicle) {
+function validateStep(step, s, permitGuests, options, t, vehicle) {
   const e = {};
   if (step === 0) {
     if ((s.customer.full_name || "").trim().length < 2) e["customer.full_name"] = t("booking.validation.fullName");
@@ -101,10 +103,14 @@ function validateStep(step, s, files, options, t, vehicle) {
   const permit = options?.extras?.find((extra) => extra.code === "driving_permit");
   if (step === 5 && s.extras.driving_permit && permit?.requires_documents) {
     const max = (options?.max_upload_mb || 8) * 1024 * 1024;
-    for (const [k, message] of [["passport", "passport"], ["driving_licence", "licence"]]) {
-      if (!files[k]) e[k] = t(`booking.validation.${message}`);
-      else if (files[k].size > max) e[k] = t("booking.validation.fileSize", { size: options?.max_upload_mb || 8 });
-    }
+    permitGuests.forEach((guest, index) => {
+      if (!(guest.guest_name || "").trim()) e[`permit_guests.${index}.guest_name`] = t("booking.validation.guestName", { number: index + 1, defaultValue: `Enter a name for Guest ${index + 1}.` });
+      for (const [key, message] of [["passport", "passport"], ["driving_licence", "licence"]]) {
+        const field = `permit_guests.${index}.${key}`;
+        if (!guest[key]) e[field] = t(`booking.validation.${message}`);
+        else if (guest[key].size > max) e[field] = t("booking.validation.fileSize", { size: options?.max_upload_mb || 8 });
+      }
+    });
   }
   if (step === 6 && !s.payment_method) e.payment_method = t("booking.validation.payment");
   if (step === 7 && !s.accept_terms) e.accept_terms = t("booking.validation.terms");
@@ -121,7 +127,7 @@ function localizedApiFieldError(field, t) {
   if (/^(pickup_type|return_type)$/.test(field)) return t("booking.validation.location");
   if (/(pickup|return)_address/.test(field)) return t("booking.validation.address");
   if (/(pickup|return)_area/.test(field)) return t("booking.validation.area");
-  if (/^(passport|driving_licence|documents)/.test(field)) return t("booking.validation.documents");
+  if (/^(passport|driving_licence|documents|permit_guests)/.test(field)) return t("booking.validation.documents");
   if (field.startsWith("payment")) return t("booking.validation.payment");
   if (field.startsWith("extras")) return t("booking.validation.extras");
   if (field.startsWith("flight")) return t("booking.validation.serverField");
@@ -134,9 +140,9 @@ function localizedApiFieldError(field, t) {
 const FIELD_STEP = (k) => k.startsWith("customer") ? 0
   : /^(vehicle|total_amount|pickup_date|pickup_time|return_date|return_time)/.test(k) ? 1
   : k.startsWith("pickup_") ? 2 : k.startsWith("return_") ? 3 : k.startsWith("flight") ? 4
-  : /^(extras|documents|passport|driving_licence)/.test(k) ? 5 : k.startsWith("payment") ? 6 : 7;
+  : /^(extras|documents|passport|driving_licence|permit_guests)/.test(k) ? 5 : k.startsWith("payment") ? 6 : 7;
 
-function toPayload(s, vehicle, totalAmount, submissionKey) {
+function toPayload(s, vehicle, totalAmount, submissionKey, permitGuests) {
   const flight = Object.fromEntries(Object.entries(s.flight).map(([k, v]) => [k, v || (k.includes("date") || k.includes("time") ? null : "")]));
   return {
     submission_key: submissionKey, customer: s.customer, vehicle: s.vehicle, vehicle_id: vehicle.id, language: document.documentElement.lang || "en",
@@ -146,6 +152,7 @@ function toPayload(s, vehicle, totalAmount, submissionKey) {
     pickup_type: s.pickup.type, pickup_area: s.pickup.area, pickup_address: s.pickup.address, pickup_instructions: s.pickup.instructions,
     return_type: s.ret.type, return_area: s.ret.area, return_address: s.ret.address, return_instructions: s.ret.instructions,
     flight, extras: Object.fromEntries(Object.entries(s.extras).filter(([, q]) => q > 0)),
+    ...(s.extras.driving_permit ? { permit_guests: permitGuests.map(({ guest_name }) => ({ guest_name })) } : {}),
     payment_method: s.payment_method, accept_terms: s.accept_terms,
   };
 }
@@ -328,7 +335,7 @@ export default function Booking() {
   const vehicles = useVehicles({});
   const [s, setS] = useState(() => loadDraft(sp));
   const [step, setStep] = useState(0);
-  const [files, setFiles] = useState({ passport: null, driving_licence: null });
+  const [permitGuests, setPermitGuests] = useState([newPermitGuest(1)]);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -359,10 +366,19 @@ export default function Booking() {
   const upCustomer = (k, v) => { setSubmitError(""); setS((p) => ({ ...p, customer: { ...p.customer, [k]: v } })); };
   const upFlight = (k, v) => { setSubmitError(""); setS((p) => ({ ...p, flight: { ...p.flight, [k]: v } })); };
   const setExtra = (code, qty) => { setSubmitError(""); setS((p) => ({ ...p, extras: { ...p.extras, [code]: qty } })); };
+  const resizePermitGuests = (rawCount) => {
+    const count = Number(rawCount);
+    if (!Number.isInteger(count) || count < 1 || count > MAX_PERMIT_GUESTS) return;
+    setPermitGuests((previous) => Array.from({ length: count }, (_, index) => previous[index] || newPermitGuest(index + 1)));
+    setErrors((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => !key.startsWith("permit_guests."))));
+    setSubmitError("");
+  };
+  const updatePermitGuest = (index, patch) => setPermitGuests((previous) => previous.map((guest, i) =>
+    i === index ? { ...guest, ...patch } : guest));
 
   const go = (n) => { setStep(n); setErrors({}); topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const next = () => {
-    const e = validateStep(step, s, files, options, t, vehicle);
+    const e = validateStep(step, s, permitGuests, options, t, vehicle);
     setErrors(e);
     if (Object.keys(e).length) {
       requestAnimationFrame(() => document.querySelector('[aria-invalid="true"], [role="alert"]')?.focus?.());
@@ -374,7 +390,7 @@ export default function Booking() {
   const submit = async () => {
     if (submitLock.current) return;
     for (let i = 0; i < STEPS.length; i++) {
-      const e = validateStep(i, s, files, options, t, vehicle);
+      const e = validateStep(i, s, permitGuests, options, t, vehicle);
       if (Object.keys(e).length) {
         setErrors(e);
         setStep(i);
@@ -398,10 +414,13 @@ export default function Booking() {
       }
       const form = new FormData();
       const submissionKey = getSubmissionKey();
-      form.append("payload", JSON.stringify(toPayload(s, vehicle, price.grand_total, submissionKey)));
+      form.append("payload", JSON.stringify(toPayload(s, vehicle, price.grand_total, submissionKey, permitGuests)));
       if (s.extras.driving_permit) {
-        form.append("passport", files.passport);
-        form.append("driving_licence", files.driving_licence);
+        permitGuests.forEach((guest, index) => {
+          const guestNumber = index + 1;
+          form.append(`permit_guest_${guestNumber}_passport`, guest.passport);
+          form.append(`permit_guest_${guestNumber}_driving_licence`, guest.driving_licence);
+        });
         setUploadProgress(0);
       }
       const res = await api.upload("/bookings/", form, {
@@ -487,7 +506,6 @@ export default function Booking() {
       <div className="container-x grid gap-10 py-10 lg:grid-cols-[1fr_380px]">
         <form noValidate onSubmit={(e) => { e.preventDefault(); step === STEPS.length - 1 ? submit() : next(); }}
           className="glass-frost glass-rim min-w-0 rounded-[var(--radius-panel)] p-5 sm:p-8">
-              {options.isFallback && <Alert tone="info" className="mb-6">{t("booking.optionsFallback")}</Alert>}
           <div className="mb-8 lg:hidden">
             <Summary s={s} price={price} vehicle={vehicle} compact />
           </div>
@@ -590,7 +608,10 @@ export default function Booking() {
                 <div className={cx("card p-5", s.extras.driving_permit && "ring-2 ring-navy-900")}>
                   <label className="flex cursor-pointer gap-4">
                     <input type="checkbox" className="mt-1 size-5 accent-navy-900" checked={!!s.extras.driving_permit}
-                      onChange={(e) => setExtra("driving_permit", e.target.checked ? 1 : 0)} />
+                      onChange={(e) => {
+                        setExtra("driving_permit", e.target.checked ? 1 : 0);
+                        if (!e.target.checked) setPermitGuests([newPermitGuest(1)]);
+                      }} />
                     <span>
                       <span className="block font-semibold text-navy-900">{t("booking.permit")} — {usd(permit.price)}</span>
                       <span className="mt-1 block text-sm leading-relaxed text-muted">
@@ -602,13 +623,49 @@ export default function Booking() {
                     <div className="mt-5 space-y-4 border-t border-line pt-5">
                       <p className="flex items-start gap-2 text-sm text-navy-900"><Lock className="mt-0.5 size-4 shrink-0 text-navy-600" />
                         {t("booking.documentPrivacy")}</p>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <FileDrop id="passport" label={t("booking.passport")} file={files.passport} error={errors.passport} maxMb={options.max_upload_mb}
-                          uploading={submitting} progress={uploadProgress}
-                          onFile={(f) => { setErrors((prev) => ({ ...prev, passport: undefined })); setSubmitError(""); setFiles((x) => ({ ...x, passport: f })); }} />
-                        <FileDrop id="licence" label={t("booking.licence")} file={files.driving_licence} error={errors.driving_licence} maxMb={options.max_upload_mb}
-                          uploading={submitting} progress={uploadProgress}
-                          onFile={(f) => { setErrors((prev) => ({ ...prev, driving_licence: undefined })); setSubmitError(""); setFiles((x) => ({ ...x, driving_licence: f })); }} />
+                      <Field label={t("booking.multiplePermitQuestion", { defaultValue: "Do you need more than one driving permit?" })}>
+                        {(a) => <select {...a} className="input" value={permitGuests.length > 1 ? "yes" : "no"}
+                          onChange={(event) => resizePermitGuests(event.target.value === "yes" ? 2 : 1)}>
+                          <option value="no">{t("common.no", "No")}</option>
+                          <option value="yes">{t("common.yes", "Yes")}</option>
+                        </select>}
+                      </Field>
+                      {permitGuests.length > 1 && <Field label={t("booking.permitGuestCount", { defaultValue: "Number of guests requiring permits" })}>
+                        {(a) => <input {...a} className="input max-w-40" type="number" min="2" max={MAX_PERMIT_GUESTS}
+                          step="1" value={permitGuests.length}
+                          onChange={(event) => resizePermitGuests(event.target.value)} />}
+                      </Field>}
+                      <div className="space-y-5">
+                        {permitGuests.map((guest, index) => {
+                          const number = index + 1;
+                          const passportField = `permit_guests.${index}.passport`;
+                          const licenceField = `permit_guests.${index}.driving_licence`;
+                          return <section key={number} className="rounded-xl border border-line p-4" aria-labelledby={`permit-guest-${number}-title`}>
+                            <h4 id={`permit-guest-${number}-title`} className="mb-4 font-semibold text-navy-900">
+                              {t("booking.permitGuestDocuments", { number, defaultValue: `Guest ${number} — Driving Permit Documents` })}
+                            </h4>
+                            <Field label={t("booking.permitGuestName", { defaultValue: "Guest name" })}>
+                              {(a) => <input {...a} className="input" maxLength={120} value={guest.guest_name}
+                                aria-invalid={!!errors[`permit_guests.${index}.guest_name`]}
+                                onChange={(event) => updatePermitGuest(index, { guest_name: event.target.value })} />}
+                            </Field>
+                            {errors[`permit_guests.${index}.guest_name`] && <p className="mt-1 text-sm text-red-600" role="alert">{errors[`permit_guests.${index}.guest_name`]}</p>}
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                              <FileDrop id={`permit-guest-${number}-passport`} label={t("booking.passport")} file={guest.passport}
+                                error={errors[passportField]} maxMb={options.max_upload_mb} uploading={submitting} progress={uploadProgress}
+                                onFile={(file) => {
+                                  setErrors((previous) => ({ ...previous, [passportField]: undefined }));
+                                  setSubmitError(""); updatePermitGuest(index, { passport: file });
+                                }} />
+                              <FileDrop id={`permit-guest-${number}-licence`} label={t("booking.licence")} file={guest.driving_licence}
+                                error={errors[licenceField]} maxMb={options.max_upload_mb} uploading={submitting} progress={uploadProgress}
+                                onFile={(file) => {
+                                  setErrors((previous) => ({ ...previous, [licenceField]: undefined }));
+                                  setSubmitError(""); updatePermitGuest(index, { driving_licence: file });
+                                }} />
+                            </div>
+                          </section>;
+                        })}
                       </div>
                       {errors.documents && <p className="text-sm text-red-600" role="alert">{errors.documents}</p>}
                     </div>

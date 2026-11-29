@@ -138,7 +138,11 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
     from apps.invoices.services import current_invoice, issue_invoice
     from apps.notifications import services as notify
 
-    documents = documents or {}
+    documents = documents or []
+    if isinstance(documents, dict):  # Backward compatibility for direct legacy callers.
+        documents = [{"guest_number": 1, "guest_name": data["customer"]["full_name"],
+                      "passport": documents.get(DocumentType.PASSPORT),
+                      "driving_licence": documents.get(DocumentType.DRIVING_LICENCE)}]
     pickup_at = combine(data["pickup_date"], data["pickup_time"])
     return_at = combine(data["return_date"], data["return_time"])
     validate_rental_window(pickup_at, return_at)
@@ -146,13 +150,21 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
 
     extras = dict(data.get("extras") or {})
     if extras.get(ExtraService.DRIVING_PERMIT):
-        extras[ExtraService.DRIVING_PERMIT] = 1
-        missing = [t for t in (DocumentType.PASSPORT, DocumentType.DRIVING_LICENCE) if not documents.get(t)]
-        if missing:
-            raise ValidationError({"documents": "The driving permit service requires a copy of your passport "
-                                                "and your driving licence."})
-    for f in documents.values():
-        validate_identity_upload(f)
+        extras[ExtraService.DRIVING_PERMIT] = 1  # Existing arrangement fee remains once per booking.
+        requested_groups = data.get("permit_guests") or []
+        if requested_groups and len(requested_groups) != len(documents):
+            raise ValidationError({"permit_guests": "Upload documents for every guest requesting a permit."})
+        if not requested_groups and len(documents) != 1:
+            raise ValidationError({"permit_guests": "Upload documents for every guest requesting a permit."})
+        for index, group in enumerate(documents, start=1):
+            missing = [label for key, label in (("passport", "passport page"), ("driving_licence", "driving licence page"))
+                       if not group.get(key)]
+            if missing:
+                raise ValidationError({"documents": f"Guest {index}: upload the {' and '.join(missing)}."})
+    for group in documents:
+        for upload in (group.get("passport"), group.get("driving_licence")):
+            if upload is not None:
+                validate_identity_upload(upload)
 
     submission_key = data.get("submission_key")
     if submission_key:
@@ -230,12 +242,19 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
                     **flight, "arrival_airport": flight.get("arrival_airport") or settings.DEFAULT_ARRIVAL_AIRPORT,
                 })
 
-            for doc_type, f in documents.items():
-                kind = validate_identity_upload(f)
-                BookingDocument.objects.create(
-                    booking=booking, document_type=doc_type, secure_file=f, original_filename=(f.name or "")[:255],
-                    file_kind=kind, file_size=f.size, sha256=file_sha256(f),
-                )
+            for group in documents:
+                for doc_type, field in ((DocumentType.PASSPORT, "passport"),
+                                        (DocumentType.DRIVING_LICENCE, "driving_licence")):
+                    upload = group.get(field)
+                    if upload is None:
+                        continue
+                    kind = validate_identity_upload(upload)
+                    BookingDocument.objects.create(
+                        booking=booking, document_type=doc_type,
+                        guest_number=group.get("guest_number", 1), guest_name=group.get("guest_name", ""),
+                        secure_file=upload, original_filename=(upload.name or "")[:255],
+                        file_kind=kind, file_size=upload.size, sha256=file_sha256(upload),
+                    )
 
             _record_status(booking, BookingStatusHistory.Field.BOOKING, "", booking.booking_status,
                            notes="Booking submitted by guest; awaiting staff confirmation.")

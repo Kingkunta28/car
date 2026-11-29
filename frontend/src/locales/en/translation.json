@@ -459,7 +459,7 @@
     "tax": "Tax",
     "total": "Total (USD)",
     "downloadInvoice": "Download invoice PDF",
-    "downloadConfirmation": "Download PDF voucher",
+    "downloadConfirmation": "Download booking PDF + permit documents",
     "retryVoucher": "Retry voucher download",
     "preview": "PDF voucher preview",
     "uploadedDocuments": "Documents uploaded securely",

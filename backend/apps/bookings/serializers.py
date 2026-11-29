@@ -124,6 +124,10 @@ class FlightInputSerializer(serializers.Serializer):
     notes = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
 
 
+class PermitGuestInputSerializer(serializers.Serializer):
+    guest_name = serializers.CharField(max_length=120, min_length=1, trim_whitespace=True)
+
+
 class BookingCreateSerializer(TripSerializer):
     submission_key = serializers.UUIDField(required=False)
     customer = CustomerInputSerializer()
@@ -134,6 +138,7 @@ class BookingCreateSerializer(TripSerializer):
     return_address = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
     return_instructions = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
     flight = FlightInputSerializer(required=False, default=dict)
+    permit_guests = PermitGuestInputSerializer(many=True, required=False, max_length=10)
     payment_method = serializers.ChoiceField(choices=PaymentMethodChoice.choices)
     language = serializers.ChoiceField(choices=CustomerLanguage.choices, default=CustomerLanguage.ENGLISH)
     accept_terms = serializers.BooleanField()
@@ -153,6 +158,74 @@ class BookingCreateSerializer(TripSerializer):
                 )
         return value
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        request = self.context.get("request")
+        uploaded = request.FILES if request is not None else {}
+        extras = attrs.get("extras") or {}
+        permit_requested = bool(extras.get("driving_permit"))
+        guest_metadata = attrs.get("permit_guests")
+        legacy_present = any(uploaded.get(key) for key in ("passport", "driving_licence"))
+        indexed_keys = [key for key in uploaded if key.startswith("permit_guest_")]
+
+        if guest_metadata is not None:
+            if permit_requested and not guest_metadata:
+                raise serializers.ValidationError({
+                    "permit_guests": "Add at least one guest requesting a permit."
+                })
+            if not permit_requested and guest_metadata:
+                raise serializers.ValidationError({"permit_guests": "Select the driving permit service first."})
+            groups = []
+            errors = []
+            for index, guest in enumerate(guest_metadata, start=1):
+                passport = self._single_upload(uploaded, f"permit_guest_{index}_passport")
+                licence = self._single_upload(uploaded, f"permit_guest_{index}_driving_licence")
+                if passport is None or licence is None:
+                    missing = []
+                    if passport is None:
+                        missing.append("passport page")
+                    if licence is None:
+                        missing.append("driving licence page")
+                    errors.append(f"Guest {index}: upload the {' and '.join(missing)}.")
+                groups.append({"guest_number": index, "guest_name": guest["guest_name"],
+                               "passport": passport, "driving_licence": licence})
+            if errors:
+                raise serializers.ValidationError({"documents": errors})
+            attrs["permit_document_groups"] = groups
+        elif permit_requested:
+            if len(indexed_keys):
+                raise serializers.ValidationError({"permit_guests": "Add a name for each guest with uploaded documents."})
+            passport = self._single_upload(uploaded, "passport")
+            licence = self._single_upload(uploaded, "driving_licence")
+            missing = []
+            if passport is None:
+                missing.append("passport page")
+            if licence is None:
+                missing.append("driving licence page")
+            if missing:
+                raise serializers.ValidationError({"documents": f"Guest 1: upload the {' and '.join(missing)}."})
+            name = attrs["customer"]["full_name"]
+            attrs["permit_guests"] = [{"guest_name": name}]
+            attrs["permit_document_groups"] = [{"guest_number": 1, "guest_name": name,
+                                                "passport": passport, "driving_licence": licence}]
+        else:
+            if indexed_keys:
+                raise serializers.ValidationError({"permit_guests": "Select the driving permit service first."})
+            groups = []
+            if legacy_present:
+                name = attrs["customer"]["full_name"]
+                groups.append({"guest_number": 1, "guest_name": name,
+                               "passport": self._single_upload(uploaded, "passport"),
+                               "driving_licence": self._single_upload(uploaded, "driving_licence")})
+            attrs["permit_guests"] = []
+            attrs["permit_document_groups"] = groups
+        return attrs
+
+    @staticmethod
+    def _single_upload(files, field):
+        matches = files.getlist(field) if hasattr(files, "getlist") else []
+        return matches[0] if len(matches) == 1 else None
+
     @classmethod
     def from_request(cls, request):
         """Accept JSON bodies, or multipart with a JSON ``payload`` field plus files."""
@@ -163,7 +236,7 @@ class BookingCreateSerializer(TripSerializer):
                 raise serializers.ValidationError({"payload": "Invalid booking data."})
         else:
             data = request.data
-        return cls(data=data)
+        return cls(data=data, context={"request": request})
 
 
 class ExtraServicePublicSerializer(serializers.ModelSerializer):
@@ -285,6 +358,7 @@ class GuestBookingSerializer(_BookingCommon):
         # download a rendered Driving Permit Document Package (see
         # GuestBookingDocumentsDownloadView) while their documents are stored.
         return [{"document_type": d.get_document_type_display(), "status": d.get_verification_status_display(),
+                 "guest_number": d.guest_number, "guest_name": d.guest_name,
                  "available": d.verification_status != DocumentStatus.PURGED}
                 for d in obj.documents.all()]
 
@@ -312,7 +386,7 @@ class DocumentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = BookingDocument
-        fields = ["id", "document_type", "document_type_display", "original_filename", "file_kind", "file_size",
+        fields = ["id", "document_type", "document_type_display", "guest_number", "guest_name", "original_filename", "file_kind", "file_size",
                   "uploaded_at", "verification_status", "verification_status_display", "verified_by",
                   "verified_at", "purged_at", "has_file"]
 

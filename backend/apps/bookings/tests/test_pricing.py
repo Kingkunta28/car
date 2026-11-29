@@ -36,13 +36,28 @@ class PricingEngineTests(TestCase):
             self.assertEqual(q.pickup_fee, Decimal("0.00"))
             self.assertEqual(q.return_fee, Decimal("0.00"))
 
-    def test_outside_zone_delivery_fee_charged_once_per_booking(self):
-        self.assertEqual(self.q(pickup="OUTSIDE_ZONE").pickup_fee, Decimal("25.00"))
-        self.assertEqual(self.q(pickup="OUTSIDE_ZONE").return_fee, Decimal("0.00"))
-        self.assertEqual(self.q(ret="OUTSIDE_ZONE").return_fee, Decimal("25.00"))
-        q = self.q(pickup="OUTSIDE_ZONE", ret="OUTSIDE_ZONE")
-        self.assertEqual(q.pickup_fee + q.return_fee, Decimal("25.00"))
-        self.assertEqual(q.grand_total, Decimal("175.00"))
+    def test_delivery_fee_is_charged_independently_for_each_outside_leg(self):
+        airport = self.q(pickup="AIRPORT", ret="AIRPORT")
+        self.assertEqual((airport.pickup_fee, airport.return_fee), (Decimal("0.00"), Decimal("0.00")))
+
+        outside_pickup = self.q(pickup="OUTSIDE_ZONE", ret="AIRPORT")
+        self.assertEqual((outside_pickup.pickup_fee, outside_pickup.return_fee),
+                         (Decimal("25.00"), Decimal("0.00")))
+
+        outside_return = self.q(pickup="AIRPORT", ret="OUTSIDE_ZONE")
+        self.assertEqual((outside_return.pickup_fee, outside_return.return_fee),
+                         (Decimal("0.00"), Decimal("25.00")))
+
+        both_outside = self.q(pickup="OUTSIDE_ZONE", ret="OUTSIDE_ZONE")
+        self.assertEqual((both_outside.pickup_fee, both_outside.return_fee),
+                         (Decimal("25.00"), Decimal("25.00")))
+        self.assertEqual(both_outside.grand_total, Decimal("200.00"))
+
+        for pickup in ("AIRPORT", "TOWN"):
+            for ret in ("AIRPORT", "TOWN"):
+                quote = self.q(pickup=pickup, ret=ret)
+                self.assertEqual(quote.pickup_fee, Decimal("0.00"))
+                self.assertEqual(quote.return_fee, Decimal("0.00"))
 
     def test_baby_seat_is_five_dollars_per_seat_per_day(self):
         q = self.q(days=3, extras={"baby_seat": 1})
