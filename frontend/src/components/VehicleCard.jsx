@@ -42,8 +42,8 @@ export function VehicleImage({ vehicle, image, className, eager = false, sizes =
 
 export function Spec({ icon: Icon, children }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-muted">
-      <Icon className="size-4 text-navy-600" aria-hidden /> {children}
+    <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[13px] text-muted">
+      <Icon className="size-4 shrink-0 text-navy-600" aria-hidden /> {children}
     </span>
   );
 }
@@ -51,32 +51,34 @@ export function Spec({ icon: Icon, children }) {
 export default function VehicleCard({ vehicle, query = "" }) {
   const { t } = useTranslation();
   return (
-    <article className="group relative flex h-full flex-col border-t border-navy-900/20 bg-white pt-4">
-      <Link to={`/fleet/${vehicle.slug}`} data-reveal-img tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden rounded-[14px] bg-sand-100 shadow-[var(--shadow-card)] transition-shadow duration-500 group-hover:shadow-[var(--shadow-lift)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-white shadow-[var(--shadow-card)] transition duration-500 ease-[var(--ease-out-soft)] hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+      <Link to={`/fleet/${vehicle.slug}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] overflow-hidden bg-sand-100">
         <VehicleImage vehicle={vehicle} className="transition-[scale] duration-[1.2s] ease-[var(--ease-out-soft)] group-hover:scale-[1.035]" />
-        <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/35 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
-        <span className="glass-chip absolute left-3 top-3 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em]">{vehicle.category_display}</span>
-        <span className="absolute bottom-3 right-3 grid size-11 translate-y-2 place-items-center rounded-full bg-orange-400 text-navy-950 opacity-0 shadow-[var(--shadow-glow)] transition duration-500 group-hover:translate-y-0 group-hover:opacity-100" aria-hidden>
+        {/* Gradient keeps the price legible over any photo. */}
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-navy-950/85 via-navy-950/35 to-transparent" aria-hidden />
+        <span className="absolute left-3 top-3 rounded-full border border-line/80 bg-white/95 px-3 py-1 text-xs font-semibold text-navy-900 shadow-sm">{vehicle.category_display}</span>
+        <p className="absolute bottom-3 left-4 text-white">
+          <span className="font-sans text-2xl font-bold tracking-tight">{usd(vehicle.price_per_day)}</span>
+          <span className="ml-1 text-sm font-medium text-white/85">/ {t("vehicle.perDay")}</span>
+        </p>
+        <span className="absolute bottom-3 right-3 grid size-10 translate-y-2 place-items-center rounded-full bg-orange-400 text-navy-950 opacity-0 shadow-[var(--shadow-glow)] transition duration-500 group-hover:translate-y-0 group-hover:opacity-100" aria-hidden>
           <ArrowUpRight className="size-5" aria-hidden />
         </span>
       </Link>
-      <div className="flex flex-1 flex-col px-1 py-5">
-        <div className="flex items-start justify-between gap-4">
-        <h3 className="font-display text-3xl font-semibold leading-none">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <h3 className="font-sans text-xl font-bold leading-snug tracking-tight text-navy-900">
           <Link to={`/fleet/${vehicle.slug}`} className="after:absolute after:inset-0 focus:outline-none">{vehicle.name}</Link>
         </h3>
-        <p className="shrink-0 text-right font-display text-2xl font-semibold text-navy-900">{usd(vehicle.price_per_day)}<span className="block font-sans text-[10px] uppercase tracking-wider text-muted">/ {t("vehicle.perDay")}</span></p>
-        </div>
-        <p className="mt-2 text-xs uppercase tracking-[0.14em] text-muted">{vehicle.brand} {vehicle.model}{vehicle.year ? ` · ${vehicle.year}` : ""}</p>
-        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-navy-900/10 pt-5">
+        <p className="mt-1 text-sm text-muted">{vehicle.brand} {vehicle.model}{vehicle.year ? ` · ${vehicle.year}` : ""}</p>
+        <div className="mt-5 grid grid-cols-2 gap-x-2 gap-y-2.5 border-t border-line pt-5">
           <Spec icon={Settings2}>{vehicle.transmission_display}</Spec>
           <Spec icon={Users}>{vehicle.passenger_capacity} {t("vehicle.passengers")}</Spec>
           <Spec icon={Fuel}>{vehicle.fuel_type_display}</Spec>
           <Spec icon={Briefcase}>{vehicle.luggage_capacity} {t("vehicle.luggage")}</Spec>
         </div>
-        <div className="relative z-10 mt-6 flex gap-2 pt-1">
-          <Link to={`/fleet/${vehicle.slug}`} className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-line text-sm font-semibold text-navy-900 transition hover:border-navy-600 hover:bg-navy-50">{t("actions.details")}</Link>
-          <Link to={`/book?vehicle=${vehicle.slug}${query}`} className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-orange-400 text-sm font-semibold text-navy-950 transition hover:bg-orange-300 active:bg-orange-500">{t("actions.book")}</Link>
+        <div className="relative z-10 mt-auto flex gap-3 pt-6">
+          <Link to={`/fleet/${vehicle.slug}`} className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-line text-sm font-semibold text-navy-900 transition hover:border-navy-600 hover:bg-navy-50">{t("actions.details")}</Link>
+          <Link to={`/book?vehicle=${vehicle.slug}${query}`} className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-orange-400 text-sm font-semibold text-navy-950 transition hover:bg-orange-300 active:bg-orange-500">{t("actions.book")}</Link>
         </div>
       </div>
     </article>

@@ -471,7 +471,8 @@
     "fallback": "I dettagli completi sono nell’email che ti abbiamo appena inviato.",
     "downloadError": "Download non riuscito: riprova.",
     "days_one": "{{count}} giorno",
-    "days_other": "{{count}} giorni"
+    "days_other": "{{count}} giorni",
+    "downloadDocuments": "Scarica il pacchetto documenti"
   },
   "manage": {
     "title": "Gestisci la prenotazione",

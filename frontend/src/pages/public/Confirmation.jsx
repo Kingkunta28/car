@@ -86,6 +86,17 @@ export default function Confirmation() {
       setBusy(false);
     }
   };
+  const [documentsBusy, setDocumentsBusy] = useState(false);
+  const getDocuments = async () => {
+    setDocumentsBusy(true);
+    try {
+      await download("/bookings/confirmation/documents/download/", { guest }, `${bookingReference}-permit-documents.pdf`);
+    } catch (e) {
+      toast(e.message || "Download failed — please try again.", "error");
+    } finally {
+      setDocumentsBusy(false);
+    }
+  };
   const getConfirmation = async () => {
     setConfirmationBusy(true);
     try {
@@ -176,6 +187,9 @@ export default function Confirmation() {
               {!!b?.documents?.length && <div className="card p-5">
                 <h2 className="font-semibold text-navy-900">{t("confirmation.uploadedDocuments")}</h2>
                 <ul className="mt-3 space-y-2 text-sm text-muted">{b.documents.map((doc, index) => <li key={`${doc.document_type}-${index}`}>{doc.document_type_display}: {doc.status}</li>)}</ul>
+                {b.documents.some((doc) => doc.available) && (
+                  <Button onClick={getDocuments} loading={documentsBusy} icon={Download} variant="outline" className="mt-4 w-full">{t("confirmation.downloadDocuments")}</Button>
+                )}
               </div>}
               <div className="space-y-2.5">
                 <Button onClick={getInvoice} loading={busy} icon={Download} size="lg" className="w-full">{t("confirmation.downloadInvoice")}</Button>

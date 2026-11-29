@@ -8,7 +8,7 @@ from apps.vehicles.models import Vehicle
 
 from .models import (
     Booking, BookingDocument, BookingExtra, BookingFlight, BookingNote, BookingStatusHistory, ExtraService,
-    CustomerLanguage, LocationType, PaymentMethodChoice,
+    CustomerLanguage, DocumentStatus, LocationType, PaymentMethodChoice,
 )
 from .vehicle_data import STATIC_VEHICLE_RATES, model_vehicle_snapshot
 
@@ -281,8 +281,11 @@ class GuestBookingSerializer(_BookingCommon):
                 for p in obj.payments.exclude(payment_status="CANCELLED")]
 
     def get_documents(self, obj):
-        # Metadata only — files are never downloadable by guests.
-        return [{"document_type": d.get_document_type_display(), "status": d.get_verification_status_display()}
+        # Metadata only — raw files are never downloadable by guests. Guests can
+        # download a rendered Driving Permit Document Package (see
+        # GuestBookingDocumentsDownloadView) while their documents are stored.
+        return [{"document_type": d.get_document_type_display(), "status": d.get_verification_status_display(),
+                 "available": d.verification_status != DocumentStatus.PURGED}
                 for d in obj.documents.all()]
 
 

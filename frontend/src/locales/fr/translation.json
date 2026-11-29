@@ -471,7 +471,8 @@
     "fallback": "Tous les détails figurent dans l’e-mail que nous venons de vous envoyer.",
     "downloadError": "Téléchargement impossible. Veuillez réessayer.",
     "days_one": "{{count}} jour",
-    "days_other": "{{count}} jours"
+    "days_other": "{{count}} jours",
+    "downloadDocuments": "Télécharger le dossier de documents"
   },
   "manage": {
     "title": "Gérer votre réservation",

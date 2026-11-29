@@ -164,6 +164,27 @@ class GuestBookingConfirmationDownloadView(APIView):
         return response
 
 
+class GuestBookingDocumentsDownloadView(APIView):
+    """The guest's own Driving Permit Document Package, after validating their booking token."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [BookingAccessThrottle]
+
+    def get(self, request):
+        booking = guest_booking_or_404(request)
+        if not booking.documents.exclude(verification_status=DocumentStatus.PURGED).exists():
+            raise NotFound("No permit documents are stored for this booking.")
+        from .dossier import ensure_dossier
+
+        dossier = ensure_dossier(booking, request=request)
+        response = private_file_response(
+            dossier.pdf_file, f"Mambo-Permit-Documents-{booking.booking_reference}.pdf",
+            as_attachment=request.query_params.get("inline") != "1",
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+
 # --------------------------------------------------------------------------
 # Admin
 # --------------------------------------------------------------------------

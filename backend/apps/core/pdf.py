@@ -30,23 +30,25 @@ from reportlab.platypus import Flowable, Image, KeepTogether, Paragraph, SimpleD
 # --------------------------------------------------------------------------
 # Brand tokens
 # --------------------------------------------------------------------------
-NAVY = colors.HexColor("#101C35")
-ORANGE = colors.HexColor("#E98228")
-ORANGE_DARK = colors.HexColor("#A95417")
+# Sampled from the official logo (see design-system/mambo-car-hire/MASTER.md).
+NAVY = colors.HexColor("#041F70")
+ORANGE = colors.HexColor("#FD6603")
+ORANGE_DARK = colors.HexColor("#FD4C02")
 WHITE = colors.white
-LIGHT = colors.HexColor("#F8F6F1")
-TEXT = colors.HexColor("#222936")
-MUTED = colors.HexColor("#858B95")
-BORDER = colors.HexColor("#E4E0D7")
-GREEN = colors.HexColor("#0F7B4F")
-GREEN_BG = colors.HexColor("#E7F6EE")
-AMBER = colors.HexColor("#9A5B06")
-AMBER_BG = colors.HexColor("#FFF4E0")
+LIGHT = colors.HexColor("#F5F8FD")
+TEXT = colors.HexColor("#071743")
+MUTED = colors.HexColor("#3C5A8D")
+BORDER = colors.HexColor("#DCE3ED")
+# Status tones stay within the brand: positive = electric blue, pending = gold.
+GREEN = colors.HexColor("#1166E5")
+GREEN_BG = colors.HexColor("#EEF4FD")
+AMBER = colors.HexColor("#041F70")
+AMBER_BG = colors.HexColor("#FEF5CD")
 RED = colors.HexColor("#B42318")
 RED_BG = colors.HexColor("#FDECEA")
-BLUE = colors.HexColor("#1D4E89")
-BLUE_BG = colors.HexColor("#E8F0FB")
-SLATE_BG = colors.HexColor("#EEF1F5")
+BLUE = colors.HexColor("#0237A4")
+BLUE_BG = colors.HexColor("#EEF4FD")
+SLATE_BG = colors.HexColor("#EEF4FD")
 GRAY = MUTED  # backwards-compatible alias
 
 PAGE_W, PAGE_H = A4

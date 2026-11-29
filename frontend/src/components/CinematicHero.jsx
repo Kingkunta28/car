@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cx } from "../lib/format";
-import heroVideo from "../videos/17343637_1920_1080_30fps.mp4";
+import heroVideo from "../videos/zanzibar-beach-hero.mp4";
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const prefersDataSaving = () => {

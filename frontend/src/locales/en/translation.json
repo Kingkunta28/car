@@ -471,7 +471,8 @@
     "fallback": "Your full booking details are in the email we just sent.",
     "downloadError": "Download failed — please try again.",
     "days_one": "{{count}} day",
-    "days_other": "{{count}} days"
+    "days_other": "{{count}} days",
+    "downloadDocuments": "Download permit document package"
   },
   "manage": {
     "title": "Manage your booking",

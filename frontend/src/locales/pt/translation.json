@@ -471,7 +471,8 @@
     "fallback": "Os detalhes completos estão no email que acabámos de enviar.",
     "downloadError": "Não foi possível descarregar. Tente novamente.",
     "days_one": "{{count}} dia",
-    "days_other": "{{count}} dias"
+    "days_other": "{{count}} dias",
+    "downloadDocuments": "Transferir pacote de documentos"
   },
   "manage": {
     "title": "Gerir a reserva",

@@ -471,7 +471,8 @@
     "fallback": "Encontrarás todos los detalles en el correo que acabamos de enviarte.",
     "downloadError": "No se pudo descargar. Inténtalo de nuevo.",
     "days_one": "{{count}} día",
-    "days_other": "{{count}} días"
+    "days_other": "{{count}} días",
+    "downloadDocuments": "Descargar paquete de documentos"
   },
   "manage": {
     "title": "Gestiona tu reserva",

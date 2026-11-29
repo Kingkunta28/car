@@ -69,7 +69,7 @@ class BookingDossierTests(TestCase):
         dossier = self.booking.dossier
         self.assertTrue(dossier.pdf_file.storage.exists(dossier.pdf_file.name))
         rendered = pdfium.PdfDocument(content)
-        self.assertEqual(len(rendered), 7)  # cover, journey, finance, passport, two source PDF pages, terms
+        self.assertEqual(len(rendered), 6)  # cover, applicant, passport image, two source PDF pages, checklist
         rendered.close()
 
     def test_dossier_shows_missing_documents_without_inventing_files(self):

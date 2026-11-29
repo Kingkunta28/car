@@ -218,7 +218,7 @@ class BookingFlowTests(TestCase):
         self.assertEqual(Booking.objects.filter(submission_key=payload["submission_key"]).count(), 1)
         self.assertEqual(Booking.objects.filter(vehicle_slug=slug).count(), 1)
 
-    def test_guest_voucher_contains_only_uploaded_identity_document_pages(self):
+    def test_guest_voucher_and_permit_package_are_separate_documents(self):
         slug = "toyota-rav4-2018"
         snapshot = {
             "id": slug, "slug": slug, "name": "Toyota RAV4", "brand": "Toyota", "model": "RAV4",
@@ -247,15 +247,39 @@ class BookingFlowTests(TestCase):
         self.assertEqual(booking.documents.count(), 2)
         self.assertTrue(booking.voucher_file)
 
+        # PDF 01: a four-page voucher with no identity pages in it.
         guest_pdf = self.client.get("/api/v1/bookings/confirmation/download/", **self.guest_headers(response))
         self.assertEqual(guest_pdf.status_code, 200)
         rendered = pdfium.PdfDocument(b"".join(guest_pdf.streaming_content))
-        self.assertGreaterEqual(len(rendered), 5)  # two booking pages + image + two uploaded PDF pages
+        self.assertEqual(len(rendered), 4)
         text = " ".join(rendered[index].get_textpage().get_text_range() for index in range(len(rendered)))
         rendered.close()
         self.assertIn("PENDING CONFIRMATION", text.upper())
-        self.assertIn("PASSPORT PAGE", text)
-        self.assertIn("DRIVING LICENCE PAGE", text)
+        self.assertNotIn("Passport identification page", text)
+        # The voucher only says "Confirmed" once the backend has confirmed the booking.
+        from apps.bookings.pdf import render_confirmation_pdf
+
+        booking.booking_status = "CONFIRMED"
+        confirmed = pdfium.PdfDocument(render_confirmation_pdf(booking))
+        cover = confirmed[0].get_textpage().get_text_range()
+        confirmed.close()
+        self.assertIn("CONFIRMED", cover)
+        self.assertNotIn("PENDING CONFIRMATION", cover.upper())
+        booking.refresh_from_db()
+
+        # PDF 02: the permit package holds the real uploads — the image and both PDF pages.
+        package = self.client.get("/api/v1/bookings/confirmation/documents/download/", **self.guest_headers(response))
+        self.assertEqual(package.status_code, 200)
+        self.assertIn("private, no-store", package["Cache-Control"])
+        rendered = pdfium.PdfDocument(b"".join(package.streaming_content))
+        self.assertEqual(len(rendered), 6)  # cover, applicant, passport, two licence pages, checklist
+        text = " ".join(rendered[index].get_textpage().get_text_range() for index in range(len(rendered)))
+        rendered.close()
+        self.assertIn("Passport identification page", text)
+        self.assertIn("Driving licence", text)
+        self.assertIn("not a driving permit", text)
+        self.assertNotIn("NOT PROVIDED", text)
+        self.assertEqual(self.client.get("/api/v1/bookings/confirmation/documents/download/").status_code, 404)
 
         public_guess = self.client.get(f"/media/{booking.documents.first().secure_file.name}")
         self.assertNotEqual(public_guess.status_code, 200)
@@ -452,7 +476,11 @@ class BookingFlowTests(TestCase):
         clean_text = " ".join(clean_voucher[index].get_textpage().get_text_range()
                                for index in range(len(clean_voucher)))
         clean_voucher.close()
-        self.assertNotIn("PASSPORT PAGE", clean_text)
+        self.assertNotIn("Passport identification page", clean_text)
+        # Once purged, there is no document package left to download.
+        purged_package = self.client.get("/api/v1/bookings/confirmation/documents/download/",
+                                         **self.guest_headers(response))
+        self.assertEqual(purged_package.status_code, 404)
 
     # ---- Quote endpoint ------------------------------------------------------
     def test_quote_matches_booking_price(self):

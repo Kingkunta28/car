@@ -9,9 +9,13 @@ services:
     rootDir: backend
     buildCommand: python -m pip install -r requirements.txt && USE_S3=false DJANGO_COLLECTSTATIC_BUILD=true python manage.py collectstatic --noinput
     # Free services don't support pre-deploy commands or standalone workers.
-    # Migrations and Celery run alongside Gunicorn in this single web instance.
+    # Migrations, the idempotent admin check and Celery run alongside Gunicorn
+    # in this single web instance. If the database is unreachable, migrate (or
+    # ensure_admin) fails and the deploy stops with a clear error instead of
+    # serving a half-configured app.
     startCommand: >-
       sh -c 'DATABASE_URL_POOLED="$DATABASE_URL" python manage.py migrate --noinput &&
+      DATABASE_URL_POOLED="$DATABASE_URL" python manage.py ensure_admin &&
       (celery -A config worker --beat --loglevel=info --concurrency=1 &
       exec gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 --access-logfile -)'
     healthCheckPath: /api/v1/health/
@@ -57,6 +61,13 @@ services:
       - key: PESAPAL_IPN_ID
         sync: false
       - key: DJANGO_ADMIN_URL
+        sync: false
+      # Initial administrator, created once by `manage.py ensure_admin` if it does not exist.
+      # The password is only needed for that first creation and is never overwritten later;
+      # set it in the Render dashboard (never in this file). Min 12 characters.
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@mambocarhire.com
+      - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         value: https://car-lovat-two.vercel.app,https://www.rafikicarhire.com
