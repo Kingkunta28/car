@@ -15,104 +15,11 @@ import { Seo, businessJsonLd } from "../../lib/seo";
 import { Button, Skeleton } from "../../components/ui";
 import VehicleCard from "../../components/VehicleCard";
 import ZanzibarMap from "../../components/ZanzibarMap";
-import { Counter, Parallax } from "../../components/Motion";
+import { Counter } from "../../components/Motion";
+import CinematicHero from "../../components/CinematicHero";
 import heroBeach from "../../assets/hero-beach.webp";
-import heroCar from "../../assets/hero-prado.webp";
 
 /* ---------------------------------- Hero */
-const TRUST = [
-  { icon: CalendarDays, title: "home.flexible", text: "home.flexibleText" },
-  { icon: MessageCircle, title: "home.support", text: "home.supportText" },
-  { icon: Plane, title: "home.convenientPickup", text: "home.convenientPickupText" },
-];
-
-function HeroVisual({ photo, fromPrice, location }) {
-  const { t } = useTranslation();
-  return (
-    <div className="relative mx-auto w-full max-w-[560px] lg:max-w-none">
-      {/* Orange offset frame accent */}
-      <div className="absolute -right-3 -top-3 hidden h-[calc(100%-2rem)] w-[calc(100%-2rem)] rounded-[2rem] border-2 border-orange-500/70 sm:block" aria-hidden />
-      <Parallax speed={0.04}>
-        <figure className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-navy-800 shadow-[var(--shadow-lift)] animate-[reveal_1.2s_var(--ease-out-soft)_0.15s_both] lg:aspect-[5/6]">
-          <img src={photo} alt={t("home.beachAlt")} width="1600" height="1001"
-            className="h-full w-full scale-105 object-cover object-[60%_78%] lg:object-[60%_center]" fetchPriority="high" />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/55 via-transparent to-transparent" aria-hidden />
-          <figcaption className="absolute right-3 top-3 max-w-[calc(100%-1.5rem)] rounded-full bg-navy-950/60 px-3 py-1.5 text-right text-xs font-medium leading-tight text-white backdrop-blur sm:right-5 sm:top-5">
-            {location}
-          </figcaption>
-        </figure>
-      </Parallax>
-      {/* Vehicle breaks out of the frame */}
-      <div className="absolute -bottom-6 left-[4%] w-[92%] sm:-left-10 lg:-bottom-10 lg:-left-24 lg:w-[105%]">
-        <div className="relative animate-[car-in_1.3s_var(--ease-out-soft)_0.45s_both]">
-          <div className="absolute inset-x-[10%] bottom-[3%] h-[10%] rounded-[50%] bg-black/60 blur-2xl" aria-hidden />
-          <img src={heroCar} width="1100" height="647" alt={t("home.heroCarAlt")}
-            className="relative w-full drop-shadow-[0_25px_35px_rgb(0_0_0/0.45)]" fetchPriority="high" />
-        </div>
-      </div>
-      {/* Floating benefit card */}
-      <div className="absolute -left-2 top-6 animate-[fade-up_0.9s_var(--ease-out-soft)_0.9s_both] sm:-left-8 lg:-left-14 lg:top-10">
-        <div className="animate-float flex items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 text-navy-900 shadow-[var(--shadow-lift)]">
-          <span className="grid size-10 place-items-center rounded-xl bg-orange-500 text-navy-950"><Plane className="size-5" aria-hidden /></span>
-          <span>
-            <span className="block text-sm font-semibold">{t("home.freeAirport")}</span>
-            <span className="block text-xs text-muted">{t("home.arrivals")}</span>
-          </span>
-        </div>
-      </div>
-      {fromPrice != null && (
-        <div className="absolute -right-2 top-[42%] hidden animate-[fade-up_0.9s_var(--ease-out-soft)_1.05s_both] sm:block lg:-right-6">
-          <div className="animate-float rounded-2xl bg-navy-950 px-4 py-3 text-white shadow-[var(--shadow-lift)] [animation-delay:-3s]">
-            <span className="block text-xs text-white/60">{t("home.carsFrom")}</span>
-            <span className="font-display text-xl font-bold">{usd(fromPrice)}<span className="text-sm font-normal text-white/60"> / {t("home.dayUnit")}</span></span>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Hero({ site, fromPrice }) {
-  const { t } = useTranslation();
-  const business = getBusinessInfo(site);
-  const photo = site?.hero_image_url || heroBeach;
-  return (
-    <section className="relative isolate overflow-hidden bg-navy-950 pb-16 pt-28 text-white sm:pt-32 lg:pb-20 lg:pt-36" aria-labelledby="hero-title">
-      <div className="pointer-events-none absolute -right-40 top-10 -z-10 size-[42rem] rounded-full bg-orange-500/10 blur-3xl" aria-hidden />
-      <div className="container-x">
-        <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
-          <div className="stagger lg:col-span-6">
-            <p className="eyebrow eyebrow-light">{t("home.eyebrow")}</p>
-            <h1 id="hero-title" className="display-xl mt-6 text-white">
-              {t("home.title")} <span className="serif-accent block text-orange-400">{t("home.accent")}</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
-              {t("home.lead")}
-            </p>
-            <div className="mt-9 grid gap-3 sm:flex sm:flex-wrap">
-              <Button to="/fleet" size="lg" arrow className="w-full sm:w-auto">{t("home.explore")}</Button>
-              <Button to="/book" size="lg" variant="outlineLight" className="w-full sm:w-auto">{t("home.book")}</Button>
-            </div>
-            <ul className="mt-10 grid gap-5 border-t border-white/10 pt-8 sm:grid-cols-3">
-              {TRUST.map((item) => (
-                <li key={item.title} className="flex gap-3">
-                  <item.icon className="mt-0.5 size-5 shrink-0 text-orange-400" aria-hidden />
-                  <span><span className="block text-sm font-semibold text-white">{t(item.title)}</span><span className="block text-xs text-white/55">{t(item.text)}</span></span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="lg:col-span-6 lg:pl-8">
-            <HeroVisual photo={photo} fromPrice={fromPrice} location={business.location} />
-          </div>
-        </div>
-        <div className="mt-20 animate-[fade-up_0.9s_var(--ease-out-soft)_0.6s_both] lg:mt-24">
-          <QuickSearch />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function QuickSearch() {
   const { t } = useTranslation();
@@ -476,7 +383,16 @@ export default function Home() {
         description={t("home.lead")}
         jsonLd={[businessJsonLd(site), { "@context": "https://schema.org", "@type": "FAQPage",
           mainEntity: faqList.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]} />
-      <Hero site={site} fromPrice={fromPrice} />
+      <CinematicHero
+        fallback={site?.hero_image_url || heroBeach}
+        title={t("home.title")}
+        accent={t("home.accent")}
+        description={t("home.lead")}
+        location={business.location}
+      />
+      <div id="quick-search" className="container-x relative z-20 -mt-14 scroll-mt-24 pb-4 sm:-mt-16">
+        <QuickSearch />
+      </div>
       <Stats vehicles={vehicles.data} fromPrice={fromPrice} />
       <FleetShowcase vehicles={vehicles.data} loading={vehicles.isLoading} />
       <Zones options={options} />

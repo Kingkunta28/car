@@ -130,11 +130,11 @@
   },
   "home": {
     "eyebrow": "Your Zanzibar journey starts here",
-    "title": "Explore Zanzibar.",
-    "accent": "Your journey, your freedom.",
-    "lead": "Pick up a reliable car at the airport, in Stone Town or at your hotel, and see the island on your own schedule—with clear US-dollar prices and friendly local support.",
-    "explore": "Explore our fleet",
-    "book": "Book your car",
+    "title": "Your Journey,",
+    "accent": "Our Priority.",
+    "lead": "Discover Zanzibar with comfort, freedom and confidence. Your perfect ride starts here.",
+    "explore": "Explore Our Fleet",
+    "book": "Book Your Car",
     "freeAirport": "Free airport handover",
     "arrivals": "We meet you at arrivals",
     "carsFrom": "Cars from",
@@ -253,7 +253,11 @@
     "sampleBabySeats": "Baby seat × 2",
     "totalUSD": "Total USD",
     "exampleOnly": "Example only",
-    "findCar": "Find a car"
+    "findCar": "Find a car",
+    "videoControls": "Choose a hero video",
+    "showVideo": "Show video {{number}}",
+    "pauseVideo": "Pause background video",
+    "playVideo": "Play background video"
   },
   "booking": {
     "steps": [

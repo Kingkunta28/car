@@ -61,7 +61,6 @@
 @keyframes pulse-ring { 0% { transform: scale(0.6); opacity: 0.8; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
 @keyframes shimmer { 100% { transform: translateX(100%); } }
 @keyframes reveal { from { clip-path: inset(0 0 100% 0 round 2rem); } to { clip-path: inset(0 0 0 0 round 2rem); } }
 @keyframes car-in { from { opacity: 0; transform: translateX(14%); } to { opacity: 1; transform: none; } }
@@ -134,6 +133,13 @@
 .reveal-ready { opacity: 0; transform: translateY(26px); }
 .reveal-in { opacity: 1; transform: none; transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft); }
 
+/* The source clips are 16:9. Preserve the full frame on narrow and portrait
+   viewports; fill only desktop viewports close to the source aspect ratio. */
+.hero-video-frame { object-fit: contain; object-position: center center; transform: scale(1); }
+@media (min-width: 1024px) and (min-aspect-ratio: 16/10) and (max-aspect-ratio: 19/10) {
+  .hero-video-frame { object-fit: cover; }
+}
+
 /* Hero entrance stagger */
 .stagger > * { animation: fade-up 0.95s var(--ease-out-soft) both; }
 .stagger > *:nth-child(2) { animation-delay: 0.08s; }
@@ -141,8 +147,6 @@
 .stagger > *:nth-child(4) { animation-delay: 0.24s; }
 .stagger > *:nth-child(5) { animation-delay: 0.32s; }
 .stagger > *:nth-child(6) { animation-delay: 0.4s; }
-
-.hero-media { animation: kenburns 16s var(--ease-out-soft) both; }
 
 .skeleton { @apply relative overflow-hidden rounded-xl bg-slate-100; }
 .skeleton::after {

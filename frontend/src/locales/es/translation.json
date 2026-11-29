@@ -253,7 +253,11 @@
     "sampleBabySeats": "Sillas infantiles · 2",
     "totalUSD": "Total USD",
     "exampleOnly": "Solo un ejemplo",
-    "findCar": "Encuentra un coche"
+    "findCar": "Encuentra un coche",
+    "videoControls": "Elegir vídeo principal",
+    "showVideo": "Mostrar vídeo {{number}}",
+    "pauseVideo": "Pausar vídeo de fondo",
+    "playVideo": "Reproducir vídeo de fondo"
   },
   "booking": {
     "steps": [

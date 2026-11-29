@@ -253,7 +253,11 @@
     "sampleBabySeats": "Seggiolini · 2",
     "totalUSD": "Totale USD",
     "exampleOnly": "Solo un esempio",
-    "findCar": "Trova un’auto"
+    "findCar": "Trova un’auto",
+    "videoControls": "Scegli il video principale",
+    "showVideo": "Mostra il video {{number}}",
+    "pauseVideo": "Metti in pausa il video di sfondo",
+    "playVideo": "Riproduci il video di sfondo"
   },
   "booking": {
     "steps": [

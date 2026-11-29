@@ -253,7 +253,11 @@
     "sampleBabySeats": "Sièges bébé · 2",
     "totalUSD": "Total USD",
     "exampleOnly": "Exemple uniquement",
-    "findCar": "Trouver une voiture"
+    "findCar": "Trouver une voiture",
+    "videoControls": "Choisir une vidéo d’accueil",
+    "showVideo": "Afficher la vidéo {{number}}",
+    "pauseVideo": "Mettre la vidéo de fond en pause",
+    "playVideo": "Lire la vidéo de fond"
   },
   "booking": {
     "steps": [

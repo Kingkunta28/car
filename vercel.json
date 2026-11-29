@@ -1,0 +1,19 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://rafiki-api-3gm3.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://rafiki-api-3gm3.onrender.com/media/:path*" },
+    { "source": "/sitemap.xml", "destination": "https://rafiki-api-3gm3.onrender.com/sitemap.xml" },
+    { "source": "/((?!assets/|media/|images/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/images/cars/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+    ]}
+  ]
+}

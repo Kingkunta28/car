@@ -253,7 +253,11 @@
     "sampleBabySeats": "Kindersitze · 2",
     "totalUSD": "Gesamt USD",
     "exampleOnly": "Nur ein Beispiel",
-    "findCar": "Auto finden"
+    "findCar": "Auto finden",
+    "videoControls": "Hero-Video auswählen",
+    "showVideo": "Video {{number}} anzeigen",
+    "pauseVideo": "Hintergrundvideo anhalten",
+    "playVideo": "Hintergrundvideo abspielen"
   },
   "booking": {
     "steps": [
