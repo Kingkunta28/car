@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://rafiki-api-3gm3.onrender.com/api/:path*" },
-    { "source": "/media/:path*", "destination": "https://rafiki-api-3gm3.onrender.com/media/:path*" },
+    { "source": "/api/(.*)", "destination": "https://rafiki-api-3gm3.onrender.com/api/$1" },
+    { "source": "/media/(.*)", "destination": "https://rafiki-api-3gm3.onrender.com/media/$1" },
     { "source": "/sitemap.xml", "destination": "https://rafiki-api-3gm3.onrender.com/sitemap.xml" },
     { "source": "/((?!assets/|media/|images/).*)", "destination": "/index.html" }
   ],
