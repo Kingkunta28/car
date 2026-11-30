@@ -7,7 +7,9 @@ const BASE = `${API_ORIGIN}/api/v1`;
 export class ApiError extends Error {
   constructor(status, body) {
     const err = body?.error || body || {};
-    super("");
+    // No argument: super("") would create an own, empty `message` property that
+    // hides the getter below, so errors would reach the page as "".
+    super();
     this.status = status;
     this.code = err.code || (status === 400 ? "validation_error" : null);
     this.originalMessage = typeof err.message === "string" ? err.message
