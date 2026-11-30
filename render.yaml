@@ -56,7 +56,7 @@ services:
       - key: MJ_APIKEY_PRIVATE
         sync: false
       - key: EMAIL_FROM
-        sync: false # a sender verified in Mailjet
+        value: khamiskunta8@gmail.com # must be a sender verified in Mailjet
       - key: EMAIL_FROM_NAME
         value: MAMBO CAR HIRE
       - key: ADMIN_NOTIFICATION_EMAIL
