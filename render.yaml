@@ -50,6 +50,19 @@ services:
         value: Mambo Car Hire <bookings@rafikicarhire.com>
       - key: OWNER_NOTIFICATION_EMAIL
         sync: false
+      # Production email: Mailjet Transactional API v3.1 only (HTTPS; Render free blocks SMTP).
+      - key: MJ_APIKEY_PUBLIC
+        sync: false
+      - key: MJ_APIKEY_PRIVATE
+        sync: false
+      - key: EMAIL_FROM
+        sync: false # a sender verified in Mailjet
+      - key: EMAIL_FROM_NAME
+        value: MAMBO CAR HIRE
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
+      - key: MAILJET_WEBHOOK_SECRET
+        sync: false # optional "username:password" for /anymail/mailjet/tracking/
       - key: PAYMENT_GATEWAYS_ENABLED
         value: disabled
       - key: PESAPAL_ENV

@@ -4,11 +4,15 @@ Queuing writes a NotificationLog row inside the caller's transaction and
 dispatches the Celery task after commit, so a failed email can never roll
 back (or lose) a booking, invoice or payment.
 """
+import html as html_lib
 import logging
+import re
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives
+from django.core.validators import validate_email
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -30,6 +34,7 @@ SPEC = {
     T.BOOKING_CONFIRMED: ("Your booking {ref} is confirmed", "booking_confirmed", True, None),
     T.BOOKING_REJECTED: ("Update on your booking request {ref}", "booking_rejected", False, None),
     T.BOOKING_CANCELLED: ("Booking {ref} has been cancelled", "booking_cancelled", False, None),
+    T.BOOKING_COMPLETED: ("Thank you for renting with us — {ref}", "booking_completed", False, None),
     T.PAYMENT_RECEIVED_GUEST: ("Payment received — {ref}", "payment_received_guest", True, "receipt"),
     T.PAYMENT_RECEIVED_OWNER: ("Payment verified: ${amount} for {ref}", "payment_received_owner", False, None),
     T.MANUAL_PAYMENT_SUBMITTED_OWNER: ("Action needed: verify payment for {ref}", "manual_payment_submitted_owner",
@@ -40,6 +45,11 @@ SPEC = {
 }
 # New-booking emails also carry the booking PDF (in addition to the invoice).
 BOOKING_PDF_TYPES = {T.BOOKING_SUBMITTED_GUEST, T.BOOKING_SUBMITTED_OWNER}
+# Sent at most once per booking and recipient: a repeated event (double submit,
+# retried request, re-saved status) never produces a second copy. Staff "resend"
+# deliberately bypasses this.
+ONE_SHOT_TYPES = {T.BOOKING_SUBMITTED_GUEST, T.BOOKING_SUBMITTED_OWNER, T.BOOKING_CONFIRMED,
+                  T.BOOKING_REJECTED, T.BOOKING_CANCELLED, T.BOOKING_COMPLETED}
 
 
 def _dispatch(log_id):
@@ -51,10 +61,24 @@ def _dispatch(log_id):
         logger.exception("Could not enqueue notification %s", log_id)
 
 
-def queue(ntype, recipient, *, booking=None, invoice=None, payment=None, context=None) -> NotificationLog | None:
+def queue(ntype, recipient, *, booking=None, invoice=None, payment=None, context=None,
+          dedupe=True) -> NotificationLog | None:
+    recipient = (recipient or "").strip()
     if not recipient:
         logger.warning("Skipping %s: no recipient configured", ntype)
         return None
+    try:
+        validate_email(recipient)
+    except ValidationError:
+        # Never log the address itself; the booking reference is enough to find it.
+        logger.warning("Skipping %s for %s: recipient address is not valid", ntype,
+                       getattr(booking, "booking_reference", "-"))
+        return None
+    if dedupe and ntype in ONE_SHOT_TYPES and booking is not None:
+        existing = NotificationLog.objects.filter(notification_type=ntype, booking=booking,
+                                                  recipient__iexact=recipient).first()
+        if existing is not None:
+            return existing
     log = NotificationLog.objects.create(notification_type=ntype, recipient=recipient, booking=booking,
                                          invoice=invoice, payment=payment, context=context or {})
     transaction.on_commit(lambda: _dispatch(log.pk))
@@ -79,7 +103,7 @@ def invoice_issued(booking, invoice, *, revised=False, to_owner=True):
 
 def booking_status_changed(booking, status, notes=""):
     ntype = {"CONFIRMED": T.BOOKING_CONFIRMED, "REJECTED": T.BOOKING_REJECTED,
-             "CANCELLED": T.BOOKING_CANCELLED}.get(status)
+             "CANCELLED": T.BOOKING_CANCELLED, "COMPLETED": T.BOOKING_COMPLETED}.get(status)
     if ntype:
         queue(ntype, booking.customer.email, booking=booking, context={"message": notes})
 
@@ -110,6 +134,53 @@ def contact_message(msg):
 
 
 # -- Delivery -------------------------------------------------------------------
+def logo_url(site) -> str:
+    """Absolute HTTPS logo URL for emails: the uploaded logo, else the bundled one."""
+    try:
+        if site.logo:
+            url = site.logo.url
+            return url if url.startswith(("http://", "https://")) else f"{settings.BACKEND_URL}{url}"
+    except Exception:
+        pass
+    return f"{settings.BACKEND_URL}{settings.STATIC_URL}core/mambo-logo.png"
+
+
+_LINK = re.compile(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.I | re.S)
+
+
+def html_to_text(html: str) -> str:
+    """Readable plain-text alternative: keeps line structure and button URLs."""
+    def link(match):
+        url, label = html_lib.unescape(match.group(1)), strip_tags(match.group(2)).strip()
+        if url.startswith(("mailto:", "tel:")) or not label or label == url:
+            return label or url
+        return f"{label}: {url}"
+
+    text = re.sub(r"(?is)<(head|style|title)\b[^>]*>.*?</\1>", "", html)
+    text = re.sub(r'(?is)<img\b[^>]*\balt="([^"]*)"[^>]*>', r"\1", text)
+    text = _LINK.sub(link, text)
+    text = re.sub(r"(?i)</t[dh]>", "  ", text)
+    text = re.sub(r"(?i)<br\s*/?>|</(p|div|h[1-6]|tr|li|table)>", "\n", text)
+    text = html_lib.unescape(strip_tags(text))
+    lines = [re.sub(r"[ \t ]+", " ", line).strip() for line in text.splitlines()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip() + "\n"
+
+
+def _is_permanent(exc) -> bool:
+    """Errors that will fail the same way on every retry (bad address, rejected payload)."""
+    from smtplib import SMTPRecipientsRefused
+
+    from anymail.exceptions import AnymailAPIError, AnymailInvalidAddress, AnymailRecipientsRefused
+
+    if isinstance(exc, (AnymailInvalidAddress, AnymailRecipientsRefused, SMTPRecipientsRefused)):
+        return True
+    status = getattr(exc, "status_code", None)
+    # 401/403 are account or key problems that staff can fix, 408/429 are temporary:
+    # those keep retrying with back-off until NOTIFICATION_MAX_ATTEMPTS.
+    return (isinstance(exc, AnymailAPIError) and status is not None and 400 <= status < 500
+            and status not in (401, 403, 408, 429))
+
+
 def _render(log: NotificationLog):
     from apps.bookings.tokens import guest_manage_url, issue_access_token, revoke_tokens
 
@@ -118,7 +189,8 @@ def _render(log: NotificationLog):
     b, inv, pay = log.booking, log.invoice, log.payment
     ctx = {
         "site": site, "booking": b, "invoice": inv, "payment": pay, "ctx": log.context,
-        "frontend_url": settings.FRONTEND_URL, "currency": "USD",
+        "frontend_url": settings.FRONTEND_URL, "currency": "USD", "logo_url": logo_url(site),
+        "whatsapp_digits": "".join(ch for ch in (site.whatsapp_number or "") if ch.isdigit()),
     }
     if b is not None:
         from apps.bookings.vehicle_data import booking_vehicle_object
@@ -188,28 +260,38 @@ def deliver(log_id) -> bool:
             if log.notification_type == T.BOOKING_SUBMITTED_OWNER and log.booking_id:
                 # Admin hits "Reply" and answers the customer directly.
                 reply_to = [log.booking.customer.email]
-            msg = EmailMultiAlternatives(subject=subject, body=strip_tags(html), to=[log.recipient],
+            msg = EmailMultiAlternatives(subject=subject, body=html_to_text(html), to=[log.recipient],
                                          from_email=settings.DEFAULT_FROM_EMAIL, reply_to=reply_to)
             msg.attach_alternative(html, "text/html")
             for name, content, mimetype in files:
                 msg.attach(name, content, mimetype)
+            # Provider APIs (Mailjet "EventPayload") echo this back in delivery-event
+            # webhooks, tying each event to this row. Ignored by SMTP/console backends.
+            msg.metadata = {"notification_id": str(log.pk)}
             msg.send(fail_silently=False)
         except Exception as exc:
-            log.error_message = f"{exc.__class__.__name__}: {exc}"[:2000]
-            if log.attempts >= settings.NOTIFICATION_MAX_ATTEMPTS:
+            status = getattr(exc, "status_code", None)
+            # Stored for staff in the dashboard; logs get only the error class and HTTP status.
+            log.error_message = f"{exc.__class__.__name__}{f' (HTTP {status})' if status else ''}: {exc}"[:2000]
+            permanent = _is_permanent(exc)
+            if permanent or log.attempts >= settings.NOTIFICATION_MAX_ATTEMPTS:
                 log.delivery_status = DeliveryStatus.ABANDONED
                 log.next_retry_at = None
             else:
                 log.delivery_status = DeliveryStatus.FAILED
                 log.next_retry_at = timezone.now() + timedelta(minutes=2 ** log.attempts)
             log.save()
-            logger.warning("Notification %s failed (attempt %s): %s", log.pk, log.attempts, log.error_message)
+            logger.warning("Notification %s (%s) failed on attempt %s: %s%s%s", log.pk, log.notification_type,
+                           log.attempts, exc.__class__.__name__, f" HTTP {status}" if status else "",
+                           " — permanent, not retrying" if permanent else "")
             return False
         log.subject = subject[:200]
-        log.delivery_status = DeliveryStatus.SENT
+        log.delivery_status = DeliveryStatus.SENT  # accepted by the provider, not yet "delivered"
         log.sent_at = timezone.now()
         log.next_retry_at = None
         log.error_message = ""
+        anymail_status = getattr(msg, "anymail_status", None)
+        log.provider_message_id = ((anymail_status.message_id if anymail_status else None) or "")[:255]
         log.save()
         return True
 
@@ -227,5 +309,5 @@ def due_for_retry(now=None):
 def resend(log: NotificationLog) -> NotificationLog:
     """Staff resend: a new log row so the history of the failed one is kept."""
     new = queue(log.notification_type, log.recipient, booking=log.booking, invoice=log.invoice,
-                payment=log.payment, context=log.context)
+                payment=log.payment, context=log.context, dedupe=False)
     return new

@@ -8,6 +8,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_filters",
     "corsheaders",
+    "anymail",  # transactional email API backends + delivery-event webhooks
     # Local
     "apps.core",
     "apps.accounts",
@@ -252,20 +254,48 @@ EMAIL_HOST_PASSWORD = (env("EMAIL_APP_PASSWORD", default="").replace(" ", "")
                        or env("EMAIL_HOST_PASSWORD", default=""))
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 EMAIL_TIMEOUT = 20
-DEFAULT_FROM_EMAIL = env(
+# Sender: EMAIL_FROM (+ EMAIL_FROM_NAME) when set, else DEFAULT_FROM_EMAIL.
+EMAIL_FROM = env("EMAIL_FROM", default="").strip()
+EMAIL_FROM_NAME = env("EMAIL_FROM_NAME", default="Mambo Car Hire").strip()
+DEFAULT_FROM_EMAIL = (f"{EMAIL_FROM_NAME} <{EMAIL_FROM}>" if EMAIL_FROM else env(
     "DEFAULT_FROM_EMAIL",
     default=f"Mambo Car Hire <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Mambo Car Hire <bookings@localhost>",
-)
+))
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 NOTIFICATION_MAX_ATTEMPTS = env.int("NOTIFICATION_MAX_ATTEMPTS", default=6)
+
+# Mailjet Transactional Email API v3.1 (https://api.mailjet.com/v3.1/send) is the
+# only provider for production email (config/settings/prod.py enforces it); it
+# runs over HTTPS, which Render's free plan allows (it blocks SMTP ports). Keys
+# come only from the environment and are never exposed to the frontend. Locally,
+# without keys, the SMTP/console settings above apply.
+MJ_APIKEY_PUBLIC = env("MJ_APIKEY_PUBLIC", default="").strip()
+MJ_APIKEY_PRIVATE = env("MJ_APIKEY_PRIVATE", default="").strip()
+# Mailjet event webhook HTTP basic-auth credentials, "username:password".
+MAILJET_WEBHOOK_SECRET = env("MAILJET_WEBHOOK_SECRET", default="").strip()
+if bool(MJ_APIKEY_PUBLIC) != bool(MJ_APIKEY_PRIVATE):
+    raise ImproperlyConfigured("Set both MJ_APIKEY_PUBLIC and MJ_APIKEY_PRIVATE for Mailjet, or neither.")
+if MAILJET_WEBHOOK_SECRET and ":" not in MAILJET_WEBHOOK_SECRET:
+    raise ImproperlyConfigured('MAILJET_WEBHOOK_SECRET must look like "username:password".')
+MAILJET_BACKEND = "anymail.backends.mailjet.EmailBackend"
+ANYMAIL = {"MAILJET_API_KEY": MJ_APIKEY_PUBLIC, "MAILJET_SECRET_KEY": MJ_APIKEY_PRIVATE,
+           "REQUESTS_TIMEOUT": EMAIL_TIMEOUT}
+if MAILJET_WEBHOOK_SECRET:
+    ANYMAIL["WEBHOOK_SECRET"] = MAILJET_WEBHOOK_SECRET
+if MJ_APIKEY_PUBLIC:
+    if DEFAULT_FROM_EMAIL.endswith("@localhost>"):
+        raise ImproperlyConfigured("Mailjet needs EMAIL_FROM: a sender address verified in your Mailjet account.")
+    EMAIL_BACKEND = MAILJET_BACKEND
 
 # --------------------------------------------------------------------------
 # Business configuration
 # --------------------------------------------------------------------------
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 BACKEND_URL = env("BACKEND_URL", default="http://localhost:8000").rstrip("/")
-# Admin inbox for new-booking emails (ADMIN_BOOKING_EMAIL; OWNER_NOTIFICATION_EMAIL is the older name).
-OWNER_NOTIFICATION_EMAIL = env("ADMIN_BOOKING_EMAIL", default="") or env("OWNER_NOTIFICATION_EMAIL", default="")
+# Admin inbox for new-booking emails. ADMIN_NOTIFICATION_EMAIL first; ADMIN_BOOKING_EMAIL and
+# OWNER_NOTIFICATION_EMAIL are older names. An address saved in the dashboard settings wins over all three.
+OWNER_NOTIFICATION_EMAIL = (env("ADMIN_NOTIFICATION_EMAIL", default="") or env("ADMIN_BOOKING_EMAIL", default="")
+                            or env("OWNER_NOTIFICATION_EMAIL", default="")).strip()
 BOOKING_HOLD_HOURS = env.int("BOOKING_HOLD_HOURS", default=24)
 BOOKING_TURNAROUND_HOURS = env.int("BOOKING_TURNAROUND_HOURS", default=2)
 BOOKING_MIN_LEAD_HOURS = env.int("BOOKING_MIN_LEAD_HOURS", default=3)

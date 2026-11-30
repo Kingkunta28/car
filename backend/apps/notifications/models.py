@@ -11,6 +11,7 @@ class NotificationType(models.TextChoices):
     BOOKING_CONFIRMED = "BOOKING_CONFIRMED", "Booking confirmed (guest)"
     BOOKING_REJECTED = "BOOKING_REJECTED", "Booking rejected (guest)"
     BOOKING_CANCELLED = "BOOKING_CANCELLED", "Booking cancelled (guest)"
+    BOOKING_COMPLETED = "BOOKING_COMPLETED", "Booking completed (guest)"
     PAYMENT_RECEIVED_GUEST = "PAYMENT_RECEIVED_GUEST", "Payment received (guest)"
     PAYMENT_RECEIVED_OWNER = "PAYMENT_RECEIVED_OWNER", "Payment received (owner)"
     MANUAL_PAYMENT_SUBMITTED_OWNER = "MANUAL_PAYMENT_SUBMITTED_OWNER", "Manual payment to verify (owner)"
@@ -45,6 +46,12 @@ class NotificationLog(UUIDModel, TimeStampedModel):
     last_attempt_at = models.DateTimeField(null=True, blank=True)
     next_retry_at = models.DateTimeField(null=True, blank=True, db_index=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    # "Sent" above means the provider accepted the message. What happened next
+    # (delivered, bounced, opened, spam...) arrives later through the provider's
+    # event webhook and is recorded here; it never changes the booking itself.
+    provider_message_id = models.CharField(max_length=255, blank=True, db_index=True)
+    provider_event = models.CharField(max_length=20, blank=True)
+    provider_event_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

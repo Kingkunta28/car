@@ -1,10 +1,21 @@
 {% extends "emails/base.html" %}{% block content %}
-<h1 style="font-size:22px;color:#0B1F3A;margin:0 0 12px;">New booking request</h1>
-<p><strong>{{ customer.full_name }}</strong> &middot; {{ customer.email }} &middot; {{ customer.phone }}{% if customer.nationality %} &middot; {{ customer.nationality }}{% endif %}</p>
+<p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:2px;color:#FD6603;">NEW BOOKING</p>
+<h1 style="font-size:22px;color:#041F70;margin:0 0 6px;">{{ booking.booking_reference }} &middot; ${{ booking.grand_total }}</h1>
+<p style="margin:0 0 16px;color:#4A5578;">Received {{ booking.created_at|date:"D j M Y, H:i" }} &middot; Status: <strong style="color:#071743;">{{ booking.get_booking_status_display }}</strong></p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6FB;border-radius:10px;font-size:14px;">
+<tr><td style="padding:14px 16px;line-height:1.8;">
+  <strong style="font-size:16px;color:#041F70;">{{ customer.full_name }}</strong>{% if customer.nationality %} <span style="color:#4A5578;">&middot; {{ customer.nationality }}</span>{% endif %}<br>
+  Email: <a href="mailto:{{ customer.email }}" style="color:#0237A4;">{{ customer.email }}</a><br>
+  Phone: <a href="tel:{{ customer.phone|cut:' ' }}" style="color:#0237A4;">{{ customer.phone }}</a>
+  &middot; <a href="https://wa.me/{{ customer.phone|cut:' '|cut:'+'|cut:'-'|cut:'('|cut:')' }}" style="color:#0237A4;">WhatsApp</a><br>
+  <span style="color:#4A5578;font-size:13px;">Reply to this email to answer the customer directly.</span>
+</td></tr></table>
+
 {% include "emails/_summary.html" %}
 {% if flight %}<p><strong>Flight:</strong> {{ flight.airline_name }} {{ flight.flight_number }}{% if flight.arrival_date %} &middot; arrives {{ flight.arrival_date|date:"j M" }} {{ flight.arrival_time|time:"H:i" }}{% endif %}</p>{% endif %}
 {% if booking.customer_notes %}<p><strong>Guest notes:</strong> {{ booking.customer_notes }}</p>{% endif %}
 {% if booking.documents.exists %}<p><strong>Permit documents were uploaded.</strong> View them securely in the dashboard &mdash; they are never sent by email.</p>{% endif %}
-<p>The vehicle is on hold until <strong>{{ booking.hold_expires_at|date:"D j M, H:i" }}</strong>. Please confirm or reject before then.</p>
+{% if booking.hold_expires_at %}<p>The vehicle is on hold until <strong>{{ booking.hold_expires_at|date:"D j M, H:i" }}</strong>. Please confirm or reject before then.</p>{% else %}<p>Please confirm or reject this booking from the dashboard.</p>{% endif %}
 {% include "emails/_button.html" with url=admin_url label="Review in dashboard" %}
 {% endblock %}

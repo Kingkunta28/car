@@ -70,6 +70,11 @@ urlpatterns = [
     path("sitemap.xml", core_views.sitemap_xml),
 ]
 
+# Mailjet delivery events (/anymail/mailjet/tracking/). Only routed when its basic-auth
+# secret is configured: without one, the receiver would accept unauthenticated posts.
+if getattr(settings, "MAILJET_WEBHOOK_SECRET", "") and getattr(settings, "MJ_APIKEY_PUBLIC", ""):
+    urlpatterns += [path("anymail/", include("anymail.urls"))]
+
 # Public media (vehicle photos, logo) in development or local-storage deployments.
 # Private files are never routed; they are streamed through permission-checked views.
 if settings.DEBUG or getattr(settings, "SERVE_LOCAL_MEDIA", False):

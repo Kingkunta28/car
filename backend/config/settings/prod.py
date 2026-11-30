@@ -1,8 +1,19 @@
 from .base import *  # noqa: F401,F403
-from .base import STORAGES, env
+from .base import MAILJET_BACKEND, MJ_APIKEY_PUBLIC, STORAGES, env
 from django.core.exceptions import ImproperlyConfigured
 
 DEBUG = False
+
+# Production email is sent ONLY through Mailjet's Transactional API v3.1 over
+# HTTPS — never SMTP. Without keys the site still starts (bookings must keep
+# working); emails stay queued as failed-with-retry and are visible in the
+# dashboard until MJ_APIKEY_PUBLIC / MJ_APIKEY_PRIVATE are set.
+EMAIL_BACKEND = MAILJET_BACKEND
+if not MJ_APIKEY_PUBLIC:
+    import warnings
+
+    warnings.warn("MJ_APIKEY_PUBLIC / MJ_APIKEY_PRIVATE are not set: booking emails cannot be sent.",
+                  RuntimeWarning, stacklevel=1)
 
 # Render can assign or change the generated service hostname. Trust the
 # hostname Render injects at runtime; custom domains remain configured through

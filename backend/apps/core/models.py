@@ -41,7 +41,7 @@ class SiteSettings(models.Model):
 
     Contains no secrets: SMTP and payment credentials live in environment
     variables only. ``email_configuration_reference`` is a human note such as
-    "Brevo SMTP — configured on Render".
+    "Mailjet API — configured on Render".
     """
 
     business_name = models.CharField(max_length=120, default="Mambo Car Hire")

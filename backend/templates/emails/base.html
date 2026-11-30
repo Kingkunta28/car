@@ -1,19 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ subject }}</title></head>
-<body style="margin:0;padding:0;background:#F3F4F6;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#111827;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6;padding:24px 12px;">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting"><title>{{ subject }}</title>
+<style>
+  @media only screen and (max-width:620px){
+    .shell{padding:12px 6px !important}
+    .pad{padding:20px 18px !important}
+    .head{padding:18px !important}
+    .stack td{display:block !important;width:100% !important;box-sizing:border-box}
+  }
+  a{color:#0237A4}
+</style></head>
+<body style="margin:0;padding:0;background:#EEF2F8;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#071743;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="shell" style="background:#EEF2F8;padding:24px 12px;">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;">
-  <tr><td style="background:#0B1F3A;padding:22px 28px;">
-    <div style="font-size:19px;font-weight:700;letter-spacing:1.5px;color:#ffffff;">{{ site.business_name|upper }}<span style="color:#F28C28;">.</span></div>
-    <div style="font-size:12px;color:#C7D2E3;margin-top:4px;">{{ site.tagline }}</div>
+  <tr><td class="head" style="background:#041F70;padding:20px 28px;">
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td style="padding-right:14px;vertical-align:middle;"><img src="{{ logo_url }}" width="56" height="56" alt="{{ site.business_name }}" style="display:block;border:0;border-radius:10px;background:#ffffff;"></td>
+      <td style="vertical-align:middle;">
+        <div style="font-size:19px;font-weight:700;letter-spacing:1.5px;color:#ffffff;">{{ site.business_name|upper }}</div>
+        <div style="font-size:12px;color:#C9D6F2;margin-top:3px;">{{ site.tagline }}</div>
+      </td>
+    </tr></table>
   </td></tr>
-  <tr><td style="height:4px;background:#F28C28;line-height:4px;font-size:0;">&nbsp;</td></tr>
-  <tr><td style="padding:28px;font-size:15px;line-height:1.6;">
+  <tr><td style="height:4px;background:#FD6603;line-height:4px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="pad" style="padding:28px;font-size:15px;line-height:1.6;">
     {% block content %}{% endblock %}
   </td></tr>
-  <tr><td style="padding:18px 28px;background:#F9FAFB;border-top:1px solid #E5E7EB;font-size:12px;line-height:1.6;color:#6B7280;">
-    {{ site.business_name }} &middot; {{ site.business_address }}{% if site.business_phone %} &middot; {{ site.business_phone }}{% endif %}{% if site.business_email %} &middot; {{ site.business_email }}{% endif %}<br>
+  <tr><td style="padding:18px 28px;background:#F4F6FB;border-top:1px solid #DCE3F0;font-size:12px;line-height:1.7;color:#4A5578;">
+    <strong style="color:#041F70;">{{ site.business_name }}</strong>{% if site.business_address %} &middot; {{ site.business_address }}{% endif %}<br>
+    {% if site.business_phone %}Phone: <a href="tel:{{ site.business_phone|cut:' ' }}" style="color:#0237A4;">{{ site.business_phone }}</a>{% endif %}
+    {% if whatsapp_digits %}{% if site.business_phone %} &middot; {% endif %}WhatsApp 24/7: <a href="https://wa.me/{{ whatsapp_digits }}" style="color:#0237A4;">+{{ whatsapp_digits }}</a>{% endif %}
+    {% if site.business_email %}<br>Email: <a href="mailto:{{ site.business_email }}" style="color:#0237A4;">{{ site.business_email }}</a>{% endif %}<br>
     For your security we never ask for card details, passport or licence copies by email or WhatsApp.
   </td></tr>
 </table>
