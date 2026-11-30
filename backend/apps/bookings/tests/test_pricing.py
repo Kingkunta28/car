@@ -53,16 +53,16 @@ class PricingEngineTests(TestCase):
 
         outside_pickup = self.q(pickup="OUTSIDE_ZONE", ret="AIRPORT")
         self.assertEqual((outside_pickup.pickup_fee, outside_pickup.return_fee),
-                         (Decimal("25.00"), Decimal("0.00")))
+                         (Decimal("20.00"), Decimal("0.00")))
 
         outside_return = self.q(pickup="AIRPORT", ret="OUTSIDE_ZONE")
         self.assertEqual((outside_return.pickup_fee, outside_return.return_fee),
-                         (Decimal("0.00"), Decimal("25.00")))
+                         (Decimal("0.00"), Decimal("20.00")))
 
         both_outside = self.q(pickup="OUTSIDE_ZONE", ret="OUTSIDE_ZONE")
         self.assertEqual((both_outside.pickup_fee, both_outside.return_fee),
-                         (Decimal("25.00"), Decimal("25.00")))
-        self.assertEqual(both_outside.grand_total, Decimal("200.00"))
+                         (Decimal("20.00"), Decimal("20.00")))
+        self.assertEqual(both_outside.grand_total, Decimal("190.00"))  # 150 rental + 20 pickup + 20 return
 
         for pickup in ("AIRPORT", "TOWN"):
             for ret in ("AIRPORT", "TOWN"):
@@ -104,13 +104,14 @@ class PricingEngineTests(TestCase):
         with self.assertRaises(ValidationError):
             self.q(extras={"baby_seat": 99})
 
-    def test_driving_permit_flat_fee(self):
-        self.assertEqual(self.q(extras={"driving_permit": 1}).extras_total, Decimal("25.00"))
+    def test_driving_permit_is_charged_per_driver(self):
+        self.assertEqual(self.q(extras={"driving_permit": 1}).extras_total, Decimal("20.00"))
+        self.assertEqual(self.q(extras={"driving_permit": 2}).extras_total, Decimal("40.00"))
 
     def test_full_combination(self):
         q = self.q(days=4, pickup="OUTSIDE_ZONE", ret="TOWN", extras={"baby_seat": 2, "driving_permit": 1})
-        # 4×50 + 25 delivery + 2 seats × 4 days × $5 + 25 permit
-        self.assertEqual(q.grand_total, Decimal("290.00"))
+        # 4×50 + 20 delivery + 2 seats × 4 days × $5 + 20 permit
+        self.assertEqual(q.grand_total, Decimal("280.00"))
 
     def test_prices_come_from_database(self):
         ExtraService.objects.filter(code="baby_seat").update(price=Decimal("7.50"))

@@ -51,6 +51,7 @@ const initialState = (sp) => ({
   ret: { ...emptyLeg },
   flight: { airline_name: "", flight_number: "", arrival_date: "", arrival_time: "", arrival_airport: "", notes: "" },
   extras: sp.get("permit") === "1" ? { driving_permit: 1 } : {},
+  package: "",
   payment_method: "",
   accept_terms: false,
 });
@@ -138,12 +139,50 @@ function localizedApiFieldError(field, t) {
 
 // Map server field names to the step where they're edited.
 const FIELD_STEP = (k) => k.startsWith("customer") ? 0
-  : /^(vehicle|total_amount|pickup_date|pickup_time|return_date|return_time)/.test(k) ? 1
+  : /^(vehicle|total_amount|pickup_date|pickup_time|return_date|return_time|package)/.test(k) ? 1
   : k.startsWith("pickup_") ? 2 : k.startsWith("return_") ? 3 : k.startsWith("flight") ? 4
   : /^(extras|documents|passport|driving_licence|permit_guests)/.test(k) ? 5 : k.startsWith("payment") ? 6 : 7;
 
-function toPayload(s, vehicle, totalAmount, submissionKey, permitGuests) {
+// The permit is charged per driver: its quantity is the number of guests with documents.
+const pricedExtras = (extras, permitGuests) => (extras.driving_permit
+  ? { ...extras, driving_permit: permitGuests.length } : extras);
+
+// Packages only pre-select existing services; prices always come from the normal calculation.
+function packageMatches(pkg, s) {
+  if (!pkg) return false;
+  if (pkg.pickup_type && s.pickup.type !== pkg.pickup_type) return false;
+  if (pkg.return_type && s.ret.type !== pkg.return_type) return false;
+  return Object.entries(pkg.extras || {}).every(([code, qty]) => Number(s.extras[code] || 0) >= qty);
+}
+
+/** Undo a package: drop the services it selected (used when removing or switching packages). */
+function clearPackage(pkg, s) {
+  if (!pkg) return { ...s, package: "" };
+  const extras = { ...s.extras };
+  for (const code of Object.keys({ ...pkg.extras, ...pkg.optional_extras })) delete extras[code];
+  return {
+    ...s, package: "", extras,
+    pickup: pkg.pickup_type && s.pickup.type === pkg.pickup_type ? { ...s.pickup, type: "" } : s.pickup,
+    ret: pkg.return_type && s.ret.type === pkg.return_type ? { ...s.ret, type: "" } : s.ret,
+  };
+}
+
+/** Select a package's services. A service that is already selected is kept, never added a second time. */
+function applyPackage(pkg, s) {
+  const extras = { ...s.extras };
+  for (const [code, qty] of Object.entries({ ...pkg.optional_extras, ...pkg.extras })) {
+    extras[code] = Math.max(Number(extras[code] || 0), qty);
+  }
+  return {
+    ...s, package: pkg.code, extras,
+    pickup: pkg.pickup_type ? { ...s.pickup, type: pkg.pickup_type } : s.pickup,
+    ret: pkg.return_type ? { ...s.ret, type: pkg.return_type } : s.ret,
+  };
+}
+
+function toPayload(s, vehicle, totalAmount, submissionKey, permitGuests, packageCode) {
   const flight = Object.fromEntries(Object.entries(s.flight).map(([k, v]) => [k, v || (k.includes("date") || k.includes("time") ? null : "")]));
+  const extras = pricedExtras(s.extras, permitGuests);
   return {
     submission_key: submissionKey, customer: s.customer, vehicle: s.vehicle, vehicle_id: vehicle.id, language: document.documentElement.lang || "en",
     vehicle_snapshot: vehicleSnapshot(vehicle), daily_rate: vehicle.price_per_day,
@@ -151,8 +190,9 @@ function toPayload(s, vehicle, totalAmount, submissionKey, permitGuests) {
     pickup_date: s.pickup_date, pickup_time: s.pickup_time, return_date: s.return_date, return_time: s.return_time,
     pickup_type: s.pickup.type, pickup_area: s.pickup.area, pickup_address: s.pickup.address, pickup_instructions: s.pickup.instructions,
     return_type: s.ret.type, return_area: s.ret.area, return_address: s.ret.address, return_instructions: s.ret.instructions,
-    flight, extras: Object.fromEntries(Object.entries(s.extras).filter(([, q]) => q > 0)),
+    flight, extras: Object.fromEntries(Object.entries(extras).filter(([, q]) => q > 0)),
     ...(s.extras.driving_permit ? { permit_guests: permitGuests.map(({ guest_name }) => ({ guest_name })) } : {}),
+    package: packageCode || "",
     payment_method: s.payment_method, accept_terms: s.accept_terms,
   };
 }
@@ -280,7 +320,92 @@ function FileDrop({ id, label, file, onFile, error, maxMb, uploading, progress }
   );
 }
 
-function Summary({ s, price, vehicle, compact }) {
+const packageName = (pkg, t) => t(`booking.packages.names.${pkg.code}.name`, { defaultValue: pkg.name });
+
+/** Included services of a package, each with its real price from the booking options. */
+function packageItems(pkg, options, t) {
+  const zoneFee = options.locations.find((l) => l.code === "OUTSIDE_ZONE")?.fee;
+  const legPrice = (type) => (type === "OUTSIDE_ZONE" ? usd(zoneFee) : t("booking.packages.free"));
+  const legLabel = (type, isReturn) => ({
+    AIRPORT: t(isReturn ? "booking.packages.items.airportReturn" : "booking.packages.items.airportPickup"),
+    OUTSIDE_ZONE: t(isReturn ? "booking.packages.items.hotelCollection" : "booking.packages.items.hotelDelivery"),
+  })[type] || t(`booking.locations.${type}`);
+  const extraPrice = (code) => {
+    const extra = options.extras.find((e) => e.code === code);
+    if (code === "baby_seat") return babySeatText(options, t);
+    if (code === "driving_permit") return t("booking.permitPerDriver", { price: usd(extra?.price) });
+    return usd(extra?.price);
+  };
+  const items = [];
+  if (pkg.pickup_type) items.push({ key: "pickup", label: legLabel(pkg.pickup_type, false), price: legPrice(pkg.pickup_type) });
+  if (pkg.return_type) items.push({ key: "return", label: legLabel(pkg.return_type, true), price: legPrice(pkg.return_type) });
+  for (const [code, optional] of [...Object.keys(pkg.extras || {}).map((c) => [c, false]),
+    ...Object.keys(pkg.optional_extras || {}).map((c) => [c, true])]) {
+    items.push({ key: code, label: t(`booking.packages.items.${code}`, { defaultValue: code }), price: extraPrice(code), optional });
+  }
+  return items;
+}
+
+function PackagePicker({ packages, options, s, active, vehicle, permitGuests, onChoose, onRemove }) {
+  const { t } = useTranslation();
+  if (!packages.length) return null;
+  return (
+    <section aria-labelledby="packages-title" className="border-t border-line pt-6">
+      <p className="eyebrow">{t("booking.packages.eyebrow")}</p>
+      <h2 id="packages-title" className="mt-2 text-xl font-semibold text-navy-900">{t("booking.packages.title")}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{t("booking.packages.lead")}</p>
+      <div className="mt-5 grid gap-4">
+        {packages.map((pkg) => {
+          const selected = active?.code === pkg.code;
+          // Estimate with the same calculation as the summary, as if this package were chosen now.
+          const preview = applyPackage(pkg, clearPackage(active, s));
+          const estimate = calculateBookingPrice({
+            vehicle, pickupDate: s.pickup_date, pickupTime: s.pickup_time, returnDate: s.return_date, returnTime: s.return_time,
+            pickupType: preview.pickup.type, returnType: preview.ret.type,
+            extras: pricedExtras(preview.extras, permitGuests), options,
+          });
+          return (
+            <article key={pkg.code} className={cx("card p-5", selected && "ring-2 ring-navy-900")}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-navy-900">{packageName(pkg, t)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{t(`booking.packages.names.${pkg.code}.description`, { defaultValue: pkg.description })}</p>
+                </div>
+                {selected && <span className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-900"><Check className="size-3.5" aria-hidden />{t("booking.packages.selected")}</span>}
+              </div>
+              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">{t("booking.packages.included")}</p>
+              <ul className="mt-2 space-y-1.5 text-sm">
+                {packageItems(pkg, options, t).map((item) => (
+                  <li key={item.key} className="flex justify-between gap-3">
+                    <span className="flex min-w-0 items-start gap-2 text-navy-900"><Check className="mt-0.5 size-4 shrink-0 text-navy-600" aria-hidden />
+                      <span>{item.label}{item.optional && <span className="block text-xs text-muted">{t("booking.packages.optional")}</span>}</span></span>
+                    <span className="shrink-0 text-right tabular-nums text-navy-900">{item.price}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                <p className="text-sm">
+                  {estimate.grand_total
+                    ? <><span className="text-muted">{t("booking.packages.estimate")}: </span><strong className="tabular-nums text-navy-900">{usd(estimate.grand_total)}</strong></>
+                    : <span className="text-muted">{t("booking.packages.estimateHelp")}</span>}
+                </p>
+                {selected
+                  ? <Button type="button" size="sm" variant="outline" onClick={onRemove}>{t("booking.packages.remove")}</Button>
+                  : <Button type="button" size="sm" onClick={() => onChoose(pkg)}>{t("booking.packages.choose")}</Button>}
+              </div>
+              {selected && [pkg.pickup_type, pkg.return_type].includes("OUTSIDE_ZONE") && (
+                <p className="mt-3 text-xs text-muted">{t("booking.packages.addressNeeded")}</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-sm text-muted">{t("booking.packages.individual")}</p>
+    </section>
+  );
+}
+
+function Summary({ s, price, vehicle, compact, packageLabel }) {
   const { t } = useTranslation();
   const q = price?.grand_total ? price : null;
   const deliveryFee = q ? (q.delivery_fee ?? (Number(q.pickup_fee) + Number(q.return_fee))) : 0;
@@ -299,6 +424,7 @@ function Summary({ s, price, vehicle, compact }) {
         )}
         {!q && !price?.error && <p className="mt-4 text-sm text-muted">{t("booking.quoteHelp")}</p>}
         {price?.error && <p className="mt-4 text-sm text-red-600" role="alert">{t("booking.priceConfigError")}</p>}
+        {packageLabel && <p className="mt-3 inline-flex rounded-full bg-navy-50 px-3 py-1 text-xs font-semibold text-navy-900">{packageLabel}</p>}
         {q && (
           <>
             <dl className="mt-4 space-y-2 text-sm">
@@ -351,11 +477,35 @@ export default function Booking() {
     returnTime: s.return_time,
     pickupType: s.pickup.type,
     returnType: s.ret.type,
-    extras: s.extras,
+    extras: pricedExtras(s.extras, permitGuests),
     options,
   }), [vehicle, s.pickup_date, s.pickup_time, s.return_date, s.return_time,
-    s.pickup.type, s.ret.type, s.extras, options]);
+    s.pickup.type, s.ret.type, s.extras, permitGuests, options]);
   const babySeatLine = price.lines?.find((line) => line.code === "baby_seat");
+  const permitLine = price.lines?.find((line) => line.code === "driving_permit");
+  // Packages whose required services are all currently offered.
+  const packages = useMemo(() => (options.packages || []).filter((pkg) =>
+    Object.keys({ ...pkg.extras, ...pkg.optional_extras }).every((code) => options.extras.some((e) => e.code === code))),
+  [options]);
+  const activePackage = packages.find((pkg) => pkg.code === s.package && packageMatches(pkg, s)) || null;
+  const packageLabel = activePackage ? t("booking.packages.active", { name: packageName(activePackage, t) }) : "";
+
+  // A package stays selected only while the booking still contains its required services.
+  useEffect(() => {
+    if (hasLiveOptions && s.package && !activePackage) setS((p) => ({ ...p, package: "" }));
+  }, [hasLiveOptions, s.package, activePackage]);
+
+  const choosePackage = (pkg) => {
+    setSubmitError("");
+    setS((p) => applyPackage(pkg, clearPackage(packages.find((x) => x.code === p.package), p)));
+  };
+  const removePackage = () => {
+    setSubmitError("");
+    if (activePackage && Object.keys({ ...activePackage.extras, ...activePackage.optional_extras }).includes("driving_permit")) {
+      setPermitGuests([newPermitGuest(1)]);
+    }
+    setS((p) => clearPackage(activePackage, p));
+  };
 
   useEffect(() => {
     const { accept_terms, ...draft } = s; // eslint-disable-line no-unused-vars
@@ -414,7 +564,7 @@ export default function Booking() {
       }
       const form = new FormData();
       const submissionKey = getSubmissionKey();
-      form.append("payload", JSON.stringify(toPayload(s, vehicle, price.grand_total, submissionKey, permitGuests)));
+      form.append("payload", JSON.stringify(toPayload(s, vehicle, price.grand_total, submissionKey, permitGuests, activePackage?.code)));
       if (s.extras.driving_permit) {
         permitGuests.forEach((guest, index) => {
           const guestNumber = index + 1;
@@ -507,7 +657,7 @@ export default function Booking() {
         <form noValidate onSubmit={(e) => { e.preventDefault(); step === STEPS.length - 1 ? submit() : next(); }}
           className="glass-frost glass-rim min-w-0 rounded-[var(--radius-panel)] p-5 sm:p-8">
           <div className="mb-8 lg:hidden">
-            <Summary s={s} price={price} vehicle={vehicle} compact />
+            <Summary s={s} price={price} vehicle={vehicle} compact packageLabel={packageLabel} />
           </div>
           <div key={step} className="step-pane">
           {step === 0 && (
@@ -559,6 +709,8 @@ export default function Booking() {
                   {t("booking.duration")}: <strong>{t("booking.durationDays", { count: rentalDays(s.pickup_date, s.pickup_time, s.return_date, s.return_time), defaultValue: `${rentalDays(s.pickup_date, s.pickup_time, s.return_date, s.return_time)} days` })}</strong> — {t("booking.durationRule")}
                 </p>
               )}
+              <PackagePicker packages={packages} options={options} s={s} active={activePackage} vehicle={vehicle}
+                permitGuests={permitGuests} onChoose={choosePackage} onRemove={removePackage} />
             </div>
           )}
 
@@ -613,10 +765,13 @@ export default function Booking() {
                         if (!e.target.checked) setPermitGuests([newPermitGuest(1)]);
                       }} />
                     <span>
-                      <span className="block font-semibold text-navy-900">{t("booking.permit")} — {usd(permit.price)}</span>
+                      <span className="block font-semibold text-navy-900">{t("booking.permit")} — {t("booking.permitPerDriver", { price: usd(permit.price) })}</span>
                       <span className="mt-1 block text-sm leading-relaxed text-muted">
                         {t("booking.permitDescription")}
                       </span>
+                      {permitLine && <span className="mt-1 block text-sm font-semibold text-navy-900" aria-live="polite">
+                        {t("booking.permitTotal", { count: permitLine.quantity, price: usd(permitLine.unit_price), total: usd(permitLine.total) })}
+                      </span>}
                     </span>
                   </label>
                   {!!s.extras.driving_permit && (
@@ -718,7 +873,8 @@ export default function Booking() {
                   [t("booking.review.pickup"), <>{t(`booking.locations.${s.pickup.type}`, { defaultValue: options.locations.find((l) => l.code === s.pickup.type)?.label })}{s.pickup.area && ` — ${s.pickup.area}`}<br />{s.pickup.address}</>, 2],
                   [t("booking.review.return"), <>{t(`booking.locations.${s.ret.type}`, { defaultValue: options.locations.find((l) => l.code === s.ret.type)?.label })}{s.ret.area && ` — ${s.ret.area}`}<br />{s.ret.address}</>, 3],
                   [t("booking.review.flight"), s.flight.flight_number || s.flight.airline_name ? `${s.flight.airline_name} ${s.flight.flight_number}` : t("booking.review.notProvided"), 4],
-                  [t("booking.review.extras"), Object.entries(s.extras).filter(([, q]) => q > 0).map(([c, q]) => `${extraLabel(options.extras.find((e) => e.code === c), t)} × ${q}`).join(", ") || t("booking.review.none"), 5],
+                  [t("booking.packages.eyebrow"), activePackage ? packageName(activePackage, t) : t("booking.packages.none"), 1],
+                  [t("booking.review.extras"), Object.entries(pricedExtras(s.extras, permitGuests)).filter(([, q]) => q > 0).map(([c, q]) => `${extraLabel(options.extras.find((e) => e.code === c), t)} × ${q}`).join(", ") || t("booking.review.none"), 5],
                   [t("booking.review.payment"), s.payment_method === "MANUAL" ? t("booking.manualPay") : t("booking.review.notChosen"), 6],
                 ].map(([title, body, st]) => (
                   <div key={title} className="rounded-2xl border border-line p-4">
@@ -730,7 +886,7 @@ export default function Booking() {
                   </div>
                 ))}
               </div>
-              <div className="lg:hidden"><Summary s={s} price={price} vehicle={vehicle} compact /></div>
+              <div className="lg:hidden"><Summary s={s} price={price} vehicle={vehicle} compact packageLabel={packageLabel} /></div>
               <label className="flex gap-3 text-sm leading-relaxed">
                 <input type="checkbox" className="mt-0.5 size-5 accent-navy-900" checked={s.accept_terms} onChange={(e) => up({ accept_terms: e.target.checked })}
                   aria-invalid={!!errors.accept_terms} />
@@ -754,7 +910,7 @@ export default function Booking() {
           </div>
         </form>
 
-        <aside className="hidden lg:block"><div className="sticky top-24"><Summary s={s} price={price} vehicle={vehicle} /></div></aside>
+        <aside className="hidden lg:block"><div className="sticky top-24"><Summary s={s} price={price} vehicle={vehicle} packageLabel={packageLabel} /></div></aside>
       </div>
       </div>
     </>

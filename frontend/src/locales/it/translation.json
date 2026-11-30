@@ -408,7 +408,7 @@
       "serverField": "Controlla questo dato della prenotazione e riprova."
     },
     "priceConfigError": "Non è stato possibile calcolare un totale affidabile per il veicolo e le opzioni selezionati.",
-    "deliveryFeeRule": "Si applica una sola tariffa di consegna di {{amount}} per prenotazione se il ritiro o la riconsegna è fuori dalla zona gratuita.",
+    "deliveryFeeRule": "Fuori dalla zona gratuita il ritiro costa {{amount}} e la riconsegna {{amount}}. Ogni tratta è addebitata una sola volta.",
     "submitError": "Non possiamo confermare l’esito della prenotazione. Controlla lo stato o contattaci prima di riprovare.",
     "submitNetworkError": "Il servizio prenotazioni non è raggiungibile e non possiamo confermare se la prenotazione è stata salvata. Contattaci prima di riprovare.",
     "seatPricing": {
@@ -417,7 +417,49 @@
       "PER_DAY": "al giorno",
       "PER_UNIT_PER_DAY": "per seggiolino, al giorno"
     },
-    "seatAsk": "Chiedici i dettagli"
+    "seatAsk": "Chiedici i dettagli",
+    "permitPerDriver": "{{price}} per conducente",
+    "permitTotal_one": "{{count}} conducente × {{price}} = {{total}}",
+    "permitTotal_other": "{{count}} conducenti × {{price}} = {{total}}",
+    "packages": {
+      "eyebrow": "Pacchetti",
+      "title": "Inizia con un pacchetto (facoltativo)",
+      "lead": "Un pacchetto preseleziona servizi che offriamo già. Il prezzo è semplicemente il totale di quei servizi, senza costi di pacchetto né sconti nascosti.",
+      "individual": "Preferisci scegliere tu i servizi? Salta questo passaggio.",
+      "included": "Incluso",
+      "optional": "Facoltativo, puoi rimuoverlo",
+      "choose": "Scegli il pacchetto",
+      "selected": "Selezionato",
+      "remove": "Rimuovi pacchetto",
+      "estimate": "Totale stimato per auto e date",
+      "estimateHelp": "Scegli auto e date qui sopra per vedere il totale.",
+      "free": "Gratis",
+      "active": "Pacchetto: {{name}}",
+      "none": "Nessun pacchetto",
+      "addressNeeded": "Inserisci zona e indirizzo dell'hotel nei passaggi Ritiro e Riconsegna.",
+      "items": {
+        "airportPickup": "Accoglienza all'aeroporto di Zanzibar",
+        "airportReturn": "Riconsegna all'aeroporto di Zanzibar",
+        "hotelDelivery": "Consegna al tuo hotel (fuori zona gratuita)",
+        "hotelCollection": "Ritiro dal tuo hotel (fuori zona gratuita)",
+        "baby_seat": "Seggiolino per bambini",
+        "driving_permit": "Permesso di guida di Zanzibar"
+      },
+      "names": {
+        "airport_arrival": {
+          "name": "Airport Arrival",
+          "description": "Atterra, incontraci nella sala arrivi e parti con il permesso di guida di Zanzibar preparato dal nostro team. Riconsegna l'auto in aeroporto quando riparti."
+        },
+        "family_island": {
+          "name": "Family Island",
+          "description": "Accoglienza e riconsegna in aeroporto, con un seggiolino montato per il tuo bambino. Aggiungi altri seggiolini o il permesso se ti servono."
+        },
+        "hotel_door_to_door": {
+          "name": "Hotel Door-to-Door",
+          "description": "Alloggi fuori dalla zona gratuita? Consegniamo l'auto al tuo hotel e la ritiriamo lì a fine noleggio."
+        }
+      }
+    }
   },
   "seo": {
     "home": "Noleggio auto self-drive a Zanzibar",
@@ -694,6 +736,108 @@
       "server_error": "Il servizio è temporaneamente non disponibile. Riprova tra poco.",
       "validation_error": "Alcuni dati richiedono una correzione. Controlla il modulo e riprova.",
       "not_found": "L’elemento richiesto non è stato trovato."
+    }
+  },
+  "faq": {
+    "categories": {
+      "booking": "Prenotazioni",
+      "prices": "Prezzi e pagamenti",
+      "permit": "Permesso di guida e documenti",
+      "pickup": "Ritiro e riconsegna",
+      "rental": "Veicoli e durata del noleggio",
+      "services": "Servizi aggiuntivi e pacchetti",
+      "driving": "Guidare a Zanzibar",
+      "support": "Assistenza clienti"
+    },
+    "smallFee": "un piccolo supplemento",
+    "items": {
+      "howToBook": {
+        "q": "Come prenoto un'auto?",
+        "a": "Usa il modulo di prenotazione di questo sito. Inserisci i tuoi dati, scegli l'auto e le date, indicaci dove incontrarti per il ritiro e la riconsegna, aggiungi i dati del volo e gli eventuali servizi extra, poi controlla tutto e invia. Vedi il prezzo completo prima dell'invio. Se vuoi aiuto puoi anche scriverci su WhatsApp."
+      },
+      "afterSubmit": {
+        "q": "Cosa succede dopo l'invio della prenotazione?",
+        "a": "La prenotazione viene registrata subito con un codice di prenotazione e resta in attesa di conferma finché il nostro team non la accetta. Ti inviamo via email la fattura e la conferma di prenotazione (PDF), con un link privato per vedere i dettagli. Ti scriveremo di nuovo quando la prenotazione sarà confermata."
+      },
+      "changeCancel": {
+        "q": "Posso modificare o annullare la prenotazione?",
+        "a": "Contattaci il prima possibile. Se una prenotazione cambia, emettiamo una fattura rettificata e conserviamo l'originale. Annullamenti e rimborsi sono gestiti secondo le condizioni di cancellazione indicate nella conferma di prenotazione."
+      },
+      "priceCalc": {
+        "q": "Come viene calcolato il prezzo del noleggio?",
+        "a": "Il prezzo è la tariffa giornaliera dell'auto moltiplicata per il numero di giorni di noleggio, più le eventuali spese di consegna fuori dalla zona gratuita e i servizi extra che aggiungi. I prezzi sono in dollari USA e il riepilogo mostra ogni voce prima dell'invio. Lo stesso calcolo viene verificato dal nostro sistema di prenotazione quando prenoti."
+      },
+      "fuel": {
+        "q": "Il carburante è incluso?",
+        "a": "I prezzi sono al giorno e il carburante non è incluso. I distributori sono facili da trovare intorno a Stone Town: fai il pieno prima dei viaggi lunghi verso le coste."
+      },
+      "pay": {
+        "q": "Come si paga?",
+        "a": "Non si paga online. Paghi sul posto all'arrivo o al ritiro del veicolo. La prenotazione resta non pagata finché il nostro team non registra la somma ricevuta, e per ogni pagamento registrato emettiamo una ricevuta."
+      },
+      "permitNeeded": {
+        "q": "Serve un permesso speciale per guidare a Zanzibar?",
+        "a": "Chi guida a Zanzibar come visitatore ha bisogno di un permesso di guida locale oltre alla propria patente. Possiamo occuparcene noi per {{permitPrice}} a conducente. Ti assistiamo nella richiesta, ma l'approvazione spetta all'autorità che lo rilascia."
+      },
+      "permitDocs": {
+        "q": "Quali documenti servono per il permesso di guida?",
+        "a": "Una copia della pagina anagrafica del passaporto e della patente di ogni conducente. Caricali in modo sicuro nel modulo di prenotazione (PDF, JPG, PNG o WebP). Sono conservati in modo riservato, visibili solo al personale autorizzato ed eliminati dopo il noleggio. Non inviarli via email o WhatsApp."
+      },
+      "multipleDrivers": {
+        "q": "Posso prenotare permessi per più conducenti?",
+        "a": "Sì. Nel passaggio degli extra indica che ti serve più di un permesso e inserisci il numero di conducenti, poi carica i documenti di ciascuno. La tariffa è di {{permitPrice}} a conducente: per esempio, 2 conducenti costano {{twoDrivers}}. Ogni conducente deve avere con sé una patente valida e il permesso.",
+        "aNoPrice": "Sì. Nel passaggio degli extra indica che ti serve più di un permesso, inserisci il numero di conducenti e carica i documenti di ciascuno. Il permesso si paga per conducente."
+      },
+      "airport": {
+        "q": "Consegnate l'auto all'aeroporto di Zanzibar?",
+        "a": "Sì, ed è gratis. Ti accogliamo nella sala arrivi dell'Abeid Amani Karume International Airport con un cartello con il tuo nome e, alla partenza, ci vediamo all'area di uscita delle partenze. Aggiungi i dati del volo quando prenoti e ci organizziamo in base al tuo arrivo."
+      },
+      "otherLocations": {
+        "q": "Dove altro posso ritirare e riconsegnare l'auto?",
+        "a": "L'aeroporto di Zanzibar e Zanzibar Town (zona di Stone Town) sono gratuiti. Qualsiasi luogo fuori dalla zona gratuita, come Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi o Kizimkazi, costa {{zoneFee}} a tratta. Ritiro e riconsegna si pagano separatamente: paghi solo la tratta fuori zona, e ogni tratta è addebitata una sola volta."
+      },
+      "flight": {
+        "q": "Devo inserire i dati del volo?",
+        "a": "È facoltativo ma consigliato per il ritiro in aeroporto. Inserisci compagnia aerea, numero del volo e orario di arrivo nel modulo, così possiamo organizzarci in base al tuo arrivo e seguire eventuali ritardi."
+      },
+      "returnCar": {
+        "q": "Come riconsegno l'auto?",
+        "a": "Riconsegna l'auto all'ora e nel luogo concordati nella prenotazione: all'aeroporto di Zanzibar, a Zanzibar Town o al tuo hotel fuori dalla zona gratuita (addebitato come una tratta di consegna). Le riconsegne in ritardo possono essere addebitate come giorni di noleggio aggiuntivi."
+      },
+      "rentalDay": {
+        "q": "Come si conta un giorno di noleggio?",
+        "a": "Ogni periodo di 24 ore iniziato conta come un giorno di noleggio. Per esempio, ritiro lunedì alle 10:00 e riconsegna giovedì alle 10:00 sono 3 giorni."
+      },
+      "extend": {
+        "q": "Posso prolungare il noleggio?",
+        "a": "Scrivici prima dell'orario di riconsegna previsto. Se l'auto può restare con te, aggiorniamo la prenotazione e ti inviamo una fattura rettificata. Ogni periodo di 24 ore iniziato conta come un giorno di noleggio."
+      },
+      "inspect": {
+        "q": "Cosa devo controllare prima di partire?",
+        "a": "Prenditi qualche minuto alla consegna: cerca danni esistenti dentro e fuori, scatta foto chiare di graffi o ammaccature prima di partire e verifica il tipo di carburante corretto prima di fare rifornimento."
+      },
+      "packages": {
+        "q": "Come funzionano i pacchetti di servizi?",
+        "a": "Nel passaggio auto e date puoi scegliere un pacchetto già pronto ({{packageList}}) oppure selezionare tu i servizi. Un pacchetto preseleziona servizi che offriamo già e il suo prezzo è il totale di quei servizi: non ci sono costi di pacchetto né sconti. Ogni servizio compare con il proprio prezzo nel riepilogo della prenotazione. Un servizio già scelto non viene mai addebitato due volte e i servizi facoltativi si possono rimuovere.",
+        "aNoList": "Puoi scegliere un pacchetto già pronto nel modulo di prenotazione oppure selezionare tu i servizi. Un pacchetto preseleziona servizi che offriamo già e il suo prezzo è il totale di quei servizi: non ci sono costi di pacchetto né sconti. Ogni servizio compare con il proprio prezzo nel riepilogo della prenotazione. Un servizio già scelto non viene mai addebitato due volte e i servizi facoltativi si possono rimuovere."
+      },
+      "babySeats": {
+        "q": "Avete seggiolini per bambini?",
+        "a": "Sì. I seggiolini per neonati e bambini costano {{seatText}}: per esempio, un seggiolino per 3 giorni costa {{seatExample}}. Puoi aggiungerne fino a {{seatMax}} nel modulo di prenotazione e l'importo compare nel riepilogo del prezzo.",
+        "aAsk": "Sì, chiedici i dettagli quando prenoti."
+      },
+      "leftSide": {
+        "q": "Da che lato della strada si guida?",
+        "a": "A Zanzibar si guida a sinistra, come nel Regno Unito e in Kenya. La maggior parte dei nostri veicoli ha il cambio automatico, che rende più facile abituarsi."
+      },
+      "duringTrip": {
+        "q": "Come posso contattarvi durante il viaggio?",
+        "a": "Scrivici su WhatsApp giorno e notte: offriamo assistenza 24/7 per indicazioni, carburante, guasti o qualsiasi altra necessità."
+      },
+      "beforeBooking": {
+        "q": "Come vi contatto prima di prenotare?",
+        "a": "Scrivici dalla pagina contatti o su WhatsApp, oppure chiamaci. Se hai già prenotato, tieni a portata di mano il codice di prenotazione."
+      }
     }
   }
 }

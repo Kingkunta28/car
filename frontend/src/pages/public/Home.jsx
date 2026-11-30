@@ -3,12 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight, BadgeCheck, Baby, CalendarDays, CarFront, Check, FileText, Lock, MapPin, MessageCircle,
+  ArrowRight, BadgeCheck, Baby, CalendarDays, CarFront, Check, ChevronDown, FileText, Lock, MapPin, MessageCircle,
   Plane, Quote, ShieldCheck, Star, Wallet,
 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useResolvedBookingOptions, useReveal, useSite, useVehicles } from "../../lib/hooks";
-import { DESTINATIONS, HOW_IT_WORKS, babySeatText, faqs, priceOf, zoneFee } from "../../lib/content";
+import { DESTINATIONS, HOW_IT_WORKS, babySeatText, faqCategories, faqs, priceOf, zoneFee } from "../../lib/content";
 import { cx, todayISO, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { Seo, businessJsonLd } from "../../lib/seo";
@@ -191,10 +191,10 @@ function Bento({ options }) {
               <div className="animate-float w-full max-w-[230px] rotate-2 rounded-2xl bg-white p-4 text-ink shadow-2xl sm:w-[230px]" aria-hidden>
                 <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">MAMBO<span className="text-orange-400">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
                 <div className="mt-3 h-px bg-orange-500" />
-                {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "25.00"], [t("home.sampleBabySeats"), "40.00"]].map(([a, b]) => (
+                {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "20.00"], [t("home.sampleBabySeats"), "40.00"]].map(([a, b]) => (
                   <div key={a} className="mt-2 flex justify-between text-[11px]"><span className="text-muted">{a}</span><span className="tabular-nums">${b}</span></div>
                 ))}
-                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$285.00</span></div>
+                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$280.00</span></div>
                 <p className="mt-1 text-[9px] text-muted">{t("home.exampleOnly")}</p>
               </div>
             </div>
@@ -319,8 +319,32 @@ function Testimonials({ items }) {
   );
 }
 
-function Faq({ list }) {
+function FaqItem({ id, item, open, onToggle }) {
+  return (
+    <article className={cx("rounded-2xl border bg-white transition duration-300",
+      open ? "border-navy-200 shadow-[var(--shadow-card)]" : "border-line hover:border-navy-200")}>
+      <h4>
+        <button type="button" id={`${id}-q`} aria-expanded={open} aria-controls={`${id}-a`} onClick={onToggle}
+          className="flex w-full items-center justify-between gap-4 rounded-2xl p-5 text-left font-display text-lg font-semibold text-navy-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600 sm:p-6 sm:text-xl">
+          <span>{item.q}</span>
+          <ChevronDown aria-hidden className={cx("size-5 shrink-0 text-navy-600 transition-transform duration-300 motion-reduce:transition-none", open && "rotate-180")} />
+        </button>
+      </h4>
+      {/* Collapsed answers are invisible: hidden from screen readers and the tab order. */}
+      <div id={`${id}-a`} role="region" aria-labelledby={`${id}-q`}
+        className={cx("grid transition-[grid-template-rows,visibility] duration-300 ease-out motion-reduce:transition-none",
+          open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]")}>
+        <div className="overflow-hidden">
+          <p className="px-5 pb-5 leading-relaxed text-muted sm:px-6 sm:pb-6">{item.a}</p>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Faq({ categories }) {
   const { t } = useTranslation();
+  const [openId, setOpenId] = useState(null); // one answer open at a time; all closed initially
   return (
     <section id="faq" className="scroll-mt-24 py-20 sm:py-24">
       <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
@@ -329,12 +353,18 @@ function Faq({ list }) {
           <h2 className="display-lg mt-4">{t("home.goodToKnow")}</h2>
           <p className="lead mt-4">{t("home.faqLead")} <Link to="/contact" className="link-u">{t("home.askDirect")}</Link>.</p>
         </div>
-        <div className="grid gap-3" data-reveal>
-          {list.map((f) => (
-            <article key={f.q} className="rounded-2xl border border-line bg-white p-5 transition duration-300 hover:border-navy-200 hover:shadow-[var(--shadow-card)] sm:p-6">
-              <h3 className="font-display text-lg font-semibold text-navy-900 sm:text-xl">{f.q}</h3>
-              <p className="mt-2 leading-relaxed text-muted">{f.a}</p>
-            </article>
+        <div className="grid gap-10" data-reveal>
+          {categories.map((category) => (
+            <section key={category.id} aria-labelledby={`faq-${category.id}`}>
+              <h3 id={`faq-${category.id}`} className="eyebrow">{category.title}</h3>
+              <div className="mt-4 grid gap-3">
+                {category.items.map((item, index) => {
+                  const id = `faq-${category.id}-${index}`;
+                  return <FaqItem key={id} id={id} item={item} open={openId === id}
+                    onToggle={() => setOpenId((current) => (current === id ? null : id))} />;
+                })}
+              </div>
+            </section>
           ))}
         </div>
       </div>
@@ -380,7 +410,8 @@ export default function Home() {
   const ref = useReveal([vehicles.data, testimonials.data]);
   useScrollFx(ref, [vehicles.data?.length, testimonials.data?.length]);
   const fromPrice = vehicles.data?.length ? Math.min(...vehicles.data.map((v) => Number(v.price_per_day))) : null;
-  const faqList = faqs(options);
+  const faqGroups = faqCategories(options, t);
+  const faqList = faqs(options, t);
   const wa = whatsappLink(business.whatsappNumber);
 
   return (
@@ -407,7 +438,7 @@ export default function Home() {
       <Zones options={options} />
       <HowItWorks />
       <Testimonials items={testimonials.data} />
-      <Faq list={faqList} />
+      <Faq categories={faqGroups} />
       <FinalCta wa={wa ? whatsappLink(business.whatsappNumber, "Hello Mambo Car Hire! I would like to book a car.") : null} />
     </div>
   );

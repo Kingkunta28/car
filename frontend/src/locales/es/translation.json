@@ -408,7 +408,7 @@
       "serverField": "Revisa este dato de la reserva e inténtalo de nuevo."
     },
     "priceConfigError": "No se pudo calcular un total fiable para el vehículo y las opciones seleccionados.",
-    "deliveryFeeRule": "Se aplica una sola tarifa de entrega de {{amount}} por reserva si la recogida o la devolución es fuera de la zona gratuita.",
+    "deliveryFeeRule": "Fuera de la zona gratuita, la recogida cuesta {{amount}} y la devolución {{amount}}. Cada trayecto se cobra una sola vez.",
     "submitError": "No pudimos confirmar el resultado de la reserva. Comprueba su estado o contáctanos antes de volver a intentarlo.",
     "submitNetworkError": "No pudimos conectar con el servicio de reservas ni confirmar si se guardó tu reserva. Contáctanos antes de volver a intentarlo.",
     "seatPricing": {
@@ -417,7 +417,49 @@
       "PER_DAY": "por día",
       "PER_UNIT_PER_DAY": "por silla y día"
     },
-    "seatAsk": "Pregúntanos por los detalles"
+    "seatAsk": "Pregúntanos por los detalles",
+    "permitPerDriver": "{{price}} por conductor",
+    "permitTotal_one": "{{count}} conductor × {{price}} = {{total}}",
+    "permitTotal_other": "{{count}} conductores × {{price}} = {{total}}",
+    "packages": {
+      "eyebrow": "Paquetes",
+      "title": "Empiece con un paquete (opcional)",
+      "lead": "Un paquete preselecciona servicios que ya ofrecemos. Su precio es simplemente la suma de esos servicios, sin cargo por paquete ni descuentos ocultos.",
+      "individual": "¿Prefiere elegir los servicios usted mismo? Omita esto y continúe.",
+      "included": "Incluido",
+      "optional": "Opcional, puede quitarlo después",
+      "choose": "Elegir paquete",
+      "selected": "Seleccionado",
+      "remove": "Quitar paquete",
+      "estimate": "Total estimado para su coche y fechas",
+      "estimateHelp": "Elija un coche y fechas arriba para ver el total.",
+      "free": "Gratis",
+      "active": "Paquete: {{name}}",
+      "none": "Sin paquete",
+      "addressNeeded": "Indique la zona y la dirección de su hotel en los pasos de Recogida y Devolución.",
+      "items": {
+        "airportPickup": "Recibimiento en el aeropuerto de Zanzíbar",
+        "airportReturn": "Devolución en el aeropuerto de Zanzíbar",
+        "hotelDelivery": "Entrega en su hotel (fuera de la zona gratuita)",
+        "hotelCollection": "Recogida en su hotel (fuera de la zona gratuita)",
+        "baby_seat": "Silla infantil",
+        "driving_permit": "Permiso de conducir de Zanzíbar"
+      },
+      "names": {
+        "airport_arrival": {
+          "name": "Airport Arrival",
+          "description": "Aterrice, encuéntrenos en la sala de llegadas y salga conduciendo con el permiso de Zanzíbar gestionado por nuestro equipo. Devuelva el coche en el aeropuerto al volver a casa."
+        },
+        "family_island": {
+          "name": "Family Island",
+          "description": "Recibimiento y devolución en el aeropuerto, con una silla infantil instalada para su pequeño. Añada más sillas o el permiso de conducir si lo necesita."
+        },
+        "hotel_door_to_door": {
+          "name": "Hotel Door-to-Door",
+          "description": "¿Se aloja fuera de la zona gratuita? Le llevamos el coche a su hotel y lo recogemos allí al final del alquiler."
+        }
+      }
+    }
   },
   "seo": {
     "home": "Alquiler de coches sin conductor en Zanzíbar",
@@ -694,6 +736,108 @@
       "server_error": "El servicio no está disponible temporalmente. Inténtalo de nuevo en breve.",
       "validation_error": "Hay datos que debes corregir. Revisa el formulario e inténtalo de nuevo.",
       "not_found": "No se encontré el elemento solicitado."
+    }
+  },
+  "faq": {
+    "categories": {
+      "booking": "Reservas",
+      "prices": "Precios y pagos",
+      "permit": "Permiso de conducir y documentos",
+      "pickup": "Recogida y devolución",
+      "rental": "Vehículos y periodo de alquiler",
+      "services": "Servicios adicionales y paquetes",
+      "driving": "Conducir en Zanzíbar",
+      "support": "Atención al cliente"
+    },
+    "smallFee": "una pequeña tarifa",
+    "items": {
+      "howToBook": {
+        "q": "¿Cómo reservo un coche?",
+        "a": "Use el formulario de reserva de esta web. Introduzca sus datos, elija un coche y sus fechas, indíquenos dónde encontrarle para la recogida y la devolución, añada los datos de su vuelo y los servicios extra que quiera, revise todo y envíe la reserva. Verá el precio completo antes de enviarla. Si necesita ayuda, también puede escribirnos por WhatsApp."
+      },
+      "afterSubmit": {
+        "q": "¿Qué pasa después de enviar mi reserva?",
+        "a": "Su reserva se registra al instante con un número de reserva y queda pendiente de confirmación hasta que nuestro equipo la acepta. Le enviamos por email su factura y la confirmación de reserva (PDF), con un enlace privado para ver los detalles. Volveremos a escribirle cuando su reserva esté confirmada."
+      },
+      "changeCancel": {
+        "q": "¿Puedo modificar o cancelar mi reserva?",
+        "a": "Contáctenos lo antes posible. Si una reserva cambia, emitimos una factura rectificada y conservamos la original. Las cancelaciones y reembolsos se gestionan según las condiciones de cancelación de su confirmación de reserva."
+      },
+      "priceCalc": {
+        "q": "¿Cómo se calcula el precio del alquiler?",
+        "a": "Su precio es la tarifa diaria del coche multiplicada por el número de días de alquiler, más las tarifas de entrega para lugares fuera de la zona gratuita y los servicios extra que añada. Los precios están en dólares estadounidenses y el resumen de la reserva muestra cada concepto antes de enviarla. Nuestro sistema de reservas comprueba el mismo cálculo cuando reserva."
+      },
+      "fuel": {
+        "q": "¿Está incluido el combustible?",
+        "a": "Los precios son por día y el combustible no está incluido. Hay gasolineras fáciles de encontrar en Stone Town: llene el depósito antes de viajes largos a las costas."
+      },
+      "pay": {
+        "q": "¿Cómo pago?",
+        "a": "No se paga online. Pague en persona al llegar o al recoger el vehículo. Su reserva figura como no pagada hasta que nuestro equipo registra el dinero recibido, y emitimos un recibo por cada pago registrado."
+      },
+      "permitNeeded": {
+        "q": "¿Necesito un permiso especial para conducir en Zanzíbar?",
+        "a": "Los visitantes que conducen en Zanzíbar necesitan un permiso de conducir local además de su propio carné. Podemos gestionarlo por {{permitPrice}} por conductor. Le ayudamos con la solicitud, pero la aprobación la decide la autoridad emisora."
+      },
+      "permitDocs": {
+        "q": "¿Qué documentos necesitan para el permiso de conducir?",
+        "a": "Una copia de la página de identificación del pasaporte y del carné de conducir de cada conductor. Súbalos de forma segura en el formulario de reserva (PDF, JPG, PNG o WebP). Se guardan de forma privada, solo los ve personal autorizado y se eliminan después del alquiler. Por favor, no los envíe por email ni por WhatsApp."
+      },
+      "multipleDrivers": {
+        "q": "¿Puedo reservar permisos para más de un conductor?",
+        "a": "Sí. En el paso de extras, indique que necesita más de un permiso e introduzca el número de conductores; después suba los documentos de cada uno. La tarifa es de {{permitPrice}} por conductor; por ejemplo, 2 conductores cuestan {{twoDrivers}}. Cada conductor debe llevar un carné válido y el permiso.",
+        "aNoPrice": "Sí. En el paso de extras, indique que necesita más de un permiso, introduzca el número de conductores y suba los documentos de cada uno. La tarifa del permiso se cobra por conductor."
+      },
+      "airport": {
+        "q": "¿Entregan el coche en el aeropuerto de Zanzíbar?",
+        "a": "Sí, y es gratis. Le recibimos en la sala de llegadas del Abeid Amani Karume International Airport con un cartel con su nombre y, cuando se marcha, nos vemos en la zona de salidas. Añada los datos de su vuelo al reservar y nos organizamos según su hora de llegada."
+      },
+      "otherLocations": {
+        "q": "¿Dónde más puedo recoger y devolver el coche?",
+        "a": "El aeropuerto de Zanzíbar y Zanzibar Town (zona de Stone Town) son gratuitos. Cualquier lugar fuera de la zona gratuita, como Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi o Kizimkazi, cuesta {{zoneFee}} por trayecto. La recogida y la devolución se cobran por separado, así que solo paga el trayecto que está fuera de la zona, y cada trayecto se cobra una sola vez."
+      },
+      "flight": {
+        "q": "¿Debo añadir los datos de mi vuelo?",
+        "a": "Es opcional, pero recomendable para recogidas en el aeropuerto. Añada la aerolínea, el número de vuelo y la hora de llegada en el formulario para que podamos organizarnos según su llegada y seguir posibles retrasos."
+      },
+      "returnCar": {
+        "q": "¿Cómo devuelvo el coche?",
+        "a": "Devuelva el coche a la hora y en el lugar acordados en su reserva: en el aeropuerto de Zanzíbar, en Zanzibar Town o en su hotel fuera de la zona gratuita (se cobra como un trayecto de entrega). Las devoluciones tardías pueden cobrarse como días de alquiler adicionales."
+      },
+      "rentalDay": {
+        "q": "¿Cómo se cuenta un día de alquiler?",
+        "a": "Cada periodo de 24 horas iniciado cuenta como un día de alquiler. Por ejemplo, recogida a las 10:00 del lunes y devolución a las 10:00 del jueves son 3 días."
+      },
+      "extend": {
+        "q": "¿Puedo ampliar mi alquiler?",
+        "a": "Escríbanos antes de la hora de devolución prevista. Si el coche puede quedarse con usted, actualizamos su reserva y le enviamos una factura rectificada. Cada periodo de 24 horas iniciado cuenta como un día de alquiler."
+      },
+      "inspect": {
+        "q": "¿Qué debo revisar antes de salir?",
+        "a": "Tómese unos minutos en la entrega: busque daños existentes por dentro y por fuera, haga fotos claras de arañazos o abolladuras antes de conducir y confirme el tipo de combustible correcto antes de repostar."
+      },
+      "packages": {
+        "q": "¿Cómo funcionan los paquetes de servicios?",
+        "a": "En el paso de coche y fechas puede elegir un paquete ya preparado ({{packageList}}) o elegir los servicios usted mismo. Un paquete preselecciona servicios que ya ofrecemos y su precio es la suma de esos servicios: no hay cargo por paquete ni descuento de paquete. Cada servicio aparece con su propio precio en el resumen de la reserva. Un servicio que ya había elegido nunca se cobra dos veces, y los servicios opcionales se pueden quitar.",
+        "aNoList": "Puede elegir un paquete ya preparado en el formulario de reserva o elegir los servicios usted mismo. Un paquete preselecciona servicios que ya ofrecemos y su precio es la suma de esos servicios: no hay cargo por paquete ni descuento de paquete. Cada servicio aparece con su propio precio en el resumen de la reserva. Un servicio que ya había elegido nunca se cobra dos veces, y los servicios opcionales se pueden quitar."
+      },
+      "babySeats": {
+        "q": "¿Tienen sillas para bebés?",
+        "a": "Sí. Las sillas para bebés y niños cuestan {{seatText}}; por ejemplo, una silla durante 3 días cuesta {{seatExample}}. Puede añadir hasta {{seatMax}} en el formulario de reserva y el importe aparece en el resumen de precio.",
+        "aAsk": "Sí, pregúntenos los detalles al reservar."
+      },
+      "leftSide": {
+        "q": "¿Por qué lado de la carretera se conduce?",
+        "a": "En Zanzíbar se conduce por la izquierda, como en el Reino Unido y Kenia. La mayoría de nuestros vehículos son automáticos, lo que facilita la adaptación."
+      },
+      "duringTrip": {
+        "q": "¿Cómo puedo contactarles durante mi viaje?",
+        "a": "Escríbanos por WhatsApp de día o de noche: ofrecemos asistencia 24/7 para indicaciones, combustible, averías o cualquier otra cosa que necesite."
+      },
+      "beforeBooking": {
+        "q": "¿Cómo les contacto antes de reservar?",
+        "a": "Envíenos un mensaje desde la página de contacto o por WhatsApp, o llámenos. Si ya ha reservado, tenga a mano su número de reserva."
+      }
     }
   }
 }

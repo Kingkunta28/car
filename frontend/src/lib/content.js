@@ -45,48 +45,57 @@ export function extraMath(line, days, t) {
   return `${base}${span} = ${usd(line.total)}`;
 }
 
-export function faqs(options) {
+/** FAQ question keys per category (text lives in the locale files under `faq`). */
+const FAQ_LAYOUT = [
+  ["booking", ["howToBook", "afterSubmit", "changeCancel"]],
+  ["prices", ["priceCalc", "fuel", "pay"]],
+  ["permit", ["permitNeeded", "permitDocs", "multipleDrivers"]],
+  ["pickup", ["airport", "otherLocations", "flight", "returnCar"]],
+  ["rental", ["rentalDay", "extend", "inspect"]],
+  ["services", ["packages", "babySeats"]],
+  ["driving", ["leftSide"]],
+  ["support", ["duringTrip", "beforeBooking"]],
+];
+
+/**
+ * FAQ grouped by topic, in the active language. Every answer describes rules
+ * the booking system and the published terms already implement; prices are
+ * read from the booking-options API, never hard-coded.
+ */
+export function faqCategories(options, t) {
   const seat = options?.extras?.find((x) => x.code === "baby_seat");
-  return [
-    {
-      q: "Can you deliver the car to Zanzibar Airport?",
-      a: `Yes — and it's free. We meet you in the arrivals hall at Abeid Amani Karume International Airport with a name sign, and when you leave we meet you at the departures drop-off. Add your flight details when you book and we'll plan around your arrival time.`,
-    },
-    {
-      q: "Where else can I collect and return the car?",
-      a: `Zanzibar Airport and Zanzibar Town (Stone Town area) are free. Anywhere outside the free zone — such as Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi or Kizimkazi — costs ${p(zoneFee(options))} each way. Pickup and return are charged separately, so you only pay for the leg that's outside the zone.`,
-    },
-    {
-      q: "Do I need a special permit to drive in Zanzibar?",
-      a: `Visitors driving in Zanzibar need a local driving permit in addition to their own licence. We can arrange it for you for ${p(priceOf(options, "driving_permit"))} — just upload a copy of your passport and driving licence securely when you book. We assist with the application, but approval is decided by the issuing authority.`,
-    },
-    {
-      q: "Do you have child seats?",
-      a: seat
-        ? `Yes. Baby and child seats cost ${babySeatText(options)} — for example, one seat for 3 days is ${usd(Number(seat.price) * (isPerDay(seat.pricing_type) ? 3 : 1))}. Choose how many you need in the booking form and the total appears in your price summary.`
-        : "Yes — ask us for details when you book.",
-    },
-    {
-      q: "Is fuel included?",
-      a: "Prices are per day and fuel is not included. Fuel stations are easy to find around Stone Town — fill up before long drives to the coasts.",
-    },
-    {
-      q: "How do I pay?",
-      a: "You do not pay online. Pay locally when you arrive or pick up the vehicle. Your booking request is reviewed separately, and the booking stays unpaid until our team records the money received. We issue a receipt for each recorded payment.",
-    },
-    {
-      q: "What happens after I book?",
-      a: "We record your booking and email your invoice and booking reference. You can use the private link in the email to view your booking details.",
-    },
-    {
-      q: "How can I reach you during my trip?",
-      a: "Message us on WhatsApp day or night — we offer 24/7 support for directions, fuel, breakdowns or anything else you need.",
-    },
-    {
-      q: "Which side of the road do you drive on?",
-      a: "Zanzibar drives on the left, like the UK and Kenya. Most of our vehicles are automatic, which makes adjusting easy.",
-    },
-  ];
+  const permitPrice = priceOf(options, "driving_permit");
+  const packageNames = (options?.packages || []).map((pkg) =>
+    t(`booking.packages.names.${pkg.code}.name`, { defaultValue: pkg.name }));
+  const fee = (value) => (value != null ? usd(value) : t("faq.smallFee"));
+  const vars = {
+    permitPrice: fee(permitPrice),
+    twoDrivers: permitPrice != null ? usd(Number(permitPrice) * 2) : "",
+    zoneFee: fee(zoneFee(options)),
+    packageList: packageNames.join(", "),
+    seatText: seat ? babySeatText(options, t) : "",
+    seatExample: seat ? usd(Number(seat.price) * (isPerDay(seat.pricing_type) ? 3 : 1)) : "",
+    seatMax: seat?.max_quantity ?? "",
+  };
+  // Some answers have a variant for when the price or list they quote is unavailable.
+  const answerKey = {
+    multipleDrivers: permitPrice != null ? "a" : "aNoPrice",
+    packages: packageNames.length ? "a" : "aNoList",
+    babySeats: seat ? "a" : "aAsk",
+  };
+  return FAQ_LAYOUT.map(([id, keys]) => ({
+    id,
+    title: t(`faq.categories.${id}`),
+    items: keys.map((key) => ({
+      q: t(`faq.items.${key}.q`),
+      a: t(`faq.items.${key}.${answerKey[key] || "a"}`, vars),
+    })),
+  }));
+}
+
+/** Flat list of every question (used for the FAQPage structured data). */
+export function faqs(options, t) {
+  return faqCategories(options, t).flatMap((category) => category.items);
 }
 
 export const HOW_IT_WORKS = [

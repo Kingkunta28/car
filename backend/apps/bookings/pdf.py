@@ -43,6 +43,7 @@ COPY = {
         "price": "Price breakdown", "item": "Item", "rate": "Rate", "qty": "Qty", "amount": "Amount",
         "rental": "rental", "per_day": "/ day", "included": "Included", "subtotal": "Subtotal", "tax": "Tax",
         "per_seat_day": "per seat, per day", "per_day_extra": "per day", "per_unit": "each", "per_booking": "per booking",
+        "per_driver": "per driver", "package": "Package", "package_note": "Priced from the individual services below — no separate package fee.",
         "extras": {"baby_seat": "Baby seat", "driving_permit": "Driving permit arrangement"},
         "payment": "Payment", "method": "Method", "pay_status": "Payment status", "paid": "Paid", "balance": "Balance due",
         "p4_eyebrow": "Before you drive", "p4_title": "Important Rental Information",
@@ -84,6 +85,7 @@ COPY = {
         "price": "Preisübersicht", "item": "Position", "rate": "Preis", "qty": "Menge", "amount": "Betrag",
         "rental": "Miete", "per_day": "/ Tag", "included": "Inklusive", "subtotal": "Zwischensumme", "tax": "Steuer",
         "per_seat_day": "pro Sitz und Tag", "per_day_extra": "pro Tag", "per_unit": "pro Stück", "per_booking": "pro Buchung",
+        "per_driver": "pro Fahrer", "package": "Paket", "package_note": "Preis aus den einzelnen Leistungen unten — keine separate Paketgebühr.",
         "extras": {"baby_seat": "Kindersitz", "driving_permit": "Fahrerlaubnis-Service"},
         "payment": "Zahlung", "method": "Zahlungsart", "pay_status": "Zahlungsstatus", "paid": "Bezahlt", "balance": "Offener Betrag",
         "p4_eyebrow": "Vor der Fahrt", "p4_title": "Wichtige Mietinformationen",
@@ -125,6 +127,7 @@ COPY = {
         "price": "Desglose del precio", "item": "Concepto", "rate": "Tarifa", "qty": "Cant.", "amount": "Importe",
         "rental": "alquiler", "per_day": "/ día", "included": "Incluido", "subtotal": "Subtotal", "tax": "Impuestos",
         "per_seat_day": "por silla y día", "per_day_extra": "por día", "per_unit": "por unidad", "per_booking": "por reserva",
+        "per_driver": "por conductor", "package": "Paquete", "package_note": "Precio calculado con los servicios individuales indicados abajo; sin cargo adicional por paquete.",
         "extras": {"baby_seat": "Silla infantil", "driving_permit": "Gestión del permiso de conducir"},
         "payment": "Pago", "method": "Método", "pay_status": "Estado del pago", "paid": "Pagado", "balance": "Saldo pendiente",
         "p4_eyebrow": "Antes de conducir", "p4_title": "Información importante del alquiler",
@@ -166,6 +169,7 @@ COPY = {
         "price": "Détail du prix", "item": "Prestation", "rate": "Tarif", "qty": "Qté", "amount": "Montant",
         "rental": "location", "per_day": "/ jour", "included": "Inclus", "subtotal": "Sous-total", "tax": "Taxes",
         "per_seat_day": "par siège et par jour", "per_day_extra": "par jour", "per_unit": "l'unité", "per_booking": "par réservation",
+        "per_driver": "par conducteur", "package": "Formule", "package_note": "Prix calculé à partir des prestations ci-dessous — aucun frais de formule en plus.",
         "extras": {"baby_seat": "Siège enfant", "driving_permit": "Démarches du permis de conduire"},
         "payment": "Paiement", "method": "Mode", "pay_status": "Statut du paiement", "paid": "Payé", "balance": "Solde dû",
         "p4_eyebrow": "Avant de partir", "p4_title": "Informations importantes",
@@ -207,6 +211,7 @@ COPY = {
         "price": "Dettaglio dei costi", "item": "Voce", "rate": "Tariffa", "qty": "Qtà", "amount": "Importo",
         "rental": "noleggio", "per_day": "/ giorno", "included": "Incluso", "subtotal": "Subtotale", "tax": "Imposte",
         "per_seat_day": "per seggiolino, al giorno", "per_day_extra": "al giorno", "per_unit": "cad.", "per_booking": "per prenotazione",
+        "per_driver": "per conducente", "package": "Pacchetto", "package_note": "Prezzo calcolato dai singoli servizi qui sotto — nessun costo aggiuntivo per il pacchetto.",
         "extras": {"baby_seat": "Seggiolino per bambini", "driving_permit": "Pratica del permesso di guida"},
         "payment": "Pagamento", "method": "Metodo", "pay_status": "Stato del pagamento", "paid": "Pagato", "balance": "Saldo dovuto",
         "p4_eyebrow": "Prima di partire", "p4_title": "Informazioni importanti sul noleggio",
@@ -248,6 +253,7 @@ COPY = {
         "price": "Discriminação do preço", "item": "Item", "rate": "Tarifa", "qty": "Qtd.", "amount": "Valor",
         "rental": "aluguer", "per_day": "/ dia", "included": "Incluído", "subtotal": "Subtotal", "tax": "Impostos",
         "per_seat_day": "por cadeira, por dia", "per_day_extra": "por dia", "per_unit": "cada", "per_booking": "por reserva",
+        "per_driver": "por condutor", "package": "Pacote", "package_note": "Preço calculado a partir dos serviços individuais abaixo — sem taxa de pacote adicional.",
         "extras": {"baby_seat": "Cadeira de bebé", "driving_permit": "Tratamento da licença de condução"},
         "payment": "Pagamento", "method": "Método", "pay_status": "Estado do pagamento", "paid": "Pago", "balance": "Saldo em dívida",
         "p4_eyebrow": "Antes de conduzir", "p4_title": "Informações importantes do aluguer",
@@ -320,7 +326,8 @@ def _price_rows(booking, t, vehicle_name):
                 sub = f"{money(unit)} {t['per_day_extra']} · {_days(days, t)}"
                 rate, qty_s = f"{money(unit)} {t['per_day']}", str(days)
             elif ptype == "PER_UNIT":
-                sub, rate, qty_s = f"{money(unit)} {t['per_unit']}", money(unit), str(qty)
+                per = t["per_driver"] if code == "driving_permit" else t["per_unit"]
+                sub, rate, qty_s = f"{money(unit)} {per}", money(unit), str(qty)
             else:
                 sub, rate, qty_s = t["per_booking"], money(unit), str(qty)
         amount = t["included"] if (kind in ("pickup", "return") and total == 0) else money(total)
@@ -516,8 +523,12 @@ def render_confirmation_pdf(booking) -> bytes:
     totals_table.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                       ("TOPPADDING", (0, 0), (-1, -1), 1.6 * mm), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.6 * mm),
                                       ("VALIGN", (0, 0), (-1, -1), "MIDDLE")]))
-    page3 += [Spacer(1, 5.5 * mm), SectionRule("02", t["price"]), Spacer(1, 1 * mm),
-              _price_table(_price_rows(booking, t, vehicle_name), t), Spacer(1, 2 * mm), totals_table, Spacer(1, 3 * mm),
+    page3 += [Spacer(1, 5.5 * mm), SectionRule("02", t["price"]), Spacer(1, 1 * mm)]
+    package = (booking.pricing_breakdown or {}).get("package")
+    if package and package.get("name"):
+        page3 += [P(f"{esc(t['package']).upper()}: {esc(package['name'])}", "cell_b"),
+                  P(esc(t["package_note"]), "cell_sub"), Spacer(1, 1.5 * mm)]
+    page3 += [_price_table(_price_rows(booking, t, vehicle_name), t), Spacer(1, 2 * mm), totals_table, Spacer(1, 3 * mm),
               _total_band(t["total"], money(booking.grand_total))]
 
     # ---- Page 4: important information ----------------------------------------

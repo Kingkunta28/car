@@ -433,7 +433,7 @@
       "serverField": "Check this booking detail and try again."
     },
     "priceConfigError": "A reliable total could not be calculated from the selected vehicle and booking options.",
-    "deliveryFeeRule": "A delivery fee of {{amount}} applies once per booking if either pickup or return is outside the free zone.",
+    "deliveryFeeRule": "Outside the free zone costs {{amount}} for pickup and {{amount}} for return. Each leg is charged once.",
     "submitError": "We could not confirm the booking result. Check your booking status or contact us before trying again.",
     "submitNetworkError": "We could not reach the booking service, so we could not confirm whether your booking was saved. Please contact us before trying again.",
     "seatPricing": {
@@ -442,7 +442,49 @@
       "PER_DAY": "per day",
       "PER_UNIT_PER_DAY": "per seat, per day"
     },
-    "seatAsk": "Ask us for details"
+    "seatAsk": "Ask us for details",
+    "permitPerDriver": "{{price}} per driver",
+    "permitTotal_one": "{{count}} driver × {{price}} = {{total}}",
+    "permitTotal_other": "{{count}} drivers × {{price}} = {{total}}",
+    "packages": {
+      "eyebrow": "Packages",
+      "title": "Start with a package (optional)",
+      "lead": "A package pre-selects services we already offer. Its price is simply the total of those services, with no extra package fee and no hidden discount.",
+      "individual": "Prefer to choose services yourself? Skip this and continue.",
+      "included": "Included",
+      "optional": "Optional, you can remove it later",
+      "choose": "Choose package",
+      "selected": "Selected",
+      "remove": "Remove package",
+      "estimate": "Estimated total for your car and dates",
+      "estimateHelp": "Choose a car and dates above to see the total.",
+      "free": "Free",
+      "active": "Package: {{name}}",
+      "none": "No package",
+      "addressNeeded": "Enter your hotel area and address in the Pickup and Return steps.",
+      "items": {
+        "airportPickup": "Meet & greet at Zanzibar Airport",
+        "airportReturn": "Return at Zanzibar Airport",
+        "hotelDelivery": "Delivery to your hotel (outside the free zone)",
+        "hotelCollection": "Collection from your hotel (outside the free zone)",
+        "baby_seat": "Baby seat",
+        "driving_permit": "Zanzibar driving permit"
+      },
+      "names": {
+        "airport_arrival": {
+          "name": "Airport Arrival",
+          "description": "Land, meet us in the arrivals hall and drive away with your Zanzibar driving permit arranged by our team. Return the car at the airport when you fly home."
+        },
+        "family_island": {
+          "name": "Family Island",
+          "description": "Airport meet-and-greet and airport return with a baby seat fitted for your little one. Add more seats or the driving permit as you need."
+        },
+        "hotel_door_to_door": {
+          "name": "Hotel Door-to-Door",
+          "description": "Staying outside the free zone? We deliver the car to your hotel and collect it from there at the end of your rental."
+        }
+      }
+    }
   },
   "seo": {
     "home": "Self-drive car rental in Zanzibar",
@@ -719,6 +761,108 @@
       "server_error": "The service is temporarily unavailable. Please try again shortly.",
       "validation_error": "Some details need attention. Check the form and try again.",
       "not_found": "The requested item could not be found."
+    }
+  },
+  "faq": {
+    "categories": {
+      "booking": "Booking & Reservations",
+      "prices": "Prices & Payments",
+      "permit": "Driving Permit & Documents",
+      "pickup": "Pickup & Return",
+      "rental": "Vehicles & Rental Period",
+      "services": "Additional Services & Packages",
+      "driving": "Driving in Zanzibar",
+      "support": "Customer Support"
+    },
+    "smallFee": "a small fee",
+    "items": {
+      "howToBook": {
+        "q": "How do I book a car?",
+        "a": "Use the booking form on this website. Enter your details, choose a car and your dates, tell us where to meet you for pickup and return, add your flight details and any extra services, then review everything and submit. You see the full price before you submit. You can also message us on WhatsApp if you'd like help."
+      },
+      "afterSubmit": {
+        "q": "What happens after I submit my booking?",
+        "a": "Your booking is recorded straight away with a booking reference, and its status is pending confirmation until our team accepts it. We email you your invoice and booking confirmation (PDF), with a private link to view your booking details. We'll email you again once your booking is confirmed."
+      },
+      "changeCancel": {
+        "q": "Can I change or cancel my booking?",
+        "a": "Contact us as early as possible. If a booking changes, we issue a revised invoice and keep the original on record. Cancellations and refunds are handled according to the cancellation terms in your booking confirmation."
+      },
+      "priceCalc": {
+        "q": "How are rental prices calculated?",
+        "a": "Your price is the car's daily rate multiplied by the number of rental days, plus any delivery fees for locations outside the free zone and any extra services you add. Prices are in US dollars, and the booking summary shows every item before you submit. The same calculation is checked by our booking system when you book."
+      },
+      "fuel": {
+        "q": "Is fuel included?",
+        "a": "Prices are per day and fuel is not included. Fuel stations are easy to find around Stone Town — fill up before long drives to the coasts."
+      },
+      "pay": {
+        "q": "How do I pay?",
+        "a": "You do not pay online. Pay locally when you arrive or pick up the vehicle. Your booking stays unpaid until our team records the money received, and we issue a receipt for each recorded payment."
+      },
+      "permitNeeded": {
+        "q": "Do I need a special permit to drive in Zanzibar?",
+        "a": "Visitors driving in Zanzibar need a local driving permit in addition to their own licence. We can arrange it for you for {{permitPrice}} per driver. We assist with the application, but approval is decided by the issuing authority."
+      },
+      "permitDocs": {
+        "q": "What documents do you need for the driving permit?",
+        "a": "A copy of the passport identification page and the driving licence for each driver. Upload them securely in the booking form (PDF, JPG, PNG or WebP). They are stored privately, viewed only by authorised staff and deleted after your rental. Please don't send them by email or WhatsApp."
+      },
+      "multipleDrivers": {
+        "q": "Can I book permits for more than one driver?",
+        "a": "Yes. In the extras step, choose that you need more than one permit and enter the number of drivers, then upload documents for each one. The fee is {{permitPrice}} per driver — for example, 2 drivers cost {{twoDrivers}}. Every driver must carry a valid licence and the permit.",
+        "aNoPrice": "Yes. In the extras step, choose that you need more than one permit, enter the number of drivers and upload documents for each one. The permit fee is charged per driver."
+      },
+      "airport": {
+        "q": "Can you deliver the car to Zanzibar Airport?",
+        "a": "Yes — and it's free. We meet you in the arrivals hall at Abeid Amani Karume International Airport with a name sign, and when you leave we meet you at the departures drop-off. Add your flight details when you book and we'll plan around your arrival time."
+      },
+      "otherLocations": {
+        "q": "Where else can I collect and return the car?",
+        "a": "Zanzibar Airport and Zanzibar Town (Stone Town area) are free. Anywhere outside the free zone — such as Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi or Kizimkazi — costs {{zoneFee}} each way. Pickup and return are charged separately, so you only pay for the leg that's outside the zone, and each leg is charged once."
+      },
+      "flight": {
+        "q": "Should I add my flight information?",
+        "a": "It's optional but recommended for airport pickups. Add your airline, flight number and arrival time in the booking form so we can plan around your arrival and track delays."
+      },
+      "returnCar": {
+        "q": "How do I return the car?",
+        "a": "Return the car at the time and place agreed in your booking — at Zanzibar Airport, in Zanzibar Town, or at your hotel outside the free zone (charged as one delivery leg). Late returns may be charged as additional rental days."
+      },
+      "rentalDay": {
+        "q": "How is a rental day counted?",
+        "a": "Each started 24-hour period counts as one rental day. For example, pickup at 10:00 on Monday and return at 10:00 on Thursday is 3 days."
+      },
+      "extend": {
+        "q": "Can I extend my rental?",
+        "a": "Message us before your scheduled return time. If the car can stay with you, we update your booking and send you a revised invoice. Each started 24-hour period counts as one rental day."
+      },
+      "inspect": {
+        "q": "What should I check before I drive away?",
+        "a": "Take a few minutes at handover: look for existing damage inside and out, take clear photos of any scratches or dents before driving, and confirm the correct fuel type before you refuel."
+      },
+      "packages": {
+        "q": "How do service packages work?",
+        "a": "In the car and dates step you can choose a ready-made package ({{packageList}}) or simply pick services yourself. A package pre-selects services we already offer, and its price is the total of those services — there is no separate package fee and no package discount. Each service appears with its own price in your booking summary. A service you had already selected is never charged twice, and optional services can be removed.",
+        "aNoList": "You can choose a ready-made package in the booking form or pick services yourself. A package pre-selects services we already offer, and its price is the total of those services — there is no separate package fee and no package discount. Each service appears with its own price in your booking summary. A service you had already selected is never charged twice, and optional services can be removed."
+      },
+      "babySeats": {
+        "q": "Do you have baby seats?",
+        "a": "Yes. Baby and child seats cost {{seatText}} — for example, one seat for 3 days is {{seatExample}}. You can add up to {{seatMax}} in the booking form and the total appears in your price summary.",
+        "aAsk": "Yes — ask us for details when you book."
+      },
+      "leftSide": {
+        "q": "Which side of the road do you drive on?",
+        "a": "Zanzibar drives on the left, like the UK and Kenya. Most of our vehicles are automatic, which makes adjusting easy."
+      },
+      "duringTrip": {
+        "q": "How can I reach you during my trip?",
+        "a": "Message us on WhatsApp day or night — we offer 24/7 support for directions, fuel, breakdowns or anything else you need."
+      },
+      "beforeBooking": {
+        "q": "How do I contact you before booking?",
+        "a": "Send us a message through the contact page or on WhatsApp, or call us. Have your booking reference ready if you've already booked."
+      }
     }
   }
 }

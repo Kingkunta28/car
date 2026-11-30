@@ -238,16 +238,24 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 # --------------------------------------------------------------------------
-# Email (SMTP — works with Resend, Brevo, Postmark, Mailgun SMTP relays)
+# Email (SMTP — Gmail by default; any SMTP relay works via EMAIL_HOST)
+# Gmail: EMAIL_USER + EMAIL_APP_PASSWORD (a Google App Password, never the
+# account password). The older EMAIL_HOST_USER / EMAIL_HOST_PASSWORD names
+# still work as fallbacks.
 # --------------------------------------------------------------------------
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
-EMAIL_HOST = env("EMAIL_HOST", default="")
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
-EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_HOST_USER = env("EMAIL_USER", default="") or env("EMAIL_HOST_USER", default="")
+# Google shows App Passwords in groups of four ("abcd efgh ..."); drop the spaces.
+EMAIL_HOST_PASSWORD = (env("EMAIL_APP_PASSWORD", default="").replace(" ", "")
+                       or env("EMAIL_HOST_PASSWORD", default=""))
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 EMAIL_TIMEOUT = 20
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Mambo Car Hire <bookings@localhost>")
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default=f"Mambo Car Hire <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Mambo Car Hire <bookings@localhost>",
+)
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 NOTIFICATION_MAX_ATTEMPTS = env.int("NOTIFICATION_MAX_ATTEMPTS", default=6)
 
@@ -256,7 +264,8 @@ NOTIFICATION_MAX_ATTEMPTS = env.int("NOTIFICATION_MAX_ATTEMPTS", default=6)
 # --------------------------------------------------------------------------
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 BACKEND_URL = env("BACKEND_URL", default="http://localhost:8000").rstrip("/")
-OWNER_NOTIFICATION_EMAIL = env("OWNER_NOTIFICATION_EMAIL", default="")
+# Admin inbox for new-booking emails (ADMIN_BOOKING_EMAIL; OWNER_NOTIFICATION_EMAIL is the older name).
+OWNER_NOTIFICATION_EMAIL = env("ADMIN_BOOKING_EMAIL", default="") or env("OWNER_NOTIFICATION_EMAIL", default="")
 BOOKING_HOLD_HOURS = env.int("BOOKING_HOLD_HOURS", default=24)
 BOOKING_TURNAROUND_HOURS = env.int("BOOKING_TURNAROUND_HOURS", default=2)
 BOOKING_MIN_LEAD_HOURS = env.int("BOOKING_MIN_LEAD_HOURS", default=3)

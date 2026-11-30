@@ -30,11 +30,11 @@ export const DEFAULT_BOOKING_OPTIONS = {
   locations: [
     { code: "AIRPORT", label: "Zanzibar Airport", fee: "0.00" },
     { code: "TOWN", label: "Zanzibar Town", fee: "0.00" },
-    { code: "OUTSIDE_ZONE", label: "Outside Free Zone", fee: "25.00" },
+    { code: "OUTSIDE_ZONE", label: "Outside Free Zone", fee: "20.00" },
   ],
   extras: [
     { code: "baby_seat", name: "Baby seat", description: "Per seat, per day.", price: "5.00", pricing_type: "PER_UNIT_PER_DAY", max_quantity: 4, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: false },
-    { code: "driving_permit", name: "Driving permit arrangement", description: "We arrange the Zanzibar driving permit. Requires passport and driving licence copies.", price: "25.00", pricing_type: "PER_BOOKING", max_quantity: 1, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: true },
+    { code: "driving_permit", name: "Driving permit arrangement", description: "Per driver. We arrange the Zanzibar driving permit; requires passport and driving licence copies.", price: "20.00", pricing_type: "PER_UNIT", max_quantity: 10, bulk_min_quantity: null, bulk_unit_price: null, requires_documents: true },
   ],
   default_arrival_airport: "Abeid Amani Karume International Airport",
   hold_hours: 24,

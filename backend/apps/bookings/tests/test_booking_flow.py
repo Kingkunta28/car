@@ -45,7 +45,7 @@ class BookingFlowTests(TestCase):
         response = self.client.get("/api/v1/booking-options/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["tax_rate"], "0.00")
-        self.assertEqual(response.data["locations"][2]["fee"], "25.00")
+        self.assertEqual(response.data["locations"][2]["fee"], "20.00")
         baby_seat = next(extra for extra in response.data["extras"] if extra["code"] == "baby_seat")
         self.assertEqual(baby_seat["price"], "5.00")
         self.assertEqual(baby_seat["pricing_type"], "PER_UNIT_PER_DAY")
@@ -61,18 +61,18 @@ class BookingFlowTests(TestCase):
         self.assertEqual(res.data["voucher_pdf_url"], "/api/v1/bookings/confirmation/download/")
         self.assertEqual(res.data["booking_status"], "PENDING_CONFIRMATION")
         self.assertEqual(res.data["payment_status"], "UNPAID")
-        # 3 days × 55 + 25 outside zone + 2 baby seats × 3 days × $5
-        self.assertEqual(res.data["grand_total"], "220.00")
+        # 3 days × 55 + 20 outside zone + 2 baby seats × 3 days × $5
+        self.assertEqual(res.data["grand_total"], "215.00")
         self.assertTrue(res.data["invoice_number"].startswith(f"RCI-{timezone.localdate().year}-"))
 
         b = Booking.objects.get(booking_reference=res.data["booking_reference"])
         self.assertTrue(b.blocks_inventory)
         self.assertIsNotNone(b.hold_expires_at)
-        self.assertEqual(b.pricing_breakdown["grand_total"], "220.00")
+        self.assertEqual(b.pricing_breakdown["grand_total"], "215.00")
         self.assertEqual(b.extras.get(code="baby_seat").quantity, 2)
         inv = Invoice.objects.get(booking=b)
         self.assertTrue(inv.pdf_file)
-        self.assertEqual(inv.total_amount, Decimal("220.00"))
+        self.assertEqual(inv.total_amount, Decimal("215.00"))
 
         # Emails to guest and owner, with invoice attached and a secure link (no raw token stored).
         recipients = sorted(m.to[0] for m in mail.outbox)
@@ -87,7 +87,7 @@ class BookingFlowTests(TestCase):
         # Guest can view their booking and download the invoice PDF.
         track = self.client.get("/api/v1/bookings/track/", **self.guest_headers(res))
         self.assertEqual(track.status_code, 200)
-        self.assertEqual(track.data["grand_total"], "220.00")
+        self.assertEqual(track.data["grand_total"], "215.00")
         pdf = self.client.get("/api/v1/invoices/download/", **self.guest_headers(res))
         self.assertEqual(pdf.status_code, 200)
         self.assertEqual(pdf["Content-Type"], "application/pdf")
@@ -407,7 +407,7 @@ class BookingFlowTests(TestCase):
         p = f.booking_payload(self.v, extras={"driving_permit": 1})
         res = self.create(p, files={"passport": f.pdf_upload(), "driving_licence": f.png_upload()})
         self.assertEqual(res.status_code, 201, res.data)
-        self.assertEqual(res.data["grand_total"], "190.00")
+        self.assertEqual(res.data["grand_total"], "185.00")
         docs = BookingDocument.objects.all()
         self.assertEqual(docs.count(), 2)
         for d in docs:
@@ -418,7 +418,8 @@ class BookingFlowTests(TestCase):
         self.assertNotIn("secure_file", str(track.data))
         # Owner email mentions documents but does not attach them.
         owner = next(m for m in mail.outbox if m.to == ["owner@rafiki.test"])
-        self.assertTrue(all(a[0].endswith(".pdf") and "Invoice" in a[0] for a in owner.attachments))
+        self.assertTrue(all(a[0].endswith(".pdf") and ("Invoice" in a[0] or "-Booking-" in a[0])
+                            for a in owner.attachments))
 
     def test_multiple_guest_permit_documents_are_saved_and_included_in_pdf(self):
         payload = f.booking_payload(self.v, extras={"driving_permit": 1})
@@ -436,6 +437,9 @@ class BookingFlowTests(TestCase):
             (1, "Asha Guest"), (2, "Baraka Guest"), (3, "Zawadi Guest")
         })
         self.assertEqual(len({d.secure_file.name for d in documents}), 6)
+        # The permit is charged per driver: 3 drivers × $20, once each.
+        permit = booking.extras.get(code="driving_permit")
+        self.assertEqual((permit.quantity, permit.unit_price, permit.total_price), (3, Decimal("20.00"), Decimal("60.00")))
         pdf_response = self.client.get("/api/v1/bookings/confirmation/download/", **self.guest_headers(response))
         self.assertEqual(pdf_response.status_code, 200)
         rendered = pdfium.PdfDocument(b"".join(pdf_response.streaming_content))
@@ -527,20 +531,20 @@ class BookingFlowTests(TestCase):
             "vehicle", "pickup_date", "pickup_time", "return_date", "return_time", "pickup_type", "return_type",
             "extras")}, format="json")
         self.assertEqual(quote.status_code, 200)
-        self.assertEqual(quote.data["grand_total"], "255.00")  # 165 + 50 delivery + 15 seat + 25 permit
+        self.assertEqual(quote.data["grand_total"], "240.00")  # 165 + 40 delivery + 15 seat + 20 permit
         self.assertNotIn("available", quote.data)
 
     def test_quote_charges_each_outside_zone_leg_independently(self):
         expected = {
             ("AIRPORT", "AIRPORT"): ("0.00", "0.00"),
             ("AIRPORT", "TOWN"): ("0.00", "0.00"),
-            ("OUTSIDE_ZONE", "AIRPORT"): ("25.00", "0.00"),
-            ("OUTSIDE_ZONE", "TOWN"): ("25.00", "0.00"),
-            ("AIRPORT", "OUTSIDE_ZONE"): ("0.00", "25.00"),
+            ("OUTSIDE_ZONE", "AIRPORT"): ("20.00", "0.00"),
+            ("OUTSIDE_ZONE", "TOWN"): ("20.00", "0.00"),
+            ("AIRPORT", "OUTSIDE_ZONE"): ("0.00", "20.00"),
             ("TOWN", "AIRPORT"): ("0.00", "0.00"),
             ("TOWN", "TOWN"): ("0.00", "0.00"),
-            ("TOWN", "OUTSIDE_ZONE"): ("0.00", "25.00"),
-            ("OUTSIDE_ZONE", "OUTSIDE_ZONE"): ("25.00", "25.00"),
+            ("TOWN", "OUTSIDE_ZONE"): ("0.00", "20.00"),
+            ("OUTSIDE_ZONE", "OUTSIDE_ZONE"): ("20.00", "20.00"),
         }
         for (pickup, ret), fees in expected.items():
             payload = f.booking_payload(self.v, pickup_type=pickup, return_type=ret)

@@ -38,6 +38,8 @@ SPEC = {
     T.PAYMENT_FAILED: ("Your online payment was not completed — {ref}", "payment_failed", True, None),
     T.CONTACT_MESSAGE_OWNER: ("Website enquiry from {name}", "contact_owner", False, None),
 }
+# New-booking emails also carry the booking PDF (in addition to the invoice).
+BOOKING_PDF_TYPES = {T.BOOKING_SUBMITTED_GUEST, T.BOOKING_SUBMITTED_OWNER}
 
 
 def _dispatch(log_id):
@@ -155,6 +157,17 @@ def _render(log: NotificationLog):
         r.pdf_file.open("rb")
         files.append((r.filename, r.pdf_file.read(), "application/pdf"))
         r.pdf_file.close()
+    if log.notification_type in BOOKING_PDF_TYPES and b is not None:
+        from apps.bookings.booking_pdf import booking_pdf_filename, generate_booking_pdf
+
+        try:
+            with transaction.atomic():
+                booking_pdf = generate_booking_pdf(b)
+        except Exception:
+            # The email (with its invoice) still goes out; only this attachment is missing.
+            logger.exception("Booking PDF failed for %s; sending email without it", b.booking_reference)
+        else:
+            files.append((booking_pdf_filename(b), booking_pdf, "application/pdf"))
     return subject, html, files
 
 
@@ -171,9 +184,12 @@ def deliver(log_id) -> bool:
             with transaction.atomic():
                 subject, html, files = _render(log)
             site = SiteSettings.load()
+            reply_to = [site.business_email] if site.business_email else None
+            if log.notification_type == T.BOOKING_SUBMITTED_OWNER and log.booking_id:
+                # Admin hits "Reply" and answers the customer directly.
+                reply_to = [log.booking.customer.email]
             msg = EmailMultiAlternatives(subject=subject, body=strip_tags(html), to=[log.recipient],
-                                         from_email=settings.DEFAULT_FROM_EMAIL,
-                                         reply_to=[site.business_email] if site.business_email else None)
+                                         from_email=settings.DEFAULT_FROM_EMAIL, reply_to=reply_to)
             msg.attach_alternative(html, "text/html")
             for name, content, mimetype in files:
                 msg.attach(name, content, mimetype)

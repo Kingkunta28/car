@@ -408,7 +408,7 @@
       "serverField": "Vérifiez cette information de réservation et réessayez."
     },
     "priceConfigError": "Impossible de calculer un total fiable pour le véhicule et les options sélectionnés.",
-    "deliveryFeeRule": "Des frais de livraison de {{amount}} s'appliquent une seule fois par réservation si le retrait ou le retour a lieu hors de la zone gratuite.",
+    "deliveryFeeRule": "Hors de la zone gratuite, le retrait coûte {{amount}} et le retour {{amount}}. Chaque trajet est facturé une seule fois.",
     "submitError": "Nous n’avons pas pu confirmer le résultat de votre réservation. Vérifiez son état ou contactez-nous avant de réessayer.",
     "submitNetworkError": "Le service de réservation est injoignable et nous ne pouvons pas confirmer si votre réservation a été enregistrée. Contactez-nous avant de réessayer.",
     "seatPricing": {
@@ -417,7 +417,49 @@
       "PER_DAY": "par jour",
       "PER_UNIT_PER_DAY": "par siège et par jour"
     },
-    "seatAsk": "Demandez-nous les détails"
+    "seatAsk": "Demandez-nous les détails",
+    "permitPerDriver": "{{price}} par conducteur",
+    "permitTotal_one": "{{count}} conducteur × {{price}} = {{total}}",
+    "permitTotal_other": "{{count}} conducteurs × {{price}} = {{total}}",
+    "packages": {
+      "eyebrow": "Formules",
+      "title": "Commencer par une formule (facultatif)",
+      "lead": "Une formule présélectionne des prestations que nous proposons déjà. Son prix est simplement le total de ces prestations, sans frais de formule ni remise cachée.",
+      "individual": "Vous préférez choisir vous-même ? Passez cette étape.",
+      "included": "Inclus",
+      "optional": "Facultatif, vous pourrez le retirer",
+      "choose": "Choisir la formule",
+      "selected": "Sélectionnée",
+      "remove": "Retirer la formule",
+      "estimate": "Total estimé pour votre voiture et vos dates",
+      "estimateHelp": "Choisissez une voiture et des dates ci-dessus pour voir le total.",
+      "free": "Gratuit",
+      "active": "Formule : {{name}}",
+      "none": "Aucune formule",
+      "addressNeeded": "Indiquez la zone et l'adresse de votre hôtel aux étapes Retrait et Retour.",
+      "items": {
+        "airportPickup": "Accueil à l'aéroport de Zanzibar",
+        "airportReturn": "Retour à l'aéroport de Zanzibar",
+        "hotelDelivery": "Livraison à votre hôtel (hors zone gratuite)",
+        "hotelCollection": "Reprise à votre hôtel (hors zone gratuite)",
+        "baby_seat": "Siège enfant",
+        "driving_permit": "Permis de conduire de Zanzibar"
+      },
+      "names": {
+        "airport_arrival": {
+          "name": "Airport Arrival",
+          "description": "Atterrissez, retrouvez-nous dans le hall des arrivées et partez avec votre permis de Zanzibar préparé par notre équipe. Rendez la voiture à l'aéroport à votre départ."
+        },
+        "family_island": {
+          "name": "Family Island",
+          "description": "Accueil et retour à l'aéroport, avec un siège enfant installé pour votre petit. Ajoutez d'autres sièges ou le permis selon vos besoins."
+        },
+        "hotel_door_to_door": {
+          "name": "Hotel Door-to-Door",
+          "description": "Vous logez hors de la zone gratuite ? Nous livrons la voiture à votre hôtel et la reprenons sur place à la fin de la location."
+        }
+      }
+    }
   },
   "seo": {
     "home": "Location de voiture en autonomie à Zanzibar",
@@ -694,6 +736,108 @@
       "server_error": "Le service est temporairement indisponible. Veuillez réessayer bientôt.",
       "validation_error": "Certaines informations sont à corriger. Vérifiez le formulaire et réessayez.",
       "not_found": "L’élément demandé est introuvable."
+    }
+  },
+  "faq": {
+    "categories": {
+      "booking": "Réservation",
+      "prices": "Prix et paiements",
+      "permit": "Permis de conduire et documents",
+      "pickup": "Retrait et retour",
+      "rental": "Véhicules et durée de location",
+      "services": "Services supplémentaires et formules",
+      "driving": "Conduire à Zanzibar",
+      "support": "Service client"
+    },
+    "smallFee": "un petit supplément",
+    "items": {
+      "howToBook": {
+        "q": "Comment réserver une voiture ?",
+        "a": "Utilisez le formulaire de réservation de ce site. Indiquez vos coordonnées, choisissez une voiture et vos dates, dites-nous où vous retrouver pour le retrait et le retour, ajoutez les informations de votre vol et les services souhaités, puis vérifiez tout et envoyez. Vous voyez le prix complet avant l'envoi. Vous pouvez aussi nous écrire sur WhatsApp si vous avez besoin d'aide."
+      },
+      "afterSubmit": {
+        "q": "Que se passe-t-il après l'envoi de ma réservation ?",
+        "a": "Votre réservation est enregistrée immédiatement avec une référence, et son statut reste « en attente de confirmation » jusqu'à ce que notre équipe l'accepte. Nous vous envoyons par e-mail votre facture et votre confirmation de réservation (PDF), avec un lien privé vers les détails de votre réservation. Nous vous écrivons à nouveau dès que votre réservation est confirmée."
+      },
+      "changeCancel": {
+        "q": "Puis-je modifier ou annuler ma réservation ?",
+        "a": "Contactez-nous le plus tôt possible. Si une réservation change, nous émettons une facture rectificative et conservons l'originale. Les annulations et remboursements sont traités selon les conditions d'annulation figurant dans votre confirmation de réservation."
+      },
+      "priceCalc": {
+        "q": "Comment le prix de la location est-il calculé ?",
+        "a": "Votre prix correspond au tarif journalier de la voiture multiplié par le nombre de jours de location, plus les éventuels frais de livraison hors de la zone gratuite et les services supplémentaires choisis. Les prix sont en dollars américains et le récapitulatif affiche chaque élément avant l'envoi. Notre système de réservation vérifie ce même calcul lors de votre réservation."
+      },
+      "fuel": {
+        "q": "Le carburant est-il inclus ?",
+        "a": "Les prix sont par jour et le carburant n'est pas inclus. Les stations-service sont faciles à trouver autour de Stone Town : faites le plein avant les longs trajets vers les côtes."
+      },
+      "pay": {
+        "q": "Comment payer ?",
+        "a": "Vous ne payez pas en ligne. Vous payez sur place à votre arrivée ou au retrait du véhicule. Votre réservation reste impayée jusqu'à ce que notre équipe enregistre la somme reçue, et nous émettons un reçu pour chaque paiement enregistré."
+      },
+      "permitNeeded": {
+        "q": "Ai-je besoin d'un permis spécial pour conduire à Zanzibar ?",
+        "a": "Les visiteurs qui conduisent à Zanzibar ont besoin d'un permis local en plus de leur propre permis. Nous pouvons l'obtenir pour vous pour {{permitPrice}} par conducteur. Nous vous accompagnons dans la demande, mais l'autorité émettrice décide de l'approbation."
+      },
+      "permitDocs": {
+        "q": "Quels documents faut-il pour le permis ?",
+        "a": "Une copie de la page d'identité du passeport et du permis de conduire de chaque conducteur. Téléversez-les en toute sécurité dans le formulaire de réservation (PDF, JPG, PNG ou WebP). Ils sont conservés de façon confidentielle, consultés uniquement par le personnel autorisé et supprimés après votre location. Merci de ne pas les envoyer par e-mail ni par WhatsApp."
+      },
+      "multipleDrivers": {
+        "q": "Puis-je réserver des permis pour plusieurs conducteurs ?",
+        "a": "Oui. À l'étape des options, indiquez que vous avez besoin de plusieurs permis et saisissez le nombre de conducteurs, puis téléversez les documents de chacun. Le tarif est de {{permitPrice}} par conducteur — par exemple, 2 conducteurs coûtent {{twoDrivers}}. Chaque conducteur doit avoir sur lui un permis valide et le permis local.",
+        "aNoPrice": "Oui. À l'étape des options, indiquez que vous avez besoin de plusieurs permis, saisissez le nombre de conducteurs et téléversez les documents de chacun. Le permis est facturé par conducteur."
+      },
+      "airport": {
+        "q": "Livrez-vous la voiture à l'aéroport de Zanzibar ?",
+        "a": "Oui, et c'est gratuit. Nous vous accueillons dans le hall des arrivées de l'Abeid Amani Karume International Airport avec une pancarte à votre nom, et à votre départ nous vous retrouvons au dépose-minute des départs. Ajoutez les informations de votre vol lors de la réservation et nous nous organisons selon votre heure d'arrivée."
+      },
+      "otherLocations": {
+        "q": "Où d'autre puis-je retirer et rendre la voiture ?",
+        "a": "L'aéroport de Zanzibar et Zanzibar Town (secteur de Stone Town) sont gratuits. Tout lieu hors de la zone gratuite — comme Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi ou Kizimkazi — coûte {{zoneFee}} par trajet. Le retrait et le retour sont facturés séparément : vous ne payez que le trajet situé hors zone, et chaque trajet est facturé une seule fois."
+      },
+      "flight": {
+        "q": "Dois-je indiquer les informations de mon vol ?",
+        "a": "C'est facultatif mais recommandé pour un retrait à l'aéroport. Indiquez la compagnie, le numéro de vol et l'heure d'arrivée dans le formulaire afin que nous puissions nous organiser selon votre arrivée et suivre les retards."
+      },
+      "returnCar": {
+        "q": "Comment rendre la voiture ?",
+        "a": "Rendez la voiture à l'heure et au lieu convenus dans votre réservation — à l'aéroport de Zanzibar, à Zanzibar Town ou à votre hôtel hors de la zone gratuite (facturé comme un trajet de livraison). Un retour tardif peut être facturé en jours de location supplémentaires."
+      },
+      "rentalDay": {
+        "q": "Comment un jour de location est-il compté ?",
+        "a": "Chaque période de 24 heures entamée compte comme un jour de location. Par exemple, un retrait le lundi à 10 h et un retour le jeudi à 10 h font 3 jours."
+      },
+      "extend": {
+        "q": "Puis-je prolonger ma location ?",
+        "a": "Écrivez-nous avant l'heure de retour prévue. Si la voiture peut rester avec vous, nous mettons à jour votre réservation et vous envoyons une facture rectificative. Chaque période de 24 heures entamée compte comme un jour de location."
+      },
+      "inspect": {
+        "q": "Que dois-je vérifier avant de partir ?",
+        "a": "Prenez quelques minutes lors de la remise : repérez les dommages existants à l'intérieur et à l'extérieur, photographiez clairement les rayures ou bosses avant de rouler et vérifiez le bon type de carburant avant de faire le plein."
+      },
+      "packages": {
+        "q": "Comment fonctionnent les formules de services ?",
+        "a": "À l'étape voiture et dates, vous pouvez choisir une formule toute prête ({{packageList}}) ou simplement sélectionner vous-même les services. Une formule présélectionne des services que nous proposons déjà, et son prix est le total de ces services — il n'y a ni frais de formule ni remise. Chaque service apparaît avec son propre prix dans votre récapitulatif. Un service déjà sélectionné n'est jamais facturé deux fois, et les services facultatifs peuvent être retirés.",
+        "aNoList": "Vous pouvez choisir une formule toute prête dans le formulaire de réservation ou sélectionner vous-même les services. Une formule présélectionne des services que nous proposons déjà, et son prix est le total de ces services — il n'y a ni frais de formule ni remise. Chaque service apparaît avec son propre prix dans votre récapitulatif. Un service déjà sélectionné n'est jamais facturé deux fois, et les services facultatifs peuvent être retirés."
+      },
+      "babySeats": {
+        "q": "Avez-vous des sièges bébé ?",
+        "a": "Oui. Les sièges bébé et enfant coûtent {{seatText}} — par exemple, un siège pendant 3 jours coûte {{seatExample}}. Vous pouvez en ajouter jusqu'à {{seatMax}} dans le formulaire de réservation et le montant apparaît dans votre récapitulatif.",
+        "aAsk": "Oui — demandez-nous les détails lors de la réservation."
+      },
+      "leftSide": {
+        "q": "De quel côté de la route conduit-on ?",
+        "a": "À Zanzibar, on roule à gauche, comme au Royaume-Uni et au Kenya. La plupart de nos véhicules sont automatiques, ce qui facilite l'adaptation."
+      },
+      "duringTrip": {
+        "q": "Comment vous joindre pendant mon séjour ?",
+        "a": "Écrivez-nous sur WhatsApp de jour comme de nuit — nous offrons une assistance 24/7 pour les itinéraires, le carburant, les pannes ou tout autre besoin."
+      },
+      "beforeBooking": {
+        "q": "Comment vous contacter avant de réserver ?",
+        "a": "Envoyez-nous un message via la page de contact ou sur WhatsApp, ou appelez-nous. Si vous avez déjà réservé, ayez votre référence de réservation à portée de main."
+      }
     }
   }
 }

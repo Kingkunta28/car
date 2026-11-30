@@ -408,7 +408,7 @@
       "serverField": "Prüfen Sie diese Buchungsangabe und versuchen Sie es erneut."
     },
     "priceConfigError": "Für das ausgewählte Fahrzeug und die Optionen konnte kein zuverlässiger Gesamtbetrag berechnet werden.",
-    "deliveryFeeRule": "Eine Liefergebühr von {{amount}} fällt einmal pro Buchung an, wenn Abholung oder Rückgabe außerhalb der kostenlosen Zone liegt.",
+    "deliveryFeeRule": "Außerhalb der kostenlosen Zone kostet die Abholung {{amount}} und die Rückgabe {{amount}}. Jede Strecke wird einmal berechnet.",
     "submitError": "Wir konnten das Ergebnis Ihrer Buchung nicht bestätigen. Prüfen Sie Ihren Buchungsstatus oder kontaktieren Sie uns, bevor Sie es erneut versuchen.",
     "submitNetworkError": "Der Buchungsdienst war nicht erreichbar. Wir konnten nicht bestätigen, ob Ihre Buchung gespeichert wurde. Bitte kontaktieren Sie uns, bevor Sie es erneut versuchen.",
     "seatPricing": {
@@ -417,7 +417,49 @@
       "PER_DAY": "pro Tag",
       "PER_UNIT_PER_DAY": "pro Sitz und Tag"
     },
-    "seatAsk": "Fragen Sie uns nach Details"
+    "seatAsk": "Fragen Sie uns nach Details",
+    "permitPerDriver": "{{price}} pro Fahrer",
+    "permitTotal_one": "{{count}} Fahrer × {{price}} = {{total}}",
+    "permitTotal_other": "{{count}} Fahrer × {{price}} = {{total}}",
+    "packages": {
+      "eyebrow": "Pakete",
+      "title": "Mit einem Paket starten (optional)",
+      "lead": "Ein Paket wählt bereits angebotene Leistungen vor. Der Preis ist einfach die Summe dieser Leistungen, ohne Paketgebühr und ohne versteckten Rabatt.",
+      "individual": "Lieber selbst auswählen? Überspringen Sie dies einfach.",
+      "included": "Enthalten",
+      "optional": "Optional, später entfernbar",
+      "choose": "Paket wählen",
+      "selected": "Ausgewählt",
+      "remove": "Paket entfernen",
+      "estimate": "Geschätzter Gesamtpreis für Fahrzeug und Daten",
+      "estimateHelp": "Wählen Sie oben Fahrzeug und Daten, um den Gesamtpreis zu sehen.",
+      "free": "Kostenlos",
+      "active": "Paket: {{name}}",
+      "none": "Kein Paket",
+      "addressNeeded": "Geben Sie Gebiet und Adresse Ihres Hotels in den Schritten Abholung und Rückgabe ein.",
+      "items": {
+        "airportPickup": "Empfang am Flughafen Sansibar",
+        "airportReturn": "Rückgabe am Flughafen Sansibar",
+        "hotelDelivery": "Lieferung zum Hotel (außerhalb der kostenlosen Zone)",
+        "hotelCollection": "Abholung am Hotel (außerhalb der kostenlosen Zone)",
+        "baby_seat": "Kindersitz",
+        "driving_permit": "Fahrerlaubnis für Sansibar"
+      },
+      "names": {
+        "airport_arrival": {
+          "name": "Airport Arrival",
+          "description": "Landen, uns in der Ankunftshalle treffen und mit Ihrer von uns organisierten Fahrerlaubnis für Sansibar losfahren. Rückgabe am Flughafen beim Abflug."
+        },
+        "family_island": {
+          "name": "Family Island",
+          "description": "Empfang und Rückgabe am Flughafen, mit einem montierten Kindersitz für Ihr Kleines. Weitere Sitze oder die Fahrerlaubnis nach Bedarf hinzufügen."
+        },
+        "hotel_door_to_door": {
+          "name": "Hotel Door-to-Door",
+          "description": "Sie wohnen außerhalb der kostenlosen Zone? Wir bringen das Auto zu Ihrem Hotel und holen es dort am Mietende wieder ab."
+        }
+      }
+    }
   },
   "seo": {
     "home": "Mietwagen zur Selbstfahrt auf Sansibar",
@@ -694,6 +736,108 @@
       "server_error": "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
       "validation_error": "Einige Angaben müssen korrigiert werden. Prüfen Sie das Formular und versuchen Sie es erneut.",
       "not_found": "Der angeforderte Eintrag wurde nicht gefunden."
+    }
+  },
+  "faq": {
+    "categories": {
+      "booking": "Buchung & Reservierung",
+      "prices": "Preise & Zahlung",
+      "permit": "Fahrerlaubnis & Dokumente",
+      "pickup": "Abholung & Rückgabe",
+      "rental": "Fahrzeuge & Mietdauer",
+      "services": "Zusatzleistungen & Pakete",
+      "driving": "Autofahren auf Sansibar",
+      "support": "Kundenservice"
+    },
+    "smallFee": "eine kleine Gebühr",
+    "items": {
+      "howToBook": {
+        "q": "Wie buche ich ein Auto?",
+        "a": "Nutzen Sie das Buchungsformular auf dieser Website. Geben Sie Ihre Daten ein, wählen Sie ein Auto und Ihre Reisedaten, sagen Sie uns, wo wir Sie zur Abholung und Rückgabe treffen, ergänzen Sie Ihre Flugdaten und gewünschte Zusatzleistungen, prüfen Sie alles und senden Sie die Buchung ab. Den vollständigen Preis sehen Sie vor dem Absenden. Bei Fragen können Sie uns auch per WhatsApp schreiben."
+      },
+      "afterSubmit": {
+        "q": "Was passiert, nachdem ich meine Buchung abgeschickt habe?",
+        "a": "Ihre Buchung wird sofort mit einer Buchungsnummer erfasst und hat den Status „Bestätigung ausstehend“, bis unser Team sie annimmt. Wir senden Ihnen Rechnung und Buchungsbestätigung (PDF) per E-Mail, mit einem privaten Link zu Ihren Buchungsdetails. Sobald Ihre Buchung bestätigt ist, erhalten Sie eine weitere E-Mail."
+      },
+      "changeCancel": {
+        "q": "Kann ich meine Buchung ändern oder stornieren?",
+        "a": "Kontaktieren Sie uns so früh wie möglich. Ändert sich eine Buchung, stellen wir eine korrigierte Rechnung aus und bewahren das Original auf. Stornierungen und Erstattungen richten sich nach den Stornobedingungen in Ihrer Buchungsbestätigung."
+      },
+      "priceCalc": {
+        "q": "Wie werden die Mietpreise berechnet?",
+        "a": "Ihr Preis ist der Tagespreis des Autos multipliziert mit der Anzahl der Miettage, zuzüglich etwaiger Liefergebühren für Orte außerhalb der kostenlosen Zone und gewählter Zusatzleistungen. Die Preise sind in US-Dollar, und die Buchungsübersicht zeigt jede Position vor dem Absenden. Dieselbe Berechnung prüft unser Buchungssystem bei Ihrer Buchung."
+      },
+      "fuel": {
+        "q": "Ist Kraftstoff inklusive?",
+        "a": "Die Preise gelten pro Tag, Kraftstoff ist nicht enthalten. Tankstellen finden Sie rund um Stone Town leicht – tanken Sie vor längeren Fahrten an die Küsten."
+      },
+      "pay": {
+        "q": "Wie bezahle ich?",
+        "a": "Sie bezahlen nicht online. Sie zahlen vor Ort bei Ankunft oder bei der Fahrzeugübernahme. Ihre Buchung bleibt unbezahlt, bis unser Team den Zahlungseingang erfasst, und für jede erfasste Zahlung erhalten Sie eine Quittung."
+      },
+      "permitNeeded": {
+        "q": "Brauche ich eine besondere Fahrerlaubnis für Sansibar?",
+        "a": "Besucher, die auf Sansibar fahren, benötigen zusätzlich zu ihrem eigenen Führerschein eine lokale Fahrerlaubnis. Wir können sie für {{permitPrice}} pro Fahrer für Sie organisieren. Wir unterstützen beim Antrag, über die Genehmigung entscheidet jedoch die ausstellende Behörde."
+      },
+      "permitDocs": {
+        "q": "Welche Dokumente braucht ihr für die Fahrerlaubnis?",
+        "a": "Eine Kopie der Passseite mit Ihren Personalien und des Führerscheins für jeden Fahrer. Laden Sie sie sicher im Buchungsformular hoch (PDF, JPG, PNG oder WebP). Sie werden vertraulich gespeichert, nur von autorisierten Mitarbeitern eingesehen und nach Ihrer Miete gelöscht. Bitte senden Sie sie nicht per E-Mail oder WhatsApp."
+      },
+      "multipleDrivers": {
+        "q": "Kann ich Fahrerlaubnisse für mehrere Fahrer buchen?",
+        "a": "Ja. Wählen Sie im Schritt „Extras“, dass Sie mehr als eine Fahrerlaubnis benötigen, geben Sie die Anzahl der Fahrer ein und laden Sie für jeden die Dokumente hoch. Die Gebühr beträgt {{permitPrice}} pro Fahrer – 2 Fahrer kosten zum Beispiel {{twoDrivers}}. Jeder Fahrer muss einen gültigen Führerschein und die Fahrerlaubnis mitführen.",
+        "aNoPrice": "Ja. Wählen Sie im Schritt „Extras“, dass Sie mehr als eine Fahrerlaubnis benötigen, geben Sie die Anzahl der Fahrer ein und laden Sie für jeden die Dokumente hoch. Die Gebühr wird pro Fahrer berechnet."
+      },
+      "airport": {
+        "q": "Liefert ihr das Auto zum Flughafen Sansibar?",
+        "a": "Ja – und zwar kostenlos. Wir empfangen Sie in der Ankunftshalle des Abeid Amani Karume International Airport mit einem Namensschild, und bei Ihrer Abreise treffen wir Sie an der Abflug-Vorfahrt. Geben Sie bei der Buchung Ihre Flugdaten an, dann planen wir nach Ihrer Ankunftszeit."
+      },
+      "otherLocations": {
+        "q": "Wo kann ich das Auto sonst abholen und zurückgeben?",
+        "a": "Der Flughafen Sansibar und Zanzibar Town (Gebiet Stone Town) sind kostenlos. Orte außerhalb der kostenlosen Zone – etwa Nungwi, Kendwa, Matemwe, Pongwe, Paje, Jambiani, Bwejuu, Michamvi oder Kizimkazi – kosten {{zoneFee}} pro Strecke. Abholung und Rückgabe werden getrennt berechnet: Sie zahlen nur für die Strecke außerhalb der Zone, und jede Strecke wird einmal berechnet."
+      },
+      "flight": {
+        "q": "Sollte ich meine Flugdaten angeben?",
+        "a": "Das ist freiwillig, für Abholungen am Flughafen aber empfehlenswert. Geben Sie Fluggesellschaft, Flugnummer und Ankunftszeit im Buchungsformular an, damit wir uns nach Ihrer Ankunft richten und Verspätungen verfolgen können."
+      },
+      "returnCar": {
+        "q": "Wie gebe ich das Auto zurück?",
+        "a": "Geben Sie das Auto zur in Ihrer Buchung vereinbarten Zeit und am vereinbarten Ort zurück – am Flughafen Sansibar, in Zanzibar Town oder an Ihrem Hotel außerhalb der kostenlosen Zone (berechnet als eine Lieferstrecke). Verspätete Rückgaben können als zusätzliche Miettage berechnet werden."
+      },
+      "rentalDay": {
+        "q": "Wie wird ein Miettag gezählt?",
+        "a": "Jeder angefangene 24-Stunden-Zeitraum zählt als ein Miettag. Zum Beispiel ergeben Abholung am Montag um 10:00 Uhr und Rückgabe am Donnerstag um 10:00 Uhr 3 Tage."
+      },
+      "extend": {
+        "q": "Kann ich meine Miete verlängern?",
+        "a": "Schreiben Sie uns vor Ihrem geplanten Rückgabetermin. Wenn das Auto länger bei Ihnen bleiben kann, aktualisieren wir Ihre Buchung und senden Ihnen eine korrigierte Rechnung. Jeder angefangene 24-Stunden-Zeitraum zählt als ein Miettag."
+      },
+      "inspect": {
+        "q": "Was sollte ich vor der Abfahrt prüfen?",
+        "a": "Nehmen Sie sich bei der Übergabe ein paar Minuten Zeit: Achten Sie innen und außen auf vorhandene Schäden, fotografieren Sie Kratzer oder Dellen vor der Fahrt deutlich und prüfen Sie vor dem Tanken die richtige Kraftstoffart."
+      },
+      "packages": {
+        "q": "Wie funktionieren die Leistungspakete?",
+        "a": "Im Schritt „Auto und Daten“ können Sie ein fertiges Paket wählen ({{packageList}}) oder Leistungen einfach selbst auswählen. Ein Paket wählt Leistungen vor, die wir ohnehin anbieten, und sein Preis ist die Summe dieser Leistungen – es gibt keine separate Paketgebühr und keinen Paketrabatt. Jede Leistung erscheint mit ihrem eigenen Preis in Ihrer Buchungsübersicht. Eine bereits gewählte Leistung wird nie doppelt berechnet, und optionale Leistungen lassen sich entfernen.",
+        "aNoList": "Sie können im Buchungsformular ein fertiges Paket wählen oder Leistungen selbst auswählen. Ein Paket wählt Leistungen vor, die wir ohnehin anbieten, und sein Preis ist die Summe dieser Leistungen – es gibt keine separate Paketgebühr und keinen Paketrabatt. Jede Leistung erscheint mit ihrem eigenen Preis in Ihrer Buchungsübersicht. Eine bereits gewählte Leistung wird nie doppelt berechnet, und optionale Leistungen lassen sich entfernen."
+      },
+      "babySeats": {
+        "q": "Habt ihr Kindersitze?",
+        "a": "Ja. Baby- und Kindersitze kosten {{seatText}} – ein Sitz für 3 Tage kostet zum Beispiel {{seatExample}}. Sie können im Buchungsformular bis zu {{seatMax}} hinzufügen, und der Betrag erscheint in Ihrer Preisübersicht.",
+        "aAsk": "Ja – fragen Sie bei der Buchung nach den Details."
+      },
+      "leftSide": {
+        "q": "Auf welcher Straßenseite wird gefahren?",
+        "a": "Auf Sansibar herrscht Linksverkehr, wie in Großbritannien und Kenia. Die meisten unserer Fahrzeuge haben Automatikgetriebe, das erleichtert die Umstellung."
+      },
+      "duringTrip": {
+        "q": "Wie erreiche ich euch während der Reise?",
+        "a": "Schreiben Sie uns Tag und Nacht per WhatsApp – wir bieten 24/7-Unterstützung bei Wegbeschreibungen, Tanken, Pannen und allem anderen, was Sie brauchen."
+      },
+      "beforeBooking": {
+        "q": "Wie kontaktiere ich euch vor der Buchung?",
+        "a": "Schreiben Sie uns über die Kontaktseite oder per WhatsApp, oder rufen Sie uns an. Halten Sie Ihre Buchungsnummer bereit, falls Sie bereits gebucht haben."
+      }
     }
   }
 }

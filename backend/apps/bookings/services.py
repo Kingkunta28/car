@@ -20,6 +20,7 @@ from .models import (
     Booking, BookingDocument, BookingExtra, BookingFlight, BookingStatus, BookingStatusHistory, DocumentType,
     ExtraService, LocationType,
 )
+from .packages import get_package, package_matches, package_snapshot, validate_package
 from .pricing import Quote, build_quote
 from .tokens import issue_access_token
 from .vehicle_data import model_vehicle_snapshot, quote_vehicle
@@ -150,7 +151,8 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
 
     extras = dict(data.get("extras") or {})
     if extras.get(ExtraService.DRIVING_PERMIT):
-        extras[ExtraService.DRIVING_PERMIT] = 1  # Existing arrangement fee remains once per booking.
+        # The permit is charged per driver: one per guest with uploaded documents.
+        extras[ExtraService.DRIVING_PERMIT] = max(1, len(documents))
         requested_groups = data.get("permit_guests") or []
         if requested_groups and len(requested_groups) != len(documents):
             raise ValidationError({"permit_guests": "Upload documents for every guest requesting a permit."})
@@ -165,6 +167,8 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
         for upload in (group.get("passport"), group.get("driving_licence")):
             if upload is not None:
                 validate_identity_upload(upload)
+    package = validate_package(data.get("package"), pickup_type=data["pickup_type"],
+                               return_type=data["return_type"], extras=extras)
 
     submission_key = data.get("submission_key")
     if submission_key:
@@ -233,6 +237,8 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
                 blocks_inventory=vehicle_model is not None,
             )
             _apply_quote(booking, quote)
+            if package:
+                booking.pricing_breakdown["package"] = package_snapshot(package)
             booking.save()
             _write_extras(booking, quote)
 
@@ -439,7 +445,13 @@ def modify_booking(booking: Booking, changes: dict, *, actor, reason: str, reque
                 quote = build_quote(vehicle=quote_vehicle(vehicle_snapshot), pickup_at=pickup_at, return_at=return_at,
                                     pickup_type=data["pickup_type"], return_type=data["return_type"],
                                     extras=data["extras"], daily_rate=b.daily_rate if same_vehicle else None)
+                previous_package = (b.pricing_breakdown or {}).get("package")
                 _apply_quote(b, quote)
+                # Keep the package label only while the edited booking still contains its services.
+                package = get_package((previous_package or {}).get("code"))
+                if package and package_matches(package, pickup_type=data["pickup_type"],
+                                               return_type=data["return_type"], extras=data["extras"]):
+                    b.pricing_breakdown["package"] = previous_package
                 _write_extras(b, quote)
             b.save()
             from apps.payments.services import recalculate_booking_payment_status

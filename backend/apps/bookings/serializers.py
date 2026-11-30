@@ -11,6 +11,7 @@ from .models import (
     CustomerLanguage, DocumentStatus, LocationType, PaymentMethodChoice,
 )
 from .vehicle_data import STATIC_VEHICLE_RATES, model_vehicle_snapshot
+from .packages import public_packages
 
 
 class ExtrasField(serializers.DictField):
@@ -139,6 +140,7 @@ class BookingCreateSerializer(TripSerializer):
     return_instructions = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
     flight = FlightInputSerializer(required=False, default=dict)
     permit_guests = PermitGuestInputSerializer(many=True, required=False, max_length=10)
+    package = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
     payment_method = serializers.ChoiceField(choices=PaymentMethodChoice.choices)
     language = serializers.ChoiceField(choices=CustomerLanguage.choices, default=CustomerLanguage.ENGLISH)
     accept_terms = serializers.BooleanField()
@@ -508,6 +510,7 @@ def booking_options() -> dict:
         ],
         "extras": ExtraServicePublicSerializer(
             [s for c, s in services.items() if c != ExtraService.OUTSIDE_ZONE], many=True).data,
+        "packages": public_packages(),
         "tax_rate": str(site.tax_rate),
         "tax_label": site.tax_label,
         "default_arrival_airport": settings.DEFAULT_ARRIVAL_AIRPORT,
