@@ -9,6 +9,7 @@
 venv/
 __pycache__/
 *.pyc
+*.log
 backend/staticfiles/
 backend/media/
 backend/private_media/
@@ -24,3 +25,4 @@ Thumbs.db
 .idea/
 .neon
 node_modules/
+deployment/

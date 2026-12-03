@@ -1,4 +1,6 @@
-Django>=6.1,<6.2
+# cPanel currently provides Python 3.11. Django 5.2 is the supported LTS line
+# for Python 3.11; Django 6.x requires Python 3.12 or newer.
+Django>=5.2,<5.3
 djangorestframework>=3.18,<4
 django-filter>=25.1
 django-cors-headers>=4.7
