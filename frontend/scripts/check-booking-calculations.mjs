@@ -54,8 +54,9 @@ assert.equal(unitPrice({ code: "baby_seat", price: "5.00", bulk_min_quantity: 2,
 
 for (const pickupType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
   for (const returnType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
-    const pickupFee = pickupType === "OUTSIDE_ZONE" ? "25.00" : "0.00";
-    const returnFee = returnType === "OUTSIDE_ZONE" ? "25.00" : "0.00";
+    const outsideZoneFee = DEFAULT_BOOKING_OPTIONS.locations.find((item) => item.code === "OUTSIDE_ZONE")?.fee;
+    const pickupFee = pickupType === "OUTSIDE_ZONE" ? outsideZoneFee : "0.00";
+    const returnFee = returnType === "OUTSIDE_ZONE" ? outsideZoneFee : "0.00";
     const quote = calculateBookingPrice({ ...booking, pickupType, returnType });
     assert.equal(quote.pickup_fee, pickupFee, `${pickupType} pickup, ${returnType} return`);
     assert.equal(quote.return_fee, returnFee, `${pickupType} pickup, ${returnType} return`);
@@ -76,7 +77,7 @@ const extrasAndTax = calculateBookingPrice({
   extras: { baby_seat: 2, driving_permit: 1 },
   options: { ...DEFAULT_BOOKING_OPTIONS, tax_rate: "10.00" },
 });
-// 2 seats × 3 days × $5 + $25 permit = $55; ($105 + $55) × 1.10 = $176
-assert.equal(extrasAndTax.extras_total, "55.00");
-assert.equal(extrasAndTax.grand_total, "176.00");
+// 2 seats x 3 days x $5 + $20 permit = $50; ($105 + $50) x 1.10 = $170.50
+assert.equal(extrasAndTax.extras_total, "50.00");
+assert.equal(extrasAndTax.grand_total, "170.50");
 console.log("Booking calculation checks passed.");

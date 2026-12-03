@@ -1,8 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://rafiki-api-3gm3.onrender.com/api/$1" },
-    { "source": "/media/(.*)", "destination": "https://rafiki-api-3gm3.onrender.com/media/$1" },
-    { "source": "/sitemap.xml", "destination": "https://rafiki-api-3gm3.onrender.com/sitemap.xml" },
+    { "source": "/api/(.*)", "destination": "https://api.mambocarhire.com/api/$1" },
     { "source": "/((?!assets/|media/|images/).*)", "destination": "/index.html" }
   ],
   "headers": [

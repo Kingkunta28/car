@@ -1,0 +1,8 @@
+/.env
+/vendor/
+/storage/logs/*.log
+/storage/private/*
+!/storage/private/.gitkeep
+/storage/public/*
+!/storage/public/.gitkeep
+
