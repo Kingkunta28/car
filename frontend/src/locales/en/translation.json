@@ -484,6 +484,104 @@
           "description": "Staying outside the free zone? We deliver the car to your hotel and collect it from there at the end of your rental."
         }
       }
+    },
+    "flow": {
+      "steps": {
+        "location": "Location",
+        "dates": "Dates",
+        "vehicle": "Vehicle",
+        "extras": "Extras",
+        "details": "Details"
+      },
+      "subtitle": "Five quick steps. No payment is taken online.",
+      "locationTitle": "Where should we bring your car?",
+      "locationLead": "Choose where you'd like to collect the car.",
+      "spots": {
+        "AIRPORT": {
+          "name": "Zanzibar Airport",
+          "hint": "Meet & greet at arrivals"
+        },
+        "STONE_TOWN": {
+          "name": "Stone Town",
+          "hint": "Hand-over in Stone Town",
+          "detailLabel": "Meeting point (optional)",
+          "detailHint": "A street, landmark or guesthouse in Stone Town"
+        },
+        "FERRY_PORT": {
+          "name": "Ferry Port",
+          "hint": "Hand-over at the ferry terminal",
+          "detailLabel": "Meeting details (optional)",
+          "detailHint": "For example, your ferry's arrival time"
+        },
+        "HOTEL_TOWN": {
+          "name": "Hotel near town",
+          "hint": "Delivered to your hotel",
+          "detailLabel": "Hotel name",
+          "detailHint": "The hotel or guesthouse where we should bring the car"
+        },
+        "OUTSIDE_ZONE": {
+          "name": "Outside Free Zone",
+          "hint": "Beach hotels and villas",
+          "detailLabel": "Hotel or exact address",
+          "detailHint": "Hotel, resort, villa or street address"
+        }
+      },
+      "addDriverNote": "Add a note for our driver",
+      "sameReturn": "Return to the pickup location",
+      "sameReturnHint": "You'll return the car at {{place}}.",
+      "differentReturnHint": "Choose where you'll hand the car back.",
+      "returnTitle": "Where will you return the car?",
+      "deliverySummary": "Delivery: {{pickup}} · Collection: {{return}}",
+      "hotelRequired": "Enter the name of your hotel.",
+      "datesTitle": "When do you need it?",
+      "datesLead": "Pick your dates and times. The price updates as you go.",
+      "pickupLeg": "Pickup",
+      "returnLeg": "Return",
+      "quickPick": "Quick pick:",
+      "rentalDaysUnit_one": "rental day",
+      "rentalDaysUnit_other": "rental days",
+      "flightTitle": "Arriving by plane?",
+      "tooLong": "Rentals longer than {{days}} days need a custom quote. Please contact us.",
+      "vehicleTitle": "Pick your favourite car",
+      "vehicleLead": "Prices shown are for your selected dates.",
+      "filterLabel": "Filter cars",
+      "filters": {
+        "all": "All cars",
+        "4x4": "4x4",
+        "suv": "SUVs",
+        "family": "6+ seats",
+        "budget": "Up to {{price}}/day"
+      },
+      "luggage": "Bags",
+      "doors": "Doors",
+      "transmission": "Transmission",
+      "extrasTitle": "Any extras?",
+      "extrasLead": "Add what you need. Your total updates instantly.",
+      "permitName": "Zanzibar Driving Permit",
+      "driverNumber": "Driver {{number}}",
+      "driverName": "Driver's full name",
+      "driverNameHint": "As shown on the driving licence",
+      "driverNameRequired": "Enter the full name of driver {{number}}.",
+      "add": "Add",
+      "added": "Added",
+      "extrasCount_one": "{{count}} extra",
+      "extrasCount_other": "{{count}} extras",
+      "noExtras": "No extras",
+      "whenLabel": "Dates",
+      "serverCheck": "We confirm the final price when we receive your booking.",
+      "total": "Total",
+      "confirm": "Confirm booking",
+      "confirming": "Booking…",
+      "fixFields": "Please complete the highlighted fields.",
+      "detailsTitle": "Almost done! Who is driving?",
+      "detailsLead": "We'll send your booking voucher to this email.",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "With country code, e.g. +44 7700 900123",
+      "country": "Country",
+      "payTitle": "How do you want to pay?",
+      "payAtPickup": "Pay at pickup",
+      "leadTime_one": "Pickup must be at least {{count}} hour from now.",
+      "leadTime_other": "Pickup must be at least {{count}} hours from now."
     }
   },
   "seo": {

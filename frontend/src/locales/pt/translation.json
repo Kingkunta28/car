@@ -459,6 +459,104 @@
           "description": "Está fora da zona gratuita? Entregamos o carro no seu hotel e recolhemo-lo aí no fim do aluguer."
         }
       }
+    },
+    "flow": {
+      "steps": {
+        "location": "Local",
+        "dates": "Datas",
+        "vehicle": "Carro",
+        "extras": "Extras",
+        "details": "Dados"
+      },
+      "subtitle": "Cinco passos rápidos. Nenhum pagamento é feito online.",
+      "locationTitle": "Onde devemos levar o seu carro?",
+      "locationLead": "Escolha onde quer levantar o carro.",
+      "spots": {
+        "AIRPORT": {
+          "name": "Aeroporto de Zanzibar",
+          "hint": "Receção nas chegadas"
+        },
+        "STONE_TOWN": {
+          "name": "Stone Town",
+          "hint": "Entrega em Stone Town",
+          "detailLabel": "Ponto de encontro (opcional)",
+          "detailHint": "Uma rua, um ponto de referência ou uma pousada em Stone Town"
+        },
+        "FERRY_PORT": {
+          "name": "Porto do ferry",
+          "hint": "Entrega no terminal do ferry",
+          "detailLabel": "Detalhes do encontro (opcional)",
+          "detailHint": "Por exemplo, a hora de chegada do seu ferry"
+        },
+        "HOTEL_TOWN": {
+          "name": "Hotel perto da cidade",
+          "hint": "Entregue no seu hotel",
+          "detailLabel": "Nome do hotel",
+          "detailHint": "O hotel ou pousada onde devemos levar o carro"
+        },
+        "OUTSIDE_ZONE": {
+          "name": "Fora da zona gratuita",
+          "hint": "Hotéis e moradias de praia",
+          "detailLabel": "Hotel ou morada exata",
+          "detailHint": "Hotel, resort, moradia ou morada"
+        }
+      },
+      "addDriverNote": "Adicionar uma nota para o nosso motorista",
+      "sameReturn": "Devolver no local de levantamento",
+      "sameReturnHint": "Vai devolver o carro em {{place}}.",
+      "differentReturnHint": "Escolha onde vai devolver o carro.",
+      "returnTitle": "Onde vai devolver o carro?",
+      "deliverySummary": "Entrega: {{pickup}} · Recolha: {{return}}",
+      "hotelRequired": "Introduza o nome do seu hotel.",
+      "datesTitle": "Quando precisa dele?",
+      "datesLead": "Escolha datas e horas. O preço é atualizado de imediato.",
+      "pickupLeg": "Levantamento",
+      "returnLeg": "Devolução",
+      "quickPick": "Escolha rápida:",
+      "rentalDaysUnit_one": "dia de aluguer",
+      "rentalDaysUnit_other": "dias de aluguer",
+      "flightTitle": "Chega de avião?",
+      "tooLong": "Alugueres com mais de {{days}} dias requerem um orçamento personalizado. Contacte-nos.",
+      "vehicleTitle": "Escolha o seu carro favorito",
+      "vehicleLead": "Os preços indicados são para as datas escolhidas.",
+      "filterLabel": "Filtrar carros",
+      "filters": {
+        "all": "Todos",
+        "4x4": "4x4",
+        "suv": "SUV",
+        "family": "6+ lugares",
+        "budget": "Até {{price}}/dia"
+      },
+      "luggage": "Malas",
+      "doors": "Portas",
+      "transmission": "Caixa de velocidades",
+      "extrasTitle": "Algum extra?",
+      "extrasLead": "Adicione o que precisar. O total é atualizado de imediato.",
+      "permitName": "Licença de condução de Zanzibar",
+      "driverNumber": "Condutor {{number}}",
+      "driverName": "Nome completo do condutor",
+      "driverNameHint": "Tal como consta na carta de condução",
+      "driverNameRequired": "Introduza o nome completo do condutor {{number}}.",
+      "add": "Adicionar",
+      "added": "Adicionado",
+      "extrasCount_one": "{{count}} extra",
+      "extrasCount_other": "{{count}} extras",
+      "noExtras": "Sem extras",
+      "whenLabel": "Datas",
+      "serverCheck": "Confirmamos o preço final quando recebermos a sua reserva.",
+      "total": "Total",
+      "confirm": "Confirmar reserva",
+      "confirming": "A reservar…",
+      "fixFields": "Preencha os campos assinalados.",
+      "detailsTitle": "Quase pronto! Quem vai conduzir?",
+      "detailsLead": "Enviaremos o voucher da reserva para este email.",
+      "whatsapp": "Número de WhatsApp",
+      "whatsappHint": "Com o indicativo do país, p. ex. +351 912 345 678",
+      "country": "País",
+      "payTitle": "Como quer pagar?",
+      "payAtPickup": "Pagar no levantamento",
+      "leadTime_one": "O levantamento tem de ser daqui a pelo menos {{count}} hora.",
+      "leadTime_other": "O levantamento tem de ser daqui a pelo menos {{count}} horas."
     }
   },
   "seo": {

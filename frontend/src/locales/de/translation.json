@@ -459,6 +459,104 @@
           "description": "Sie wohnen außerhalb der kostenlosen Zone? Wir bringen das Auto zu Ihrem Hotel und holen es dort am Mietende wieder ab."
         }
       }
+    },
+    "flow": {
+      "steps": {
+        "location": "Ort",
+        "dates": "Daten",
+        "vehicle": "Auto",
+        "extras": "Extras",
+        "details": "Angaben"
+      },
+      "subtitle": "Fünf schnelle Schritte. Online wird nichts bezahlt.",
+      "locationTitle": "Wohin sollen wir Ihr Auto bringen?",
+      "locationLead": "Wählen Sie, wo Sie das Auto übernehmen möchten.",
+      "spots": {
+        "AIRPORT": {
+          "name": "Flughafen Sansibar",
+          "hint": "Empfang in der Ankunftshalle"
+        },
+        "STONE_TOWN": {
+          "name": "Stone Town",
+          "hint": "Übergabe in Stone Town",
+          "detailLabel": "Treffpunkt (optional)",
+          "detailHint": "Eine Straße, ein Orientierungspunkt oder ein Gästehaus in Stone Town"
+        },
+        "FERRY_PORT": {
+          "name": "Fährhafen",
+          "hint": "Übergabe am Fährterminal",
+          "detailLabel": "Details zum Treffen (optional)",
+          "detailHint": "Zum Beispiel die Ankunftszeit Ihrer Fähre"
+        },
+        "HOTEL_TOWN": {
+          "name": "Hotel in Stadtnähe",
+          "hint": "Lieferung an Ihr Hotel",
+          "detailLabel": "Name des Hotels",
+          "detailHint": "Das Hotel oder Gästehaus, zu dem wir das Auto bringen"
+        },
+        "OUTSIDE_ZONE": {
+          "name": "Außerhalb der Gratiszone",
+          "hint": "Strandhotels und Villen",
+          "detailLabel": "Hotel oder genaue Adresse",
+          "detailHint": "Hotel, Resort, Villa oder Adresse"
+        }
+      },
+      "addDriverNote": "Notiz für unseren Fahrer hinzufügen",
+      "sameReturn": "Rückgabe am Abholort",
+      "sameReturnHint": "Sie geben das Auto bei {{place}} zurück.",
+      "differentReturnHint": "Wählen Sie, wo Sie das Auto zurückgeben.",
+      "returnTitle": "Wo geben Sie das Auto zurück?",
+      "deliverySummary": "Lieferung: {{pickup}} · Abholung: {{return}}",
+      "hotelRequired": "Geben Sie den Namen Ihres Hotels ein.",
+      "datesTitle": "Wann brauchen Sie es?",
+      "datesLead": "Wählen Sie Daten und Uhrzeiten. Der Preis wird sofort aktualisiert.",
+      "pickupLeg": "Abholung",
+      "returnLeg": "Rückgabe",
+      "quickPick": "Schnellauswahl:",
+      "rentalDaysUnit_one": "Miettag",
+      "rentalDaysUnit_other": "Miettage",
+      "flightTitle": "Reisen Sie mit dem Flugzeug an?",
+      "tooLong": "Mieten über {{days}} Tage erfordern ein individuelles Angebot. Bitte kontaktieren Sie uns.",
+      "vehicleTitle": "Wählen Sie Ihr Lieblingsauto",
+      "vehicleLead": "Die Preise gelten für Ihre gewählten Daten.",
+      "filterLabel": "Autos filtern",
+      "filters": {
+        "all": "Alle Autos",
+        "4x4": "4x4",
+        "suv": "SUVs",
+        "family": "6+ Sitze",
+        "budget": "Bis {{price}}/Tag"
+      },
+      "luggage": "Gepäck",
+      "doors": "Türen",
+      "transmission": "Getriebe",
+      "extrasTitle": "Extras gewünscht?",
+      "extrasLead": "Fügen Sie hinzu, was Sie brauchen. Der Gesamtpreis wird sofort aktualisiert.",
+      "permitName": "Sansibar-Fahrerlaubnis",
+      "driverNumber": "Fahrer {{number}}",
+      "driverName": "Vollständiger Name des Fahrers",
+      "driverNameHint": "Wie auf dem Führerschein angegeben",
+      "driverNameRequired": "Geben Sie den vollständigen Namen von Fahrer {{number}} ein.",
+      "add": "Hinzufügen",
+      "added": "Hinzugefügt",
+      "extrasCount_one": "{{count}} Extra",
+      "extrasCount_other": "{{count}} Extras",
+      "noExtras": "Keine Extras",
+      "whenLabel": "Daten",
+      "serverCheck": "Den endgültigen Preis bestätigen wir, sobald Ihre Buchung eingeht.",
+      "total": "Gesamt",
+      "confirm": "Buchung bestätigen",
+      "confirming": "Wird gebucht…",
+      "fixFields": "Bitte füllen Sie die markierten Felder aus.",
+      "detailsTitle": "Fast geschafft! Wer fährt?",
+      "detailsLead": "Wir senden Ihren Buchungsgutschein an diese E-Mail-Adresse.",
+      "whatsapp": "WhatsApp-Nummer",
+      "whatsappHint": "Mit Ländervorwahl, z. B. +49 151 23456789",
+      "country": "Land",
+      "payTitle": "Wie möchten Sie bezahlen?",
+      "payAtPickup": "Bei Abholung bezahlen",
+      "leadTime_one": "Die Abholung muss mindestens {{count}} Stunde im Voraus liegen.",
+      "leadTime_other": "Die Abholung muss mindestens {{count}} Stunden im Voraus liegen."
     }
   },
   "seo": {

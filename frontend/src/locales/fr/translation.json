@@ -459,6 +459,104 @@
           "description": "Vous logez hors de la zone gratuite ? Nous livrons la voiture à votre hôtel et la reprenons sur place à la fin de la location."
         }
       }
+    },
+    "flow": {
+      "steps": {
+        "location": "Lieu",
+        "dates": "Dates",
+        "vehicle": "Voiture",
+        "extras": "Options",
+        "details": "Infos"
+      },
+      "subtitle": "Cinq étapes rapides. Aucun paiement en ligne.",
+      "locationTitle": "Où devons-nous livrer votre voiture ?",
+      "locationLead": "Choisissez où vous souhaitez récupérer la voiture.",
+      "spots": {
+        "AIRPORT": {
+          "name": "Aéroport de Zanzibar",
+          "hint": "Accueil aux arrivées"
+        },
+        "STONE_TOWN": {
+          "name": "Stone Town",
+          "hint": "Remise à Stone Town",
+          "detailLabel": "Point de rendez-vous (facultatif)",
+          "detailHint": "Une rue, un repère ou une maison d'hôtes à Stone Town"
+        },
+        "FERRY_PORT": {
+          "name": "Port des ferries",
+          "hint": "Remise au terminal des ferries",
+          "detailLabel": "Détails du rendez-vous (facultatif)",
+          "detailHint": "Par exemple, l'heure d'arrivée de votre ferry"
+        },
+        "HOTEL_TOWN": {
+          "name": "Hôtel près de la ville",
+          "hint": "Livrée à votre hôtel",
+          "detailLabel": "Nom de l'hôtel",
+          "detailHint": "L'hôtel ou la maison d'hôtes où livrer la voiture"
+        },
+        "OUTSIDE_ZONE": {
+          "name": "Hors zone gratuite",
+          "hint": "Hôtels et villas en bord de mer",
+          "detailLabel": "Hôtel ou adresse exacte",
+          "detailHint": "Hôtel, resort, villa ou adresse"
+        }
+      },
+      "addDriverNote": "Ajouter une note pour notre chauffeur",
+      "sameReturn": "Retour au lieu de prise en charge",
+      "sameReturnHint": "Vous rendrez la voiture à {{place}}.",
+      "differentReturnHint": "Choisissez où vous rendrez la voiture.",
+      "returnTitle": "Où rendrez-vous la voiture ?",
+      "deliverySummary": "Livraison : {{pickup}} · Reprise : {{return}}",
+      "hotelRequired": "Indiquez le nom de votre hôtel.",
+      "datesTitle": "Quand en avez-vous besoin ?",
+      "datesLead": "Choisissez vos dates et heures. Le prix se met à jour aussitôt.",
+      "pickupLeg": "Prise en charge",
+      "returnLeg": "Retour",
+      "quickPick": "Choix rapide :",
+      "rentalDaysUnit_one": "jour de location",
+      "rentalDaysUnit_other": "jours de location",
+      "flightTitle": "Vous arrivez en avion ?",
+      "tooLong": "Les locations de plus de {{days}} jours nécessitent un devis personnalisé. Contactez-nous.",
+      "vehicleTitle": "Choisissez votre voiture préférée",
+      "vehicleLead": "Les prix affichés correspondent à vos dates.",
+      "filterLabel": "Filtrer les voitures",
+      "filters": {
+        "all": "Toutes",
+        "4x4": "4x4",
+        "suv": "SUV",
+        "family": "6+ places",
+        "budget": "Jusqu'à {{price}}/jour"
+      },
+      "luggage": "Bagages",
+      "doors": "Portes",
+      "transmission": "Boîte de vitesses",
+      "extrasTitle": "Des options ?",
+      "extrasLead": "Ajoutez ce dont vous avez besoin. Le total se met à jour aussitôt.",
+      "permitName": "Permis de conduire de Zanzibar",
+      "driverNumber": "Conducteur {{number}}",
+      "driverName": "Nom complet du conducteur",
+      "driverNameHint": "Tel qu'il figure sur le permis de conduire",
+      "driverNameRequired": "Indiquez le nom complet du conducteur {{number}}.",
+      "add": "Ajouter",
+      "added": "Ajouté",
+      "extrasCount_one": "{{count}} option",
+      "extrasCount_other": "{{count}} options",
+      "noExtras": "Aucune option",
+      "whenLabel": "Dates",
+      "serverCheck": "Nous confirmons le prix final à réception de votre réservation.",
+      "total": "Total",
+      "confirm": "Confirmer la réservation",
+      "confirming": "Réservation…",
+      "fixFields": "Veuillez compléter les champs signalés.",
+      "detailsTitle": "Presque fini ! Qui conduit ?",
+      "detailsLead": "Nous enverrons votre bon de réservation à cette adresse e-mail.",
+      "whatsapp": "Numéro WhatsApp",
+      "whatsappHint": "Avec l'indicatif du pays, ex. +33 6 12 34 56 78",
+      "country": "Pays",
+      "payTitle": "Comment souhaitez-vous payer ?",
+      "payAtPickup": "Payer à la prise en charge",
+      "leadTime_one": "La prise en charge doit avoir lieu dans au moins {{count}} heure.",
+      "leadTime_other": "La prise en charge doit avoir lieu dans au moins {{count}} heures."
     }
   },
   "seo": {

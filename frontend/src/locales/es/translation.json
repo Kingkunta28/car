@@ -459,6 +459,104 @@
           "description": "¿Se aloja fuera de la zona gratuita? Le llevamos el coche a su hotel y lo recogemos allí al final del alquiler."
         }
       }
+    },
+    "flow": {
+      "steps": {
+        "location": "Lugar",
+        "dates": "Fechas",
+        "vehicle": "Coche",
+        "extras": "Extras",
+        "details": "Datos"
+      },
+      "subtitle": "Cinco pasos rápidos. No se cobra nada en línea.",
+      "locationTitle": "¿Dónde te llevamos el coche?",
+      "locationLead": "Elige dónde quieres recoger el coche.",
+      "spots": {
+        "AIRPORT": {
+          "name": "Aeropuerto de Zanzíbar",
+          "hint": "Recibimiento en llegadas"
+        },
+        "STONE_TOWN": {
+          "name": "Stone Town",
+          "hint": "Entrega en Stone Town",
+          "detailLabel": "Punto de encuentro (opcional)",
+          "detailHint": "Una calle, un punto de referencia o una casa de huéspedes en Stone Town"
+        },
+        "FERRY_PORT": {
+          "name": "Puerto del ferry",
+          "hint": "Entrega en la terminal del ferry",
+          "detailLabel": "Detalles del encuentro (opcional)",
+          "detailHint": "Por ejemplo, la hora de llegada de tu ferry"
+        },
+        "HOTEL_TOWN": {
+          "name": "Hotel cerca de la ciudad",
+          "hint": "Entrega en tu hotel",
+          "detailLabel": "Nombre del hotel",
+          "detailHint": "El hotel o la casa de huéspedes donde llevamos el coche"
+        },
+        "OUTSIDE_ZONE": {
+          "name": "Fuera de la zona gratuita",
+          "hint": "Hoteles y villas de playa",
+          "detailLabel": "Hotel o dirección exacta",
+          "detailHint": "Hotel, resort, villa o dirección"
+        }
+      },
+      "addDriverNote": "Añadir una nota para nuestro conductor",
+      "sameReturn": "Devolver en el lugar de recogida",
+      "sameReturnHint": "Devolverás el coche en {{place}}.",
+      "differentReturnHint": "Elige dónde devolverás el coche.",
+      "returnTitle": "¿Dónde devolverás el coche?",
+      "deliverySummary": "Entrega: {{pickup}} · Recogida: {{return}}",
+      "hotelRequired": "Introduce el nombre de tu hotel.",
+      "datesTitle": "¿Cuándo lo necesitas?",
+      "datesLead": "Elige fechas y horas. El precio se actualiza al momento.",
+      "pickupLeg": "Recogida",
+      "returnLeg": "Devolución",
+      "quickPick": "Selección rápida:",
+      "rentalDaysUnit_one": "día de alquiler",
+      "rentalDaysUnit_other": "días de alquiler",
+      "flightTitle": "¿Llegas en avión?",
+      "tooLong": "Los alquileres de más de {{days}} días requieren un presupuesto personalizado. Contáctanos.",
+      "vehicleTitle": "Elige tu coche favorito",
+      "vehicleLead": "Los precios corresponden a las fechas elegidas.",
+      "filterLabel": "Filtrar coches",
+      "filters": {
+        "all": "Todos",
+        "4x4": "4x4",
+        "suv": "SUV",
+        "family": "6+ plazas",
+        "budget": "Hasta {{price}}/día"
+      },
+      "luggage": "Maletas",
+      "doors": "Puertas",
+      "transmission": "Transmisión",
+      "extrasTitle": "¿Algún extra?",
+      "extrasLead": "Añade lo que necesites. El total se actualiza al instante.",
+      "permitName": "Permiso de conducir de Zanzíbar",
+      "driverNumber": "Conductor {{number}}",
+      "driverName": "Nombre completo del conductor",
+      "driverNameHint": "Tal como aparece en el permiso de conducir",
+      "driverNameRequired": "Introduce el nombre completo del conductor {{number}}.",
+      "add": "Añadir",
+      "added": "Añadido",
+      "extrasCount_one": "{{count}} extra",
+      "extrasCount_other": "{{count}} extras",
+      "noExtras": "Sin extras",
+      "whenLabel": "Fechas",
+      "serverCheck": "Confirmamos el precio final al recibir tu reserva.",
+      "total": "Total",
+      "confirm": "Confirmar reserva",
+      "confirming": "Reservando…",
+      "fixFields": "Completa los campos marcados.",
+      "detailsTitle": "¡Casi listo! ¿Quién conduce?",
+      "detailsLead": "Enviaremos el bono de reserva a este correo.",
+      "whatsapp": "Número de WhatsApp",
+      "whatsappHint": "Con prefijo internacional, p. ej. +34 612 345 678",
+      "country": "País",
+      "payTitle": "¿Cómo quieres pagar?",
+      "payAtPickup": "Pagar en la recogida",
+      "leadTime_one": "La recogida debe ser al menos dentro de {{count}} hora.",
+      "leadTime_other": "La recogida debe ser al menos dentro de {{count}} horas."
     }
   },
   "seo": {
