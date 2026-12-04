@@ -13,6 +13,9 @@ use Throwable;
 
 final class BookingService
 {
+    /** Set only when create() saved a new booking (not for a repeated submission). */
+    public ?string $createdBookingId = null;
+
     public function __construct(private PDO $db) {}
 
     public function create(array $data, array $files = []): array
@@ -119,6 +122,7 @@ SQL;
 
             $token = $this->createAccessToken($bookingId);
             $this->db->commit();
+            $this->createdBookingId = $bookingId;
             $booking = [
                 'id' => $bookingId, 'booking_reference' => $bookingReference,
                 'booking_status' => 'PENDING_CONFIRMATION', 'payment_status' => 'UNPAID',
@@ -176,12 +180,12 @@ SQL;
 
     private function nextSequence(string $key): int
     {
-        $stmt = $this->db->prepare('INSERT INTO sequences (sequence_key, last_value) VALUES (?, 0) ON DUPLICATE KEY UPDATE sequence_key = VALUES(sequence_key)');
+        $stmt = $this->db->prepare('INSERT INTO sequences (sequence_key, `last_value`) VALUES (?, 0) ON DUPLICATE KEY UPDATE sequence_key = VALUES(sequence_key)');
         $stmt->execute([$key]);
-        $select = $this->db->prepare('SELECT last_value FROM sequences WHERE sequence_key = ? FOR UPDATE');
+        $select = $this->db->prepare('SELECT `last_value` FROM sequences WHERE sequence_key = ? FOR UPDATE');
         $select->execute([$key]);
         $next = (int) $select->fetchColumn() + 1;
-        $update = $this->db->prepare('UPDATE sequences SET last_value = ? WHERE sequence_key = ?');
+        $update = $this->db->prepare('UPDATE sequences SET `last_value` = ? WHERE sequence_key = ?');
         $update->execute([$next, $key]);
         return $next;
     }
@@ -250,7 +254,7 @@ SQL;
     private function response(array $booking, string $token, string $invoiceNumber): array
     {
         $site = $this->db->query('SELECT whatsapp_number FROM site_settings WHERE id = 1')->fetch();
-        $number = preg_replace('/\D+/', '', (string) ($site['whatsapp_number'] ?? '255715518980'));
+        $number = preg_replace('/\D+/', '', (string) ($site['whatsapp_number'] ?? '255774646165'));
         $text = "Hello Mambo Car Hire, I have submitted booking {$booking['booking_reference']}.";
         return [
             'booking_id' => $booking['id'], 'booking_reference' => $booking['booking_reference'],

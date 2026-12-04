@@ -76,8 +76,7 @@ def validate_locations(data: dict):
         loc = data.get(f"{leg}_type")
         if loc in (LocationType.TOWN, LocationType.OUTSIDE_ZONE) and not (data.get(f"{leg}_address") or "").strip():
             errors[f"{leg}_address"] = "Please enter the exact address, hotel or property name."
-        if loc == LocationType.OUTSIDE_ZONE and not (data.get(f"{leg}_area") or "").strip():
-            errors[f"{leg}_area"] = "Please enter the area or destination."
+        # Outside the free zone the address or hotel name is enough; the area is optional.
         if loc == LocationType.AIRPORT:
             data[f"{leg}_area"] = ""
             data[f"{leg}_address"] = ""
@@ -151,13 +150,10 @@ def create_booking(data: dict, *, documents: dict | None = None, request=None) -
 
     extras = dict(data.get("extras") or {})
     if extras.get(ExtraService.DRIVING_PERMIT):
-        # The permit is charged per driver: one per guest with uploaded documents.
-        extras[ExtraService.DRIVING_PERMIT] = max(1, len(documents))
-        requested_groups = data.get("permit_guests") or []
-        if requested_groups and len(requested_groups) != len(documents):
-            raise ValidationError({"permit_guests": "Upload documents for every guest requesting a permit."})
-        if not requested_groups and len(documents) != 1:
-            raise ValidationError({"permit_guests": "Upload documents for every guest requesting a permit."})
+        # The permit is charged per driver. Documents are arranged with the team
+        # after booking, so the requested quantity stands; when a client does
+        # upload documents, every uploaded driver is counted.
+        extras[ExtraService.DRIVING_PERMIT] = max(int(extras[ExtraService.DRIVING_PERMIT]), len(documents), 1)
         for index, group in enumerate(documents, start=1):
             missing = [label for key, label in (("passport", "passport page"), ("driving_licence", "driving licence page"))
                        if not group.get(key)]
@@ -426,10 +422,6 @@ def modify_booking(booking: Booking, changes: dict, *, actor, reason: str, reque
             if b.blocks_inventory and availability.conflicting_bookings(vehicle_slug, pickup_at, return_at,
                                                                         exclude_pk=b.pk).exists():
                 raise ConflictError(OVERLAP_MESSAGE)
-            if ExtraService.DRIVING_PERMIT in data["extras"] and not b.documents.exclude(
-                    verification_status="PURGED").exists():
-                raise BusinessRuleError("Driving permit arrangement needs the guest's uploaded documents.")
-
             financial_change = bool(FINANCIAL_FIELDS & set(changes))
             for f in EDITABLE_FIELDS - {"extras", "vehicle"}:
                 setattr(b, f, data[f])

@@ -10,6 +10,7 @@ use Mambo\Documents\DocumentService;
 use Mambo\Http\ApiException;
 use Mambo\Http\Request;
 use Mambo\Http\Response;
+use Mambo\Notifications\BookingNotifier;
 
 $router->get('/api/v1/health', static function (Request $request, \PDO $db): Response {
     $db->query('SELECT 1');
@@ -131,7 +132,26 @@ $router->post('/api/v1/bookings/quote', static function (Request $request, \PDO 
 });
 
 $router->post('/api/v1/bookings', static function (Request $request, \PDO $db): Response {
-    return Response::json((new BookingService($db))->create($request->body, $request->files), 201);
+    $service = new BookingService($db);
+    $result = $service->create($request->body, $request->files);
+    if ($service->createdBookingId !== null) {
+        // The booking is committed. Emails go out after the response is sent,
+        // so the guest is never kept waiting and a mail failure cannot undo it.
+        $bookingId = $service->createdBookingId;
+        register_shutdown_function(static function () use ($db, $bookingId): void {
+            ignore_user_abort(true);
+            // Release the session lock first: the guest's next request (the voucher download) must not wait for mail.
+            if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+            if (function_exists('litespeed_finish_request')) litespeed_finish_request();
+            elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+            try {
+                (new BookingNotifier($db))->bookingCreated($bookingId);
+            } catch (\Throwable $e) {
+                error_log("[mail] booking={$bookingId} notification error: " . $e->getMessage());
+            }
+        });
+    }
+    return Response::json($result, 201);
 });
 
 $router->get('/api/v1/bookings/track', static function (Request $request, \PDO $db): Response {

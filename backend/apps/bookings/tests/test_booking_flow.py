@@ -306,8 +306,43 @@ class BookingFlowTests(TestCase):
         p["pickup_address"] = ""
         self.assertEqual(self.create(p).status_code, 400)
         p = f.booking_payload(self.v, return_type="OUTSIDE_ZONE")
-        p["return_area"] = ""
-        self.assertEqual(self.create(p).status_code, 400)
+        p["return_address"] = ""
+        res = self.create(p)
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("return_address", res.data["error"]["details"])
+
+    def test_outside_zone_needs_only_the_address_or_hotel_name(self):
+        p = f.booking_payload(self.v, pickup_type="OUTSIDE_ZONE", return_type="OUTSIDE_ZONE")
+        p.update(pickup_area="", return_area="", pickup_address="Zuri Zanzibar, Kendwa", return_address="Zuri Zanzibar, Kendwa")
+        res = self.create(p)
+        self.assertEqual(res.status_code, 201, res.data)
+        booking = Booking.objects.get(booking_reference=res.data["booking_reference"])
+        self.assertEqual((booking.pickup_fee, booking.return_fee), (Decimal("20.00"), Decimal("20.00")))
+        self.assertEqual(booking.pickup_address, "Zuri Zanzibar, Kendwa")
+
+    def test_simplified_form_books_permits_without_documents(self):
+        # Exactly what the four-step form sends: three customer details, no uploads.
+        p = f.booking_payload(self.v, pickup_type="OUTSIDE_ZONE", extras={"driving_permit": 2, "baby_seat": 2})
+        p["pickup_area"] = ""
+        p["customer"] = {"full_name": "Amina Guest", "email": "amina@example.com", "phone": "+44 7700 900123",
+                         "nationality": "", "additional_info": ""}
+        p["total_amount"] = "1.00"  # a tampered browser estimate is ignored
+        res = self.create(p)
+        self.assertEqual(res.status_code, 201, res.data)
+        booking = Booking.objects.get(booking_reference=res.data["booking_reference"])
+        extras = {e.code: e for e in booking.extras.all()}
+        self.assertEqual(extras["driving_permit"].quantity, 2)
+        self.assertEqual(extras["driving_permit"].total_price, Decimal("40.00"))
+        self.assertEqual(extras["baby_seat"].total_price, Decimal("30.00"))  # 2 seats x 3 days x $5
+        self.assertEqual(booking.grand_total, booking.rental_total + Decimal("20.00") + Decimal("70.00"))
+        self.assertFalse(booking.documents.exists())
+        self.assertEqual(booking.customer.nationality, "")
+
+    def test_permit_upload_needs_both_pages_when_documents_are_sent(self):
+        p = f.booking_payload(self.v, extras={"driving_permit": 1})
+        res = self.create(p, files={"passport": f.png_upload()})  # licence missing
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("documents", res.data["error"]["details"])
 
     def test_invalid_dates_rejected(self):
         p = f.booking_payload(self.v)

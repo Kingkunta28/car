@@ -487,15 +487,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Location",
-        "dates": "Dates",
-        "vehicle": "Vehicle",
+        "car": "Car & Dates",
+        "locations": "Locations",
         "extras": "Extras",
-        "details": "Details"
+        "details": "Your Details"
       },
-      "subtitle": "Five quick steps. No payment is taken online.",
+      "subtitle": "Four quick steps. Pay when you arrive.",
       "locationTitle": "Where should we bring your car?",
-      "locationLead": "Choose where you'd like to collect the car.",
+      "locationLead": "Delivery is free in the free zone.",
       "spots": {
         "AIRPORT": {
           "name": "Zanzibar Airport",
@@ -522,8 +521,8 @@
         "OUTSIDE_ZONE": {
           "name": "Outside Free Zone",
           "hint": "Beach hotels and villas",
-          "detailLabel": "Hotel or exact address",
-          "detailHint": "Hotel, resort, villa or street address"
+          "detailLabel": "Address or hotel name",
+          "detailHint": "Where should we bring the car?"
         }
       },
       "addDriverNote": "Add a note for our driver",
@@ -555,8 +554,8 @@
       "luggage": "Bags",
       "doors": "Doors",
       "transmission": "Transmission",
-      "extrasTitle": "Any extras?",
-      "extrasLead": "Add what you need. Your total updates instantly.",
+      "extrasTitle": "Would you like any extras?",
+      "extrasLead": "Tap + to add. Your total updates instantly.",
       "permitName": "Zanzibar Driving Permit",
       "driverNumber": "Driver {{number}}",
       "driverName": "Driver's full name",
@@ -573,15 +572,35 @@
       "confirm": "Confirm booking",
       "confirming": "Booking…",
       "fixFields": "Please complete the highlighted fields.",
-      "detailsTitle": "Almost done! Who is driving?",
-      "detailsLead": "We'll send your booking voucher to this email.",
+      "detailsTitle": "Almost done! Your details",
+      "detailsLead": "We only need three details to confirm your booking.",
       "whatsapp": "WhatsApp number",
       "whatsappHint": "With country code, e.g. +44 7700 900123",
       "country": "Country",
-      "payTitle": "How do you want to pay?",
+      "payTitle": "Pay when you arrive",
       "payAtPickup": "Pay at pickup",
       "leadTime_one": "Pickup must be at least {{count}} hour from now.",
-      "leadTime_other": "Pickup must be at least {{count}} hours from now."
+      "leadTime_other": "Pickup must be at least {{count}} hours from now.",
+      "carTitle": "Choose Your Car",
+      "carLead": "Daily prices in US dollars. Pick a car, then your dates.",
+      "yourCar": "Your car",
+      "changeCar": "Change car",
+      "forDays_one": "{{total}} for {{count}} day",
+      "forDays_other": "{{total}} for {{count}} days",
+      "outsideFeeNote": "Outside the free zone costs {{amount}} for each delivery or collection.",
+      "flightNumberOptional": "Flight number (optional)",
+      "flightHint": "Helps us plan around delays.",
+      "flightInvalid": "Use letters and numbers only, for example KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "No documents are needed now. You can arrange the permit documents with our team after booking.",
+      "extrasOptional": "All extras are optional. You can continue without adding any.",
+      "extraUnavailable": "One of the selected extras is no longer available. Please remove it.",
+      "extraTooMany_one": "You can add up to {{count}}.",
+      "extraTooMany_other": "You can add up to {{count}}.",
+      "emailHint": "Your confirmation and PDF voucher are sent here.",
+      "payDescription": "No payment is taken now. You pay when you receive the car.",
+      "termsAgree": "By confirming, you agree to our",
+      "afterBooking": "After you confirm, we email your booking confirmation with your PDF voucher."
     }
   },
   "seo": {
@@ -637,7 +656,8 @@
     "downloadError": "Download failed — please try again.",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "downloadDocuments": "Download permit document package"
+    "downloadDocuments": "Download permit document package",
+    "downloadVoucher": "Download booking voucher (PDF)"
   },
   "manage": {
     "title": "Manage your booking",

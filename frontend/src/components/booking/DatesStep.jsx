@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, CalendarDays, ChevronDown, Clock, PlaneLanding } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock } from "lucide-react";
 import { cx, fmtDate, rentalDays, todayISO } from "../../lib/format";
 import { Field } from "../ui";
-import { StepHeading } from "./controls";
 
 const TIME_SLOTS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
@@ -42,15 +40,16 @@ function Leg({ icon: Icon, title, date, time, minDate, onDate, onTime, dateError
   );
 }
 
-export default function DatesStep({ s, up, upFlight, options, errors }) {
+/** Pickup and return date/time pickers with quick durations; part of the Car & Dates step. */
+export default function DatesPanel({ s, up, options, errors }) {
   const { t } = useTranslation();
-  const [flightOpen, setFlightOpen] = useState(!!(s.flight.flight_number || s.flight.airline_name));
   const days = rentalDays(s.pickup_date, s.pickup_time, s.return_date, s.return_time);
   const shortcuts = [3, 7, 14].filter((n) => n <= (options.max_rental_days || 30));
   const today = todayISO();
   return (
-    <div>
-      <StepHeading title={t("booking.flow.datesTitle")} lead={t("booking.flow.datesLead")} />
+    <section aria-labelledby="dates-title">
+      <h3 id="dates-title" className="font-display text-2xl font-bold leading-tight sm:text-[1.7rem]">{t("booking.flow.datesTitle")}</h3>
+      <p className="mb-4 mt-1 text-sm text-muted">{t("booking.flow.datesLead")}</p>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Leg icon={CalendarDays} title={t("booking.flow.pickupLeg")} date={s.pickup_date} time={s.pickup_time} minDate={today}
           dateLabel={t("booking.pickupDate")} timeLabel={t("booking.pickupTime")}
@@ -101,31 +100,6 @@ export default function DatesStep({ s, up, upFlight, options, errors }) {
         )}
       </div>
       <p className="mt-2 text-xs text-muted">{t("booking.durationRule")}</p>
-
-      {s.pickup.spot === "AIRPORT" && (
-        <div className="mt-6 rounded-2xl border border-line bg-white/70">
-          <button type="button" aria-expanded={flightOpen} onClick={() => setFlightOpen((open) => !open)}
-            className="flex min-h-14 w-full items-center justify-between gap-3 px-4 text-left">
-            <span className="flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-xl bg-navy-50 text-navy-700"><PlaneLanding className="size-5" aria-hidden /></span>
-              <span>
-                <span className="block font-semibold text-navy-900">{t("booking.flow.flightTitle")}</span>
-                <span className="block text-xs text-muted">{t("booking.flightOptional")}</span>
-              </span>
-            </span>
-            <ChevronDown className={cx("size-5 shrink-0 text-navy-700 transition", flightOpen && "rotate-180")} aria-hidden />
-          </button>
-          {flightOpen && (
-            <div className="step-pane grid grid-cols-1 gap-4 border-t border-line p-4 sm:grid-cols-2">
-              <Field label={t("booking.airline")}>{(a) => <input {...a} className="input" value={s.flight.airline_name} maxLength={80} onChange={(e) => upFlight("airline_name", e.target.value)} />}</Field>
-              <Field label={t("booking.flightNumber")} error={errors["flight.flight_number"]}>{(a) => <input {...a} className="input uppercase" placeholder={t("booking.flightExample")} value={s.flight.flight_number} maxLength={20} onChange={(e) => upFlight("flight_number", e.target.value)} />}</Field>
-              <Field label={t("booking.arrivalDate")}>{(a) => <input {...a} type="date" className="input" value={s.flight.arrival_date} onChange={(e) => upFlight("arrival_date", e.target.value)} />}</Field>
-              <Field label={t("booking.arrivalTime")}>{(a) => <input {...a} type="time" className="input" value={s.flight.arrival_time} onChange={(e) => upFlight("arrival_time", e.target.value)} />}</Field>
-              <Field label={t("booking.flightNotes")} className="sm:col-span-2">{(a) => <textarea {...a} rows={2} className="input" value={s.flight.notes} maxLength={1000} onChange={(e) => upFlight("notes", e.target.value)} />}</Field>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

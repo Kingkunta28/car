@@ -47,9 +47,9 @@ class SiteSettings(models.Model):
     business_name = models.CharField(max_length=120, default="Mambo Car Hire")
     tagline = models.CharField(max_length=160, default="Drive Zanzibar with Confidence.")
     business_email = models.EmailField(blank=True)
-    business_phone = models.CharField(max_length=40, blank=True, default="+255 715 518 980")
+    business_phone = models.CharField(max_length=40, blank=True, default="+255 774 646 165")
     whatsapp_number = models.CharField(
-        max_length=20, blank=True, default="255715518980",
+        max_length=20, blank=True, default="255774646165",
         help_text="Official international WhatsApp number in digits only.",
     )
     business_address = models.CharField(

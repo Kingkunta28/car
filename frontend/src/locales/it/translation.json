@@ -462,15 +462,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Luogo",
-        "dates": "Date",
-        "vehicle": "Auto",
+        "car": "Auto e date",
+        "locations": "Luoghi",
         "extras": "Extra",
-        "details": "Dati"
+        "details": "I tuoi dati"
       },
-      "subtitle": "Cinque semplici passaggi. Nessun pagamento online.",
+      "subtitle": "Quattro rapidi passaggi. Paghi all'arrivo.",
       "locationTitle": "Dove ti portiamo l'auto?",
-      "locationLead": "Scegli dove vuoi ritirare l'auto.",
+      "locationLead": "La consegna è gratuita nella zona gratuita.",
       "spots": {
         "AIRPORT": {
           "name": "Aeroporto di Zanzibar",
@@ -497,8 +496,8 @@
         "OUTSIDE_ZONE": {
           "name": "Fuori dalla zona gratuita",
           "hint": "Hotel e ville sulla spiaggia",
-          "detailLabel": "Hotel o indirizzo esatto",
-          "detailHint": "Hotel, resort, villa o indirizzo"
+          "detailLabel": "Indirizzo o nome dell'hotel",
+          "detailHint": "Dove dobbiamo portare l'auto?"
         }
       },
       "addDriverNote": "Aggiungi una nota per il nostro autista",
@@ -530,8 +529,8 @@
       "luggage": "Bagagli",
       "doors": "Porte",
       "transmission": "Cambio",
-      "extrasTitle": "Qualche extra?",
-      "extrasLead": "Aggiungi ciò che ti serve. Il totale si aggiorna subito.",
+      "extrasTitle": "Desideri degli extra?",
+      "extrasLead": "Tocca + per aggiungere. Il totale si aggiorna subito.",
       "permitName": "Permesso di guida di Zanzibar",
       "driverNumber": "Conducente {{number}}",
       "driverName": "Nome completo del conducente",
@@ -548,15 +547,35 @@
       "confirm": "Conferma prenotazione",
       "confirming": "Prenotazione…",
       "fixFields": "Completa i campi evidenziati.",
-      "detailsTitle": "Quasi fatto! Chi guida?",
-      "detailsLead": "Invieremo il voucher di prenotazione a questa email.",
+      "detailsTitle": "Quasi fatto! I tuoi dati",
+      "detailsLead": "Ci servono solo tre dati per confermare la prenotazione.",
       "whatsapp": "Numero WhatsApp",
       "whatsappHint": "Con prefisso internazionale, es. +39 333 123 4567",
       "country": "Paese",
-      "payTitle": "Come vuoi pagare?",
+      "payTitle": "Paghi all'arrivo",
       "payAtPickup": "Paga al ritiro",
       "leadTime_one": "Il ritiro deve essere almeno tra {{count}} ora.",
-      "leadTime_other": "Il ritiro deve essere almeno tra {{count}} ore."
+      "leadTime_other": "Il ritiro deve essere almeno tra {{count}} ore.",
+      "carTitle": "Scegli la tua auto",
+      "carLead": "Prezzi giornalieri in dollari USA. Scegli un'auto, poi le date.",
+      "yourCar": "La tua auto",
+      "changeCar": "Cambia auto",
+      "forDays_one": "{{total}} per {{count}} giorno",
+      "forDays_other": "{{total}} per {{count}} giorni",
+      "outsideFeeNote": "Fuori dalla zona gratuita costa {{amount}} per ogni consegna o ritiro.",
+      "flightNumberOptional": "Numero di volo (facoltativo)",
+      "flightHint": "Ci aiuta a gestire eventuali ritardi.",
+      "flightInvalid": "Usa solo lettere e numeri, per esempio KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "Ora non servono documenti. Potrai organizzare i documenti per il permesso con il nostro team dopo la prenotazione.",
+      "extrasOptional": "Tutti gli extra sono facoltativi. Puoi continuare senza aggiungerne.",
+      "extraUnavailable": "Uno degli extra selezionati non è più disponibile. Rimuovilo.",
+      "extraTooMany_one": "Puoi aggiungerne al massimo {{count}}.",
+      "extraTooMany_other": "Puoi aggiungerne al massimo {{count}}.",
+      "emailHint": "Qui ricevi la conferma e il voucher PDF.",
+      "payDescription": "Ora non paghi nulla. Paghi quando ricevi l'auto.",
+      "termsAgree": "Confermando accetti i nostri",
+      "afterBooking": "Dopo la conferma ti inviamo via email la conferma della prenotazione con il voucher PDF."
     }
   },
   "seo": {
@@ -612,7 +631,8 @@
     "downloadError": "Download non riuscito: riprova.",
     "days_one": "{{count}} giorno",
     "days_other": "{{count}} giorni",
-    "downloadDocuments": "Scarica il pacchetto documenti"
+    "downloadDocuments": "Scarica il pacchetto documenti",
+    "downloadVoucher": "Scarica il voucher della prenotazione (PDF)"
   },
   "manage": {
     "title": "Gestisci la prenotazione",

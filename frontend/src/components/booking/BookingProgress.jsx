@@ -2,14 +2,14 @@ import { useTranslation } from "react-i18next";
 import { Check } from "lucide-react";
 import { cx } from "../../lib/format";
 
-export const STEP_KEYS = ["location", "dates", "vehicle", "extras", "details"];
+export const STEP_KEYS = ["car", "locations", "extras", "details"];
 
-/** Five-step indicator. Completed steps (and steps already reached) can be revisited. */
+/** Four-step indicator. Completed steps (and steps already reached) can be revisited. */
 export default function BookingProgress({ step, canOpen, onJump }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t("booking.progress")} className="mb-6">
-      <ol className="grid grid-cols-5 gap-1.5 sm:gap-2">
+      <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
         {STEP_KEYS.map((key, i) => {
           const done = i < step;
           const current = i === step;

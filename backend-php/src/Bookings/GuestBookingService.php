@@ -61,7 +61,7 @@ final class GuestBookingService
         unset($document);
 
         $site = $this->db->query('SELECT whatsapp_number, payment_instructions FROM site_settings WHERE id = 1')->fetch();
-        $number = preg_replace('/\D+/', '', (string) ($site['whatsapp_number'] ?? '255715518980'));
+        $number = preg_replace('/\D+/', '', (string) ($site['whatsapp_number'] ?? '255774646165'));
         $result = [
             'booking_reference' => $booking['booking_reference'], 'vehicle' => $vehicle,
             'pickup_date' => $booking['pickup_date'], 'pickup_time' => $booking['pickup_time'],

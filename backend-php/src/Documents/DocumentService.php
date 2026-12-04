@@ -16,6 +16,28 @@ final class DocumentService
     public function bookingConfirmation(Request $request): Response
     {
         $booking = $this->authorizedBooking($request);
+        return $this->pdfResponse($request, $booking['booking_reference'] . '-confirmation.pdf', $this->confirmationLines($booking));
+    }
+
+    /**
+     * The same confirmation voucher the guest downloads, for a saved booking,
+     * as [filename, PDF bytes]. Used to attach the voucher to booking emails.
+     */
+    public function confirmationPdf(string $bookingId): array
+    {
+        $booking = $this->one(
+            'SELECT b.*, c.full_name, c.email, c.phone, c.nationality FROM bookings b '
+            . 'JOIN customers c ON c.id = b.customer_id WHERE b.id = ? LIMIT 1',
+            $bookingId
+        );
+        if (!$booking) {
+            throw new \RuntimeException('Booking not found for its voucher.');
+        }
+        return [$booking['booking_reference'] . '-confirmation.pdf', $this->buildPdf($this->confirmationLines($booking))];
+    }
+
+    private function confirmationLines(array $booking): array
+    {
         $extras = $this->all(
             'SELECT service_name, quantity, total_price FROM booking_extras WHERE booking_id = ? ORDER BY service_name',
             $booking['id']
@@ -47,7 +69,7 @@ final class DocumentService
             '',
             'Keep your booking reference private and contact us if any detail is incorrect.',
         ]);
-        return $this->pdfResponse($request, $booking['booking_reference'] . '-confirmation.pdf', $lines);
+        return $lines;
     }
 
     public function invoice(Request $request, string $invoiceNumber): Response

@@ -362,7 +362,7 @@ def render_booking_dossier(booking) -> bytes:
     site = site_dict(settings)
     language = booking.language if booking.language in COPY else "en"
     t = COPY[language]
-    phone = site.get("business_phone") or "+255 715 518 980"
+    phone = site.get("business_phone") or "+255 774 646 165"
     email = site.get("business_email") or ""
     address = site.get("business_address") or "Abeid Amani Karume International Airport, Zanzibar, Tanzania"
     contact_line = "  ·  ".join(x for x in ("Mambo Car Hire", phone, email, site.get("website"), address) if x)

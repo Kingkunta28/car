@@ -3,6 +3,7 @@ import { CalendarDays, CarFront, CirclePlus, Pencil } from "lucide-react";
 import { cx, fmtDate, usd } from "../../lib/format";
 import { isPerDay } from "../../lib/content";
 import { effectiveReturn } from "../../lib/bookingLocations";
+import { STEPS } from "../../lib/bookingFlow";
 import { VehicleImage } from "../VehicleCard";
 import { AnimatedPrice } from "../Motion";
 import { SPOT_ICONS, spotName } from "./LocationStep";
@@ -13,25 +14,24 @@ const shortDate = (iso) => fmtDate(iso, { day: "numeric", month: "short" });
 function legText(leg, t) {
   if (!leg?.spot) return "";
   const name = spotName(leg.spot, t);
-  if (leg.spot === "OUTSIDE_ZONE") return [name, leg.area, leg.detail].filter((x) => (x || "").trim()).join(" — ");
   return leg.detail?.trim() ? `${name} — ${leg.detail.trim()}` : name;
 }
 
-/** Clickable recap chips under the progress bar: location · dates · car · extras. */
+/** Clickable recap chips under the progress bar: car · dates · location · extras. */
 export function TripChips({ s, step, vehicle, price, extrasCount, onJump }) {
   const { t } = useTranslation();
   const chips = [];
-  if (step > 0 && s.pickup.spot) chips.push({ to: 0, icon: SPOT_ICONS[s.pickup.spot], text: spotName(s.pickup.spot, t) });
-  if (step > 1 && price.rental_days) {
-    chips.push({ to: 1, icon: CalendarDays, text: `${shortDate(s.pickup_date)} → ${shortDate(s.return_date)} · ${t("booking.durationDays", { count: price.rental_days })}` });
+  if (step > STEPS.CAR && vehicle) chips.push({ id: "car", to: STEPS.CAR, icon: CarFront, text: vehicle.name });
+  if (step > STEPS.CAR && price.rental_days) {
+    chips.push({ id: "dates", to: STEPS.CAR, icon: CalendarDays, text: `${shortDate(s.pickup_date)} → ${shortDate(s.return_date)} · ${t("booking.durationDays", { count: price.rental_days })}` });
   }
-  if (step > 2 && vehicle) chips.push({ to: 2, icon: CarFront, text: vehicle.name });
-  if (step > 3) chips.push({ to: 3, icon: CirclePlus, text: extrasCount ? t("booking.flow.extrasCount", { count: extrasCount }) : t("booking.flow.noExtras") });
+  if (step > STEPS.LOCATIONS && s.pickup.spot) chips.push({ id: "place", to: STEPS.LOCATIONS, icon: SPOT_ICONS[s.pickup.spot], text: spotName(s.pickup.spot, t) });
+  if (step > STEPS.EXTRAS) chips.push({ id: "extras", to: STEPS.EXTRAS, icon: CirclePlus, text: extrasCount ? t("booking.flow.extrasCount", { count: extrasCount }) : t("booking.flow.noExtras") });
   if (!chips.length) return null;
   return (
     <ul className="mb-5 flex flex-wrap gap-2" aria-label={t("booking.yourBooking")}>
-      {chips.map(({ to, icon: Icon, text }) => (
-        <li key={to}>
+      {chips.map(({ id, to, icon: Icon, text }) => (
+        <li key={id}>
           <button type="button" onClick={() => onJump(to)} aria-label={`${text} — ${t("booking.review.edit")}`}
             className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-navy-100 bg-navy-50/80 px-3 text-xs font-semibold text-navy-900 transition hover:border-navy-600 hover:bg-white">
             <Icon className="size-3.5 shrink-0 text-navy-600" aria-hidden />
@@ -67,7 +67,7 @@ function Row({ label, value, sub, onEdit, editLabel }) {
  * Full price breakdown. `onJump` (optional) adds edit buttons that return to
  * the step where each detail is set.
  */
-export default function BookingSummary({ s, price, vehicle, options, onJump, showImage, className }) {
+export default function BookingSummary({ s, price, vehicle, options, onJump, showImage, showCustomer, className }) {
   const { t } = useTranslation();
   const q = price?.grand_total ? price : null;
   const ret = effectiveReturn(s);
@@ -85,19 +85,27 @@ export default function BookingSummary({ s, price, vehicle, options, onJump, sho
       <div className="p-5">
         <h3 className="font-display text-2xl font-bold">{t("booking.priceSummary")}</h3>
         <dl className="mt-2 divide-y divide-line">
-          <Row label={t("booking.pickupLocation")} sub={legText(s.pickup, t) || "—"} value={q ? fee(q.pickup_fee) : null}
-            {...edit(0, t("booking.pickupLocation"))} />
-          <Row label={t("booking.returnLocation")} sub={legText(ret, t) || "—"} value={q ? fee(q.return_fee) : null}
-            {...edit(0, t("booking.returnLocation"))} />
+          {showCustomer && [
+            ["name", t("booking.fullName"), s.customer.full_name],
+            ["phone", t("booking.flow.whatsapp"), s.customer.phone],
+            ["email", t("booking.email"), s.customer.email],
+          ].map(([key, label, value]) => <Row key={key} label={label} sub={(value || "").trim() || "—"} />)}
+          <Row label={t("booking.vehicle")}
+            sub={vehicle ? `${vehicle.name}${q ? ` · ${q.rental_days} × ${usd(q.daily_rate)}` : ""}` : "—"}
+            value={q ? usd(q.rental_total) : null} {...edit(STEPS.CAR, t("booking.vehicle"))} />
           <Row label={t("booking.flow.whenLabel")}
             sub={s.pickup_date && s.return_date
               ? `${fmtDate(s.pickup_date)} ${s.pickup_time} → ${fmtDate(s.return_date)} ${s.return_time}`
               : "—"}
             value={q ? t("booking.durationDays", { count: q.rental_days }) : null}
-            {...edit(1, t("booking.flow.whenLabel"))} />
-          <Row label={t("booking.vehicle")}
-            sub={vehicle ? `${vehicle.name}${q ? ` · ${q.rental_days} × ${usd(q.daily_rate)}` : ""}` : "—"}
-            value={q ? usd(q.rental_total) : null} {...edit(2, t("booking.vehicle"))} />
+            {...edit(STEPS.CAR, t("booking.flow.whenLabel"))} />
+          <Row label={t("booking.pickupLocation")} sub={legText(s.pickup, t) || "—"} value={q ? fee(q.pickup_fee) : null}
+            {...edit(STEPS.LOCATIONS, t("booking.pickupLocation"))} />
+          <Row label={t("booking.returnLocation")} sub={legText(ret, t) || "—"} value={q ? fee(q.return_fee) : null}
+            {...edit(STEPS.LOCATIONS, t("booking.returnLocation"))} />
+          {s.pickup.spot === "AIRPORT" && s.flight_number?.trim() && (
+            <Row label={t("booking.flightNumber")} sub={s.flight_number.trim().toUpperCase()} />
+          )}
           {extraLines.length > 0 ? extraLines.map((line, index) => (
             <Row key={line.code}
               label={index === 0 ? t("booking.review.extras") : ""}
@@ -105,9 +113,9 @@ export default function BookingSummary({ s, price, vehicle, options, onJump, sho
                 isPerDay(line.pricing_type)
                   ? `${line.pricing_type === "PER_DAY" ? "" : ` × ${line.quantity}`} · ${t("booking.durationDays", { count: q.rental_days })}`
                   : line.quantity > 1 ? ` × ${line.quantity}` : ""}`}
-              value={usd(line.total)} {...(index === 0 ? edit(3, t("booking.review.extras")) : {})} />
+              value={usd(line.total)} {...(index === 0 ? edit(STEPS.EXTRAS, t("booking.review.extras")) : {})} />
           )) : (
-            <Row label={t("booking.review.extras")} sub={t("booking.review.none")} {...edit(3, t("booking.review.extras"))} />
+            <Row label={t("booking.review.extras")} sub={t("booking.review.none")} {...edit(STEPS.EXTRAS, t("booking.review.extras"))} />
           )}
           {q && Number(q.tax_amount) > 0 && <Row label={`${q.tax_label || t("booking.tax")} (${q.tax_rate}%)`} value={usd(q.tax_amount)} />}
         </dl>

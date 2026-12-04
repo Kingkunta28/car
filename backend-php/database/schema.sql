@@ -15,7 +15,7 @@ CREATE TABLE admin_users (
 
 CREATE TABLE sequences (
     sequence_key VARCHAR(40) PRIMARY KEY,
-    last_value BIGINT UNSIGNED NOT NULL DEFAULT 0
+    `last_value` BIGINT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE site_settings (
@@ -23,8 +23,8 @@ CREATE TABLE site_settings (
     business_name VARCHAR(120) NOT NULL DEFAULT 'Mambo Car Hire',
     tagline VARCHAR(160) NOT NULL DEFAULT 'Drive Zanzibar with Confidence.',
     business_email VARCHAR(254) NOT NULL DEFAULT '',
-    business_phone VARCHAR(40) NOT NULL DEFAULT '+255 715 518 980',
-    whatsapp_number VARCHAR(20) NOT NULL DEFAULT '255715518980',
+    business_phone VARCHAR(40) NOT NULL DEFAULT '+255 774 646 165',
+    whatsapp_number VARCHAR(20) NOT NULL DEFAULT '255774646165',
     business_address VARCHAR(255) NOT NULL DEFAULT 'Abeid Amani Karume International Airport, Zanzibar, Tanzania',
     logo_path VARCHAR(255) NOT NULL DEFAULT '',
     hero_image_path VARCHAR(255) NOT NULL DEFAULT '',

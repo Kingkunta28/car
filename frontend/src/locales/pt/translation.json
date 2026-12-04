@@ -462,15 +462,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Local",
-        "dates": "Datas",
-        "vehicle": "Carro",
+        "car": "Carro e datas",
+        "locations": "Locais",
         "extras": "Extras",
-        "details": "Dados"
+        "details": "Os seus dados"
       },
-      "subtitle": "Cinco passos rápidos. Nenhum pagamento é feito online.",
+      "subtitle": "Quatro passos rápidos. Paga à chegada.",
       "locationTitle": "Onde devemos levar o seu carro?",
-      "locationLead": "Escolha onde quer levantar o carro.",
+      "locationLead": "A entrega é gratuita dentro da zona gratuita.",
       "spots": {
         "AIRPORT": {
           "name": "Aeroporto de Zanzibar",
@@ -497,8 +496,8 @@
         "OUTSIDE_ZONE": {
           "name": "Fora da zona gratuita",
           "hint": "Hotéis e moradias de praia",
-          "detailLabel": "Hotel ou morada exata",
-          "detailHint": "Hotel, resort, moradia ou morada"
+          "detailLabel": "Morada ou nome do hotel",
+          "detailHint": "Onde devemos levar o carro?"
         }
       },
       "addDriverNote": "Adicionar uma nota para o nosso motorista",
@@ -530,8 +529,8 @@
       "luggage": "Malas",
       "doors": "Portas",
       "transmission": "Caixa de velocidades",
-      "extrasTitle": "Algum extra?",
-      "extrasLead": "Adicione o que precisar. O total é atualizado de imediato.",
+      "extrasTitle": "Deseja algum extra?",
+      "extrasLead": "Toque em + para adicionar. O total atualiza de imediato.",
       "permitName": "Licença de condução de Zanzibar",
       "driverNumber": "Condutor {{number}}",
       "driverName": "Nome completo do condutor",
@@ -548,15 +547,35 @@
       "confirm": "Confirmar reserva",
       "confirming": "A reservar…",
       "fixFields": "Preencha os campos assinalados.",
-      "detailsTitle": "Quase pronto! Quem vai conduzir?",
-      "detailsLead": "Enviaremos o voucher da reserva para este email.",
+      "detailsTitle": "Quase pronto! Os seus dados",
+      "detailsLead": "Só precisamos de três dados para confirmar a sua reserva.",
       "whatsapp": "Número de WhatsApp",
       "whatsappHint": "Com o indicativo do país, p. ex. +351 912 345 678",
       "country": "País",
-      "payTitle": "Como quer pagar?",
+      "payTitle": "Paga à chegada",
       "payAtPickup": "Pagar no levantamento",
       "leadTime_one": "O levantamento tem de ser daqui a pelo menos {{count}} hora.",
-      "leadTime_other": "O levantamento tem de ser daqui a pelo menos {{count}} horas."
+      "leadTime_other": "O levantamento tem de ser daqui a pelo menos {{count}} horas.",
+      "carTitle": "Escolha o seu carro",
+      "carLead": "Preços por dia em dólares americanos. Escolha um carro e depois as datas.",
+      "yourCar": "O seu carro",
+      "changeCar": "Mudar de carro",
+      "forDays_one": "{{total}} por {{count}} dia",
+      "forDays_other": "{{total}} por {{count}} dias",
+      "outsideFeeNote": "Fora da zona gratuita custa {{amount}} por cada entrega ou recolha.",
+      "flightNumberOptional": "Número do voo (opcional)",
+      "flightHint": "Ajuda-nos a prever atrasos.",
+      "flightInvalid": "Use apenas letras e números, por exemplo KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "Não são precisos documentos agora. Pode tratar dos documentos da licença com a nossa equipa depois de reservar.",
+      "extrasOptional": "Todos os extras são opcionais. Pode continuar sem adicionar nenhum.",
+      "extraUnavailable": "Um dos extras escolhidos já não está disponível. Remova-o, por favor.",
+      "extraTooMany_one": "Pode adicionar até {{count}}.",
+      "extraTooMany_other": "Pode adicionar até {{count}}.",
+      "emailHint": "A confirmação e o voucher em PDF são enviados para aqui.",
+      "payDescription": "Não é cobrado nada agora. Paga quando receber o carro.",
+      "termsAgree": "Ao confirmar, aceita os nossos",
+      "afterBooking": "Depois de confirmar, enviamos por email a confirmação da reserva com o voucher em PDF."
     }
   },
   "seo": {
@@ -612,7 +631,8 @@
     "downloadError": "Não foi possível descarregar. Tente novamente.",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",
-    "downloadDocuments": "Transferir pacote de documentos"
+    "downloadDocuments": "Transferir pacote de documentos",
+    "downloadVoucher": "Descarregar o voucher da reserva (PDF)"
   },
   "manage": {
     "title": "Gerir a reserva",

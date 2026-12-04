@@ -289,7 +289,7 @@ def _status_label(booking, t):
 
 
 def _contact(site):
-    phone = site.get("business_phone") or "+255 715 518 980"
+    phone = site.get("business_phone") or "+255 774 646 165"
     email = site.get("business_email") or ""
     address = site.get("business_address") or "Abeid Amani Karume International Airport, Zanzibar, Tanzania"
     whatsapp = "".join(ch for ch in (site.get("whatsapp_number") or "") if ch.isdigit())

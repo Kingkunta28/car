@@ -462,15 +462,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Lieu",
-        "dates": "Dates",
-        "vehicle": "Voiture",
+        "car": "Voiture et dates",
+        "locations": "Lieux",
         "extras": "Options",
-        "details": "Infos"
+        "details": "Vos coordonnées"
       },
-      "subtitle": "Cinq étapes rapides. Aucun paiement en ligne.",
+      "subtitle": "Quatre étapes rapides. Vous payez à l'arrivée.",
       "locationTitle": "Où devons-nous livrer votre voiture ?",
-      "locationLead": "Choisissez où vous souhaitez récupérer la voiture.",
+      "locationLead": "La livraison est gratuite dans la zone gratuite.",
       "spots": {
         "AIRPORT": {
           "name": "Aéroport de Zanzibar",
@@ -497,8 +496,8 @@
         "OUTSIDE_ZONE": {
           "name": "Hors zone gratuite",
           "hint": "Hôtels et villas en bord de mer",
-          "detailLabel": "Hôtel ou adresse exacte",
-          "detailHint": "Hôtel, resort, villa ou adresse"
+          "detailLabel": "Adresse ou nom de l'hôtel",
+          "detailHint": "Où devons-nous livrer la voiture ?"
         }
       },
       "addDriverNote": "Ajouter une note pour notre chauffeur",
@@ -530,8 +529,8 @@
       "luggage": "Bagages",
       "doors": "Portes",
       "transmission": "Boîte de vitesses",
-      "extrasTitle": "Des options ?",
-      "extrasLead": "Ajoutez ce dont vous avez besoin. Le total se met à jour aussitôt.",
+      "extrasTitle": "Souhaitez-vous des options ?",
+      "extrasLead": "Touchez + pour ajouter. Le total se met à jour aussitôt.",
       "permitName": "Permis de conduire de Zanzibar",
       "driverNumber": "Conducteur {{number}}",
       "driverName": "Nom complet du conducteur",
@@ -548,15 +547,35 @@
       "confirm": "Confirmer la réservation",
       "confirming": "Réservation…",
       "fixFields": "Veuillez compléter les champs signalés.",
-      "detailsTitle": "Presque fini ! Qui conduit ?",
-      "detailsLead": "Nous enverrons votre bon de réservation à cette adresse e-mail.",
+      "detailsTitle": "Presque terminé ! Vos coordonnées",
+      "detailsLead": "Il ne nous faut que trois informations pour confirmer votre réservation.",
       "whatsapp": "Numéro WhatsApp",
       "whatsappHint": "Avec l'indicatif du pays, ex. +33 6 12 34 56 78",
       "country": "Pays",
-      "payTitle": "Comment souhaitez-vous payer ?",
+      "payTitle": "Vous payez à l'arrivée",
       "payAtPickup": "Payer à la prise en charge",
       "leadTime_one": "La prise en charge doit avoir lieu dans au moins {{count}} heure.",
-      "leadTime_other": "La prise en charge doit avoir lieu dans au moins {{count}} heures."
+      "leadTime_other": "La prise en charge doit avoir lieu dans au moins {{count}} heures.",
+      "carTitle": "Choisissez votre voiture",
+      "carLead": "Prix par jour en dollars américains. Choisissez une voiture, puis vos dates.",
+      "yourCar": "Votre voiture",
+      "changeCar": "Changer de voiture",
+      "forDays_one": "{{total}} pour {{count}} jour",
+      "forDays_other": "{{total}} pour {{count}} jours",
+      "outsideFeeNote": "Hors de la zone gratuite, chaque livraison ou reprise coûte {{amount}}.",
+      "flightNumberOptional": "Numéro de vol (facultatif)",
+      "flightHint": "Nous aide à anticiper les retards.",
+      "flightInvalid": "Utilisez uniquement des lettres et des chiffres, par exemple KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "Aucun document n'est nécessaire maintenant. Vous pourrez organiser les documents du permis avec notre équipe après la réservation.",
+      "extrasOptional": "Toutes les options sont facultatives. Vous pouvez continuer sans en ajouter.",
+      "extraUnavailable": "L'une des options choisies n'est plus disponible. Veuillez la retirer.",
+      "extraTooMany_one": "Vous pouvez en ajouter jusqu'à {{count}}.",
+      "extraTooMany_other": "Vous pouvez en ajouter jusqu'à {{count}}.",
+      "emailHint": "Votre confirmation et votre bon PDF sont envoyés ici.",
+      "payDescription": "Rien n'est prélevé maintenant. Vous payez à la remise de la voiture.",
+      "termsAgree": "En confirmant, vous acceptez nos",
+      "afterBooking": "Après confirmation, nous vous envoyons par e-mail la confirmation de réservation avec votre bon PDF."
     }
   },
   "seo": {
@@ -612,7 +631,8 @@
     "downloadError": "Téléchargement impossible. Veuillez réessayer.",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
-    "downloadDocuments": "Télécharger le dossier de documents"
+    "downloadDocuments": "Télécharger le dossier de documents",
+    "downloadVoucher": "Télécharger le bon de réservation (PDF)"
   },
   "manage": {
     "title": "Gérer votre réservation",

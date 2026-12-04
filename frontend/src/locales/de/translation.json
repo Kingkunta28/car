@@ -462,15 +462,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Ort",
-        "dates": "Daten",
-        "vehicle": "Auto",
+        "car": "Auto & Termine",
+        "locations": "Orte",
         "extras": "Extras",
-        "details": "Angaben"
+        "details": "Ihre Daten"
       },
-      "subtitle": "Fünf schnelle Schritte. Online wird nichts bezahlt.",
+      "subtitle": "Vier schnelle Schritte. Sie zahlen bei Ankunft.",
       "locationTitle": "Wohin sollen wir Ihr Auto bringen?",
-      "locationLead": "Wählen Sie, wo Sie das Auto übernehmen möchten.",
+      "locationLead": "In der kostenlosen Zone ist die Lieferung gratis.",
       "spots": {
         "AIRPORT": {
           "name": "Flughafen Sansibar",
@@ -497,8 +496,8 @@
         "OUTSIDE_ZONE": {
           "name": "Außerhalb der Gratiszone",
           "hint": "Strandhotels und Villen",
-          "detailLabel": "Hotel oder genaue Adresse",
-          "detailHint": "Hotel, Resort, Villa oder Adresse"
+          "detailLabel": "Adresse oder Hotelname",
+          "detailHint": "Wohin sollen wir das Auto bringen?"
         }
       },
       "addDriverNote": "Notiz für unseren Fahrer hinzufügen",
@@ -530,8 +529,8 @@
       "luggage": "Gepäck",
       "doors": "Türen",
       "transmission": "Getriebe",
-      "extrasTitle": "Extras gewünscht?",
-      "extrasLead": "Fügen Sie hinzu, was Sie brauchen. Der Gesamtpreis wird sofort aktualisiert.",
+      "extrasTitle": "Möchten Sie Extras?",
+      "extrasLead": "Tippen Sie auf +, um etwas hinzuzufügen. Der Gesamtpreis aktualisiert sich sofort.",
       "permitName": "Sansibar-Fahrerlaubnis",
       "driverNumber": "Fahrer {{number}}",
       "driverName": "Vollständiger Name des Fahrers",
@@ -548,15 +547,35 @@
       "confirm": "Buchung bestätigen",
       "confirming": "Wird gebucht…",
       "fixFields": "Bitte füllen Sie die markierten Felder aus.",
-      "detailsTitle": "Fast geschafft! Wer fährt?",
-      "detailsLead": "Wir senden Ihren Buchungsgutschein an diese E-Mail-Adresse.",
+      "detailsTitle": "Fast geschafft! Ihre Daten",
+      "detailsLead": "Wir brauchen nur drei Angaben, um Ihre Buchung zu bestätigen.",
       "whatsapp": "WhatsApp-Nummer",
       "whatsappHint": "Mit Ländervorwahl, z. B. +49 151 23456789",
       "country": "Land",
-      "payTitle": "Wie möchten Sie bezahlen?",
+      "payTitle": "Sie zahlen bei Ankunft",
       "payAtPickup": "Bei Abholung bezahlen",
       "leadTime_one": "Die Abholung muss mindestens {{count}} Stunde im Voraus liegen.",
-      "leadTime_other": "Die Abholung muss mindestens {{count}} Stunden im Voraus liegen."
+      "leadTime_other": "Die Abholung muss mindestens {{count}} Stunden im Voraus liegen.",
+      "carTitle": "Wählen Sie Ihr Auto",
+      "carLead": "Tagespreise in US-Dollar. Wählen Sie ein Auto, dann Ihre Termine.",
+      "yourCar": "Ihr Auto",
+      "changeCar": "Auto wechseln",
+      "forDays_one": "{{total}} für {{count}} Tag",
+      "forDays_other": "{{total}} für {{count}} Tage",
+      "outsideFeeNote": "Außerhalb der kostenlosen Zone kostet jede Lieferung oder Abholung {{amount}}.",
+      "flightNumberOptional": "Flugnummer (optional)",
+      "flightHint": "Hilft uns, Verspätungen einzuplanen.",
+      "flightInvalid": "Bitte nur Buchstaben und Ziffern, zum Beispiel KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "Jetzt sind keine Dokumente nötig. Die Unterlagen für die Fahrerlaubnis klären Sie nach der Buchung mit unserem Team.",
+      "extrasOptional": "Alle Extras sind optional. Sie können ohne Extras fortfahren.",
+      "extraUnavailable": "Eines der gewählten Extras ist nicht mehr verfügbar. Bitte entfernen Sie es.",
+      "extraTooMany_one": "Sie können bis zu {{count}} hinzufügen.",
+      "extraTooMany_other": "Sie können bis zu {{count}} hinzufügen.",
+      "emailHint": "Hierhin senden wir Ihre Bestätigung und den PDF-Voucher.",
+      "payDescription": "Jetzt wird nichts abgebucht. Sie zahlen bei der Übergabe des Autos.",
+      "termsAgree": "Mit der Bestätigung akzeptieren Sie unsere",
+      "afterBooking": "Nach der Bestätigung senden wir Ihnen die Buchungsbestätigung mit dem PDF-Voucher per E-Mail."
     }
   },
   "seo": {
@@ -612,7 +631,8 @@
     "downloadError": "Download fehlgeschlagen. Bitte versuchen Sie es erneut.",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
-    "downloadDocuments": "Dokumentenpaket herunterladen"
+    "downloadDocuments": "Dokumentenpaket herunterladen",
+    "downloadVoucher": "Buchungsvoucher herunterladen (PDF)"
   },
   "manage": {
     "title": "Buchung verwalten",

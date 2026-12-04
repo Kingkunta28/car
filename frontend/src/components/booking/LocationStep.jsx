@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Building2, Hotel, Info, MapPin, MessageSquarePlus, Plane, Ship } from "lucide-react";
+import { Building2, Hotel, Info, MapPin, Plane, Ship } from "lucide-react";
 import { cx, usd } from "../../lib/format";
-import { MAX_AREA, MAX_DETAIL, MAX_INSTRUCTIONS, SPOTS, spotById, spotFee } from "../../lib/bookingLocations";
+import { MAX_DETAIL, SPOTS, spotById, spotFee } from "../../lib/bookingLocations";
 import { Field } from "../ui";
 import { FeePill, FieldError, SelectCard, StepHeading, Toggle } from "./controls";
 
@@ -51,49 +50,36 @@ function SpotGrid({ prefix, leg, onChange, options, errors, compact }) {
   );
 }
 
-function LegDetails({ prefix, leg, onChange, options, errors }) {
+function LegDetails({ prefix, leg, onChange, options, errors, flightNumber, onFlightNumber }) {
   const { t } = useTranslation();
-  const [notesOpen, setNotesOpen] = useState(!!leg.instructions);
   const spot = spotById(leg.spot);
   if (!spot) return null;
   const set = (patch) => onChange({ ...leg, ...patch });
+  // Only the spots that need a detail show a field: the hotel name, the
+  // address outside the free zone, or the flight number at the airport.
+  const showDetail = spot.detailRequired;
+  const showFlight = spot.id === "AIRPORT" && onFlightNumber;
+  if (!showDetail && !showFlight && spot.id !== "OUTSIDE_ZONE") return null;
   return (
     <div key={spot.id} className="step-pane mt-4 space-y-4 rounded-2xl border border-navy-100 bg-navy-50/60 p-4">
-      {spot.id === "AIRPORT" && (
+      {spot.id === "OUTSIDE_ZONE" && (
         <p className="flex gap-2.5 text-sm text-navy-900">
           <Info className="mt-0.5 size-4 shrink-0 text-navy-600" aria-hidden />
-          {t("booking.meetAtAirport", { airport: options.default_arrival_airport })}
+          {t("booking.flow.outsideFeeNote", { amount: usd(spotFee(spot, options)) })}
         </p>
       )}
-      {spot.id === "OUTSIDE_ZONE" && (
-        <>
-          <p className="flex gap-2.5 text-sm text-navy-900">
-            <Info className="mt-0.5 size-4 shrink-0 text-navy-600" aria-hidden />
-            {t("booking.deliveryFeeRule", { amount: usd(spotFee(spot, options)) })}
-          </p>
-          <Field label={t("booking.location")} required error={errors[`${prefix}_area`]} hint={t("booking.destinationHint")}>
-            {(a) => <input {...a} className="input" value={leg.area} maxLength={MAX_AREA} autoComplete="off"
-              onChange={(e) => set({ area: e.target.value })} />}
-          </Field>
-        </>
-      )}
-      {spot.type !== "AIRPORT" && (
-        <Field label={t(`booking.flow.spots.${spot.id}.detailLabel`)} required={!!spot.detailRequired}
+      {showDetail && (
+        <Field label={t(`booking.flow.spots.${spot.id}.detailLabel`)} required
           error={errors[`${prefix}_address`]} hint={t(`booking.flow.spots.${spot.id}.detailHint`)}>
           {(a) => <input {...a} className="input" value={leg.detail} maxLength={MAX_DETAIL} autoComplete="off"
             onChange={(e) => set({ detail: e.target.value })} />}
         </Field>
       )}
-      {notesOpen ? (
-        <Field label={t("booking.instructions")} hint={spot.id === "AIRPORT" ? t("booking.airportInstructions") : t("booking.addressInstructions")}>
-          {(a) => <textarea {...a} rows={2} className="input" value={leg.instructions} maxLength={MAX_INSTRUCTIONS}
-            onChange={(e) => set({ instructions: e.target.value })} />}
+      {showFlight && (
+        <Field label={t("booking.flow.flightNumberOptional")} error={errors.flight_number} hint={t("booking.flow.flightHint")}>
+          {(a) => <input {...a} className="input uppercase" placeholder={t("booking.flightExample")} value={flightNumber}
+            maxLength={20} autoComplete="off" onChange={(e) => onFlightNumber(e.target.value)} />}
         </Field>
-      ) : (
-        <button type="button" onClick={() => setNotesOpen(true)}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline">
-          <MessageSquarePlus className="size-4" aria-hidden /> {t("booking.flow.addDriverNote")}
-        </button>
       )}
     </div>
   );
@@ -109,7 +95,8 @@ export default function LocationStep({ s, up, options, errors }) {
     <div>
       <StepHeading title={t("booking.flow.locationTitle")} lead={t("booking.flow.locationLead")} />
       <SpotGrid prefix="pickup" leg={s.pickup} options={options} errors={errors} onChange={(pickup) => up({ pickup })} />
-      <LegDetails prefix="pickup" leg={s.pickup} options={options} errors={errors} onChange={(pickup) => up({ pickup })} />
+      <LegDetails prefix="pickup" leg={s.pickup} options={options} errors={errors} onChange={(pickup) => up({ pickup })}
+        flightNumber={s.flight_number} onFlightNumber={(flight_number) => up({ flight_number })} />
 
       <div className="mt-7 border-t border-line pt-6">
         <Toggle id="same-return" checked={s.sameReturn}

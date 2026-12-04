@@ -170,11 +170,15 @@ class BookingCreateSerializer(TripSerializer):
         legacy_present = any(uploaded.get(key) for key in ("passport", "driving_licence"))
         indexed_keys = [key for key in uploaded if key.startswith("permit_guest_")]
 
+        # Documents for the driving permit are arranged with the team after
+        # booking, so the booking form sends none. Older clients may still
+        # upload them; a driver who uploads must send both pages.
+        def upload_errors(index, passport, licence):
+            missing = [label for upload, label in ((passport, "passport page"), (licence, "driving licence page"))
+                       if upload is None]
+            return f"Guest {index}: upload the {' and '.join(missing)}." if len(missing) == 1 else None
+
         if guest_metadata is not None:
-            if permit_requested and not guest_metadata:
-                raise serializers.ValidationError({
-                    "permit_guests": "Add at least one guest requesting a permit."
-                })
             if not permit_requested and guest_metadata:
                 raise serializers.ValidationError({"permit_guests": "Select the driving permit service first."})
             groups = []
@@ -182,15 +186,11 @@ class BookingCreateSerializer(TripSerializer):
             for index, guest in enumerate(guest_metadata, start=1):
                 passport = self._single_upload(uploaded, f"permit_guest_{index}_passport")
                 licence = self._single_upload(uploaded, f"permit_guest_{index}_driving_licence")
-                if passport is None or licence is None:
-                    missing = []
-                    if passport is None:
-                        missing.append("passport page")
-                    if licence is None:
-                        missing.append("driving licence page")
-                    errors.append(f"Guest {index}: upload the {' and '.join(missing)}.")
-                groups.append({"guest_number": index, "guest_name": guest["guest_name"],
-                               "passport": passport, "driving_licence": licence})
+                if error := upload_errors(index, passport, licence):
+                    errors.append(error)
+                if passport is not None and licence is not None:
+                    groups.append({"guest_number": index, "guest_name": guest["guest_name"],
+                                   "passport": passport, "driving_licence": licence})
             if errors:
                 raise serializers.ValidationError({"documents": errors})
             attrs["permit_document_groups"] = groups
@@ -199,17 +199,15 @@ class BookingCreateSerializer(TripSerializer):
                 raise serializers.ValidationError({"permit_guests": "Add a name for each guest with uploaded documents."})
             passport = self._single_upload(uploaded, "passport")
             licence = self._single_upload(uploaded, "driving_licence")
-            missing = []
-            if passport is None:
-                missing.append("passport page")
-            if licence is None:
-                missing.append("driving licence page")
-            if missing:
-                raise serializers.ValidationError({"documents": f"Guest 1: upload the {' and '.join(missing)}."})
-            name = attrs["customer"]["full_name"]
-            attrs["permit_guests"] = [{"guest_name": name}]
-            attrs["permit_document_groups"] = [{"guest_number": 1, "guest_name": name,
-                                                "passport": passport, "driving_licence": licence}]
+            if error := upload_errors(1, passport, licence):
+                raise serializers.ValidationError({"documents": error})
+            attrs["permit_guests"] = []
+            attrs["permit_document_groups"] = []
+            if passport is not None and licence is not None:
+                name = attrs["customer"]["full_name"]
+                attrs["permit_guests"] = [{"guest_name": name}]
+                attrs["permit_document_groups"] = [{"guest_number": 1, "guest_name": name,
+                                                    "passport": passport, "driving_licence": licence}]
         else:
             if indexed_keys:
                 raise serializers.ValidationError({"permit_guests": "Select the driving permit service first."})

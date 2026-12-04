@@ -1,8 +1,8 @@
 /** Verified public details used across the website and kept language-neutral. */
 export const businessInfo = Object.freeze({
   location: "Abeid Amani Karume International Airport, Zanzibar, Tanzania",
-  phone: "+255 715 518 980",
-  whatsapp: "255715518980",
+  phone: "+255 774 646 165",
+  whatsapp: "255774646165",
 });
 
 export function getBusinessInfo(site) {

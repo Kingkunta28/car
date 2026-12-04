@@ -462,15 +462,14 @@
     },
     "flow": {
       "steps": {
-        "location": "Lugar",
-        "dates": "Fechas",
-        "vehicle": "Coche",
+        "car": "Coche y fechas",
+        "locations": "Lugares",
         "extras": "Extras",
-        "details": "Datos"
+        "details": "Tus datos"
       },
-      "subtitle": "Cinco pasos rápidos. No se cobra nada en línea.",
+      "subtitle": "Cuatro pasos rápidos. Pagas al llegar.",
       "locationTitle": "¿Dónde te llevamos el coche?",
-      "locationLead": "Elige dónde quieres recoger el coche.",
+      "locationLead": "La entrega es gratuita dentro de la zona gratuita.",
       "spots": {
         "AIRPORT": {
           "name": "Aeropuerto de Zanzíbar",
@@ -497,8 +496,8 @@
         "OUTSIDE_ZONE": {
           "name": "Fuera de la zona gratuita",
           "hint": "Hoteles y villas de playa",
-          "detailLabel": "Hotel o dirección exacta",
-          "detailHint": "Hotel, resort, villa o dirección"
+          "detailLabel": "Dirección o nombre del hotel",
+          "detailHint": "¿Dónde te llevamos el coche?"
         }
       },
       "addDriverNote": "Añadir una nota para nuestro conductor",
@@ -530,8 +529,8 @@
       "luggage": "Maletas",
       "doors": "Puertas",
       "transmission": "Transmisión",
-      "extrasTitle": "¿Algún extra?",
-      "extrasLead": "Añade lo que necesites. El total se actualiza al instante.",
+      "extrasTitle": "¿Quieres algún extra?",
+      "extrasLead": "Pulsa + para añadir. El total se actualiza al instante.",
       "permitName": "Permiso de conducir de Zanzíbar",
       "driverNumber": "Conductor {{number}}",
       "driverName": "Nombre completo del conductor",
@@ -548,15 +547,35 @@
       "confirm": "Confirmar reserva",
       "confirming": "Reservando…",
       "fixFields": "Completa los campos marcados.",
-      "detailsTitle": "¡Casi listo! ¿Quién conduce?",
-      "detailsLead": "Enviaremos el bono de reserva a este correo.",
+      "detailsTitle": "¡Casi listo! Tus datos",
+      "detailsLead": "Solo necesitamos tres datos para confirmar tu reserva.",
       "whatsapp": "Número de WhatsApp",
       "whatsappHint": "Con prefijo internacional, p. ej. +34 612 345 678",
       "country": "País",
-      "payTitle": "¿Cómo quieres pagar?",
+      "payTitle": "Pagas al llegar",
       "payAtPickup": "Pagar en la recogida",
       "leadTime_one": "La recogida debe ser al menos dentro de {{count}} hora.",
-      "leadTime_other": "La recogida debe ser al menos dentro de {{count}} horas."
+      "leadTime_other": "La recogida debe ser al menos dentro de {{count}} horas.",
+      "carTitle": "Elige tu coche",
+      "carLead": "Precios por día en dólares estadounidenses. Elige un coche y luego tus fechas.",
+      "yourCar": "Tu coche",
+      "changeCar": "Cambiar coche",
+      "forDays_one": "{{total}} por {{count}} día",
+      "forDays_other": "{{total}} por {{count}} días",
+      "outsideFeeNote": "Fuera de la zona gratuita cuesta {{amount}} por cada entrega o recogida.",
+      "flightNumberOptional": "Número de vuelo (opcional)",
+      "flightHint": "Nos ayuda a prever retrasos.",
+      "flightInvalid": "Usa solo letras y números, por ejemplo KQ 484.",
+      "permitMath": "{{count}} × {{price}} = {{total}}",
+      "permitNote": "Ahora no necesitas documentos. Podrás gestionar los documentos del permiso con nuestro equipo después de reservar.",
+      "extrasOptional": "Todos los extras son opcionales. Puedes continuar sin añadir ninguno.",
+      "extraUnavailable": "Uno de los extras elegidos ya no está disponible. Quítalo, por favor.",
+      "extraTooMany_one": "Puedes añadir hasta {{count}}.",
+      "extraTooMany_other": "Puedes añadir hasta {{count}}.",
+      "emailHint": "Aquí recibirás la confirmación y el bono en PDF.",
+      "payDescription": "Ahora no se cobra nada. Pagas cuando recibes el coche.",
+      "termsAgree": "Al confirmar, aceptas nuestros",
+      "afterBooking": "Cuando confirmes, te enviaremos por email la confirmación de la reserva con el bono en PDF."
     }
   },
   "seo": {
@@ -612,7 +631,8 @@
     "downloadError": "No se pudo descargar. Inténtalo de nuevo.",
     "days_one": "{{count}} día",
     "days_other": "{{count}} días",
-    "downloadDocuments": "Descargar paquete de documentos"
+    "downloadDocuments": "Descargar paquete de documentos",
+    "downloadVoucher": "Descargar el bono de la reserva (PDF)"
   },
   "manage": {
     "title": "Gestiona tu reserva",

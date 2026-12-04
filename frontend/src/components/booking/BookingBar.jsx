@@ -38,7 +38,7 @@ export default function BookingBar({ total, days, isFirst, isLast, submitting, o
             <button type="button" onClick={onNext} disabled={submitting}
               className={cx("group inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-sm font-bold transition active:scale-[0.98] disabled:opacity-70 sm:px-7 sm:text-base",
                 isLast
-                  ? "bg-gradient-to-r from-orange-400 to-orange-300 text-navy-950 shadow-[0_12px_28px_-12px_rgb(253_102_3/0.85)] hover:from-orange-300 hover:to-gold-300"
+                  ? "uppercase tracking-[0.06em] bg-gradient-to-r from-orange-400 to-orange-300 text-navy-950 shadow-[0_12px_28px_-12px_rgb(253_102_3/0.85)] hover:from-orange-300 hover:to-gold-300"
                   : "bg-navy-900 text-white shadow-[0_12px_28px_-14px_rgb(4_31_112/0.8)] hover:bg-navy-800")}>
               {isLast ? (
                 <>

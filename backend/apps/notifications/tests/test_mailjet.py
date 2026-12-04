@@ -136,6 +136,24 @@ class MailjetBookingEmailTests(TestCase):
             self.assertTrue(log.provider_message_id)
             self.assertEqual(log.provider_event, "")  # delivery not yet reported
 
+    def test_simplified_booking_form_emails_customer_and_owner(self):
+        # The four-step form sends only name, WhatsApp and email, and no documents.
+        fake = FakeMailjet()
+        payload, res = self.book(fake, pickup_type="OUTSIDE_ZONE", extras={"driving_permit": 2, "baby_seat": 1},
+                                 pickup_area="", customer={"full_name": "Amina Guest", "email": "amina@example.com",
+                                                           "phone": "+44 7700 900123", "nationality": "", "additional_info": ""})
+        self.assertEqual(res.status_code, 201, res.data)
+        booking = Booking.objects.get(booking_reference=res.data["booking_reference"])
+        by_to = {m["To"][0]["Email"]: m for m in fake.messages()}
+        self.assertEqual(set(by_to), {"amina@example.com", ADMIN})
+        for m in by_to.values():
+            self.assertTrue(any(a["Filename"].endswith(f"Booking-{booking.booking_reference}.pdf") for a in m["Attachments"]))
+        admin = by_to[ADMIN]["HTMLPart"]
+        for text in ("Amina Guest", "amina@example.com", "+44 7700 900123", f"${booking.grand_total}"):
+            self.assertIn(text, admin)
+        self.assertEqual(set(NotificationLog.objects.filter(booking=booking).values_list("delivery_status", flat=True)),
+                         {DeliveryStatus.SENT})
+
     def test_mailjet_outage_never_affects_the_booking_and_is_retried(self):
         payload, res = self.book(FakeMailjet(status=503))
         self.assertEqual(res.status_code, 201, res.data)

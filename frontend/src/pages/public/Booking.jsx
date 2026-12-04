@@ -4,9 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError, fetchPdf, triggerDownload } from "../../lib/api";
 import { useBookingOptions, useVehicles } from "../../lib/hooks";
 import { calculateBookingPrice } from "../../lib/bookingPrice";
-import {
-  fieldStep, formErrorKey, MAX_PERMIT_GUESTS, mergeDraft, newPermitGuest, pricedExtras, STEP_COUNT, toPayload, validateStep,
-} from "../../lib/bookingFlow";
+import { fieldStep, formErrorKey, mergeDraft, STEP_COUNT, STEPS, toPayload, validateStep } from "../../lib/bookingFlow";
 import { effectiveReturn, legFields } from "../../lib/bookingLocations";
 import { DEFAULT_BOOKING_OPTIONS } from "../../data/vehicles";
 import { saveGuest } from "../../lib/guest";
@@ -15,14 +13,14 @@ import { Alert, ErrorState, PageLoader } from "../../components/ui";
 import BookingProgress from "../../components/booking/BookingProgress";
 import BookingBar from "../../components/booking/BookingBar";
 import BookingSummary, { TripChips } from "../../components/booking/BookingSummary";
-import LocationStep from "../../components/booking/LocationStep";
-import DatesStep from "../../components/booking/DatesStep";
 import VehicleStep from "../../components/booking/VehicleStep";
+import LocationStep from "../../components/booking/LocationStep";
 import ExtrasStep from "../../components/booking/ExtrasStep";
 import DetailsStep from "../../components/booking/DetailsStep";
 
-const DRAFT_KEY = "mambo.booking-draft.v2";
-const LEGACY_DRAFT_KEY = "rafiki.booking-draft";
+const DRAFT_KEY = "mambo.booking-draft.v3";
+// Drafts from earlier versions of the form use a different shape.
+const LEGACY_DRAFT_KEYS = ["rafiki.booking-draft", "mambo.booking-draft.v2"];
 const SUBMISSION_KEY = "rafiki.booking-submission-key";
 
 const newSubmissionKey = () => globalThis.crypto?.randomUUID?.()
@@ -46,7 +44,7 @@ function getSubmissionKey() {
 
 function loadDraft(params) {
   try {
-    sessionStorage.removeItem(LEGACY_DRAFT_KEY); // Drafts from the old 8-step form use a different shape.
+    LEGACY_DRAFT_KEYS.forEach((key) => sessionStorage.removeItem(key));
     return mergeDraft(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"), params);
   } catch {
     return mergeDraft(null, params);
@@ -66,8 +64,6 @@ export default function Booking() {
   const [s, setS] = useState(() => loadDraft(sp));
   const [step, setStep] = useState(0);
   const [maxReached, setMaxReached] = useState(0);
-  const [permitGuests, setPermitGuests] = useState([newPermitGuest()]);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [errors, setErrors] = useState({});
   const [barMessage, setBarMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -83,32 +79,28 @@ export default function Booking() {
     pickupDate: s.pickup_date, pickupTime: s.pickup_time,
     returnDate: s.return_date, returnTime: s.return_time,
     pickupType: legFields(s.pickup).type, returnType: legFields(ret).type,
-    extras: pricedExtras(s.extras, permitGuests),
+    extras: s.extras,
     options,
-  }), [vehicle, s.pickup_date, s.pickup_time, s.return_date, s.return_time, s.pickup, ret, s.extras, permitGuests, options]);
-  const extrasCount = Object.values(pricedExtras(s.extras, permitGuests)).filter((q) => q > 0).length;
+  }), [vehicle, s.pickup_date, s.pickup_time, s.return_date, s.return_time, s.pickup, ret, s.extras, options]);
+  const extrasCount = Object.values(s.extras).filter((q) => q > 0).length;
 
   useEffect(() => {
-    const { accept_terms, ...draft } = s; // eslint-disable-line no-unused-vars
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage may be unavailable */ }
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(s)); } catch { /* storage may be unavailable */ }
   }, [s]);
 
   const touched = () => { setSubmitError(""); setBarMessage(""); };
   const up = (patch) => { touched(); setS((p) => ({ ...p, ...patch })); };
   const upCustomer = (k, v) => { touched(); setErrors((e) => ({ ...e, [`customer.${k}`]: undefined })); setS((p) => ({ ...p, customer: { ...p.customer, [k]: v } })); };
-  const upFlight = (k, v) => { touched(); setS((p) => ({ ...p, flight: { ...p.flight, [k]: v } })); };
-  const setExtra = (code, qty) => { touched(); setS((p) => ({ ...p, extras: { ...p.extras, [code]: qty } })); };
-  const clearError = (key) => setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
-  const setPermitCount = (count) => {
+  const setExtra = (code, qty) => {
     touched();
-    const n = Math.max(0, Math.min(MAX_PERMIT_GUESTS, count));
-    setExtra("driving_permit", n ? 1 : 0);
-    setPermitGuests((previous) => (n ? Array.from({ length: n }, (_, i) => previous[i] || newPermitGuest()) : [newPermitGuest()]));
-    setErrors((previous) => Object.fromEntries(Object.entries(previous).filter(([key]) => !key.startsWith("permit_guests."))));
+    setS((p) => {
+      const extras = { ...p.extras };
+      if (qty > 0) extras[code] = qty; else delete extras[code];
+      return { ...p, extras };
+    });
   };
-  const updatePermitGuest = (index, patch) => { touched(); setPermitGuests((previous) => previous.map((guest, i) => (i === index ? { ...guest, ...patch } : guest))); };
 
-  const ctx = { permitGuests, options, vehicle, price, t };
+  const ctx = { options, vehicle, price, t };
 
   // Once a highlighted field is fixed, its message disappears; new problems
   // only appear when the guest presses Continue again.
@@ -121,7 +113,7 @@ export default function Booking() {
       return Object.keys(kept).length === keys.length ? previous : kept;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, permitGuests]);
+  }, [s, price.error]);
   const stepValid = (i) => Object.keys(validateStep(i, s, ctx)).length === 0;
   const canOpen = (i) => i < step || (i <= maxReached && Array.from({ length: i }, (_, k) => k).every(stepValid));
 
@@ -169,26 +161,13 @@ export default function Booking() {
     setSubmitting(true);
     setSubmitError("");
     setBarMessage("");
-    const withPermit = !!s.extras.driving_permit;
     try {
-      const form = new FormData();
-      form.append("payload", JSON.stringify(toPayload(s, {
-        vehicle, totalAmount: price.grand_total, submissionKey: getSubmissionKey(), permitGuests,
+      const res = await api.post("/bookings/", toPayload(s, {
+        vehicle, totalAmount: price.grand_total, submissionKey: getSubmissionKey(),
         language: document.documentElement.lang || "en",
-      })));
-      if (withPermit) {
-        permitGuests.forEach((guest, index) => {
-          form.append(`permit_guest_${index + 1}_passport`, guest.passport);
-          form.append(`permit_guest_${index + 1}_driving_licence`, guest.driving_licence);
-        });
-        setUploadProgress(0);
-      }
-      const res = await api.upload("/bookings/", form, {
-        onUploadProgress: withPermit ? ({ percent }) => setUploadProgress(percent ?? 0) : undefined,
-      });
+      }));
       // Only a saved booking (201 with a reference and token) reaches the confirmation page.
       if (!res?.booking_reference || !res?.access_token) throw new Error("invalid_booking_response");
-      if (withPermit) setUploadProgress(100);
       saveGuest(res.booking_reference, res.access_token);
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
       let voucher_ready = false;
@@ -251,15 +230,10 @@ export default function Booking() {
               <BookingProgress step={step} canOpen={canOpen} onJump={go} />
               <TripChips s={s} step={step} vehicle={vehicle} price={price} extrasCount={extrasCount} onJump={go} />
               <div key={step} className="step-pane">
-                {step === 0 && <LocationStep {...stepProps} />}
-                {step === 1 && <DatesStep {...stepProps} upFlight={upFlight} />}
-                {step === 2 && <VehicleStep {...stepProps} vehicles={catalogue} />}
-                {step === 3 && (
-                  <ExtrasStep {...stepProps} setExtra={setExtra} price={price} permitGuests={permitGuests}
-                    setPermitCount={setPermitCount} updatePermitGuest={updatePermitGuest} clearError={clearError}
-                    submitting={submitting} uploadProgress={uploadProgress} />
-                )}
-                {step === 4 && <DetailsStep {...stepProps} upCustomer={upCustomer} price={price} vehicle={vehicle} onJump={go} />}
+                {step === STEPS.CAR && <VehicleStep {...stepProps} vehicles={catalogue} />}
+                {step === STEPS.LOCATIONS && <LocationStep {...stepProps} />}
+                {step === STEPS.EXTRAS && <ExtrasStep {...stepProps} setExtra={setExtra} price={price} />}
+                {step === STEPS.DETAILS && <DetailsStep {...stepProps} upCustomer={upCustomer} price={price} vehicle={vehicle} onJump={go} />}
               </div>
               {submitError && <Alert tone="error" className="mt-6">{submitError}</Alert>}
               {/* Lets Enter submit from a text field; the visible buttons live in the bottom bar. */}
@@ -268,7 +242,8 @@ export default function Booking() {
 
             <aside className="hidden lg:block">
               <div className="sticky top-24">
-                <BookingSummary s={s} price={price} vehicle={vehicle} options={options} showImage onJump={isLast ? go : undefined} />
+                <BookingSummary s={s} price={price} vehicle={vehicle} options={options} showImage
+                  showCustomer={isLast} onJump={isLast ? go : undefined} />
               </div>
             </aside>
           </div>

@@ -179,7 +179,7 @@ export default function Confirmation() {
               </div>}
               <div className="space-y-2.5">
                 <Button onClick={getInvoice} loading={busy} icon={Download} size="lg" className="w-full">{t("confirmation.downloadInvoice")}</Button>
-                <Button onClick={getConfirmation} loading={confirmationBusy} icon={Download} variant="outline" size="lg" className="w-full">{voucherReady ? t("confirmation.downloadConfirmation") : t("confirmation.retryVoucher")}</Button>
+                <Button onClick={getConfirmation} loading={confirmationBusy} icon={Download} variant="outline" size="lg" className="w-full">{voucherReady ? t(b?.documents?.length ? "confirmation.downloadConfirmation" : "confirmation.downloadVoucher") : t("confirmation.retryVoucher")}</Button>
                 <Button to="/booking/manage" variant="navy" size="lg" icon={Settings} className="w-full">
                   {paymentMethod === "ONLINE" ? t("confirmation.payView") : t("confirmation.viewPayment")}
                 </Button>
