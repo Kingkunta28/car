@@ -10,6 +10,7 @@ import { useBookingOptions, useResolvedBookingOptions, useReveal, useSite } from
 import { babySeatText, zoneFee } from "../../lib/content";
 import { fmtDate, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
+import { LEGAL_UPDATED } from "../../data/sitePages";
 import { Seo, businessJsonLd } from "../../lib/seo";
 import { Alert, Button, Field } from "../../components/ui";
 import PageHero from "../../components/PageHero";
@@ -249,7 +250,7 @@ export function Privacy() {
   const { data: site } = useSite();
   const business = getBusinessInfo(site);
   return (
-    <Legal title={t("footer.privacy")} path="/privacy" updated={fmtDate("2026-11-01", { month: "long", year: "numeric" })} description={t("footer.privacy")}>
+    <Legal title={t("footer.privacy")} path="/privacy" updated={fmtDate(LEGAL_UPDATED, { month: "long", year: "numeric" })} description={t("footer.privacy")}>
       <section><h2>{t("info.privacy.whoTitle")}</h2><p>{t("info.privacy.whoBody", { company: site?.business_name || "Mambo Car Hire" })}</p></section>
       <section><h2>{t("info.privacy.collectTitle")}</h2><ul>
         <li>{t("info.privacy.contactDetails")}</li>
@@ -274,7 +275,7 @@ export function Terms() {
   const { t } = useTranslation();
   const { data: o } = useBookingOptions();
   return (
-    <Legal title={t("footer.terms")} path="/terms" updated={fmtDate("2026-11-01", { month: "long", year: "numeric" })} description={t("footer.terms")}>
+    <Legal title={t("footer.terms")} path="/terms" updated={fmtDate(LEGAL_UPDATED, { month: "long", year: "numeric" })} description={t("footer.terms")}>
       <section><h2>{t("info.terms.bookingsTitle")}</h2><p>{t("info.terms.bookingsBody", { hours: o?.hold_hours ?? 24 })}</p></section>
       <section><h2>{t("info.terms.pricesTitle")}</h2><p>{t("info.terms.pricesBody")}</p></section>
       <section><h2>{t("info.terms.paymentsTitle")}</h2><p>{t("info.terms.paymentsBody")}</p></section>

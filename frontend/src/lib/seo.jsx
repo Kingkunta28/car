@@ -1,7 +1,9 @@
 import { LANGUAGES } from "../i18n";
 import { getBusinessInfo } from "../data/businessInfo";
+import { resolveSiteUrl } from "../data/sitePages";
 // React 19 hoists <title>, <meta> and <link> rendered anywhere into <head>.
-const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://car-lovat-two.vercel.app").replace(/\/$/, "");
+// Canonical origin; the sitemap is generated from the same value (see vite.config.js).
+const SITE_URL = resolveSiteUrl(import.meta.env.VITE_SITE_URL);
 const DEFAULT_IMAGE = `${SITE_URL}/mambo-og-image.jpg`;
 
 export function Seo({ title, description, path = "", image, noindex = false, jsonLd }) {
