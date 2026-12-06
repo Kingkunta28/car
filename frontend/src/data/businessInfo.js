@@ -1,8 +1,14 @@
 /** Verified public details used across the website and kept language-neutral. */
 export const businessInfo = Object.freeze({
-  location: "Abeid Amani Karume International Airport, Zanzibar, Tanzania",
-  phone: "+255 774 646 165",
+  location: "Abeid Amani Karume International Airport, Zanzibar",
+  // Exactly as the Google Business Profile reads, so map links open the business listing.
+  mapsQuery: "Mambo Car Hire, Abeid Amani Karume International Airport, Zanzibar",
+  // Shown as dialled locally; links use the international form so visitors abroad can call too.
+  phone: "0774 646 165",
+  phoneInternational: "+255 774 646 165",
   whatsapp: "255774646165",
+  supportEmail: "support@mambocarhire.com",
+  bookingEmail: "booking@mambocarhire.com",
 });
 
 export function getBusinessInfo(site) {
@@ -10,18 +16,23 @@ export function getBusinessInfo(site) {
   const address = businessInfo.location;
   const phone = businessInfo.phone;
   const whatsappNumber = businessInfo.whatsapp;
-  const email = site?.business_email?.trim() || "";
-  const encodedAddress = encodeURIComponent(address);
+  const supportEmail = businessInfo.supportEmail;
+  const bookingEmail = businessInfo.bookingEmail;
+  const encodedAddress = encodeURIComponent(businessInfo.mapsQuery);
 
   return {
     businessName,
     location: address,
     address,
     phone,
-    phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "",
+    phoneInternational: businessInfo.phoneInternational,
+    phoneHref: `tel:${businessInfo.phoneInternational.replace(/[^\d+]/g, "")}`,
     whatsappNumber,
-    whatsappDisplay: phone || (whatsappNumber ? `+${whatsappNumber}` : ""),
-    email,
+    whatsappDisplay: phone,
+    email: supportEmail,
+    supportEmail,
+    bookingEmail,
+    emails: [supportEmail, bookingEmail],
     googleMapsUrl: `https://maps.google.com/?q=${encodedAddress}`,
     googleMapsEmbedUrl: `https://maps.google.com/maps?q=${encodedAddress}&z=13&output=embed`,
     // The Contact page has no social links configured, so do not invent any.

@@ -270,7 +270,7 @@ function Footer() {
             <ul className="mt-5 space-y-4">
               {business.phone && <ContactItem icon={Phone} label={t("footer.phone")} href={business.phoneHref}>{business.phone}</ContactItem>}
               {wa && <ContactItem icon={MessageCircle} label={t("footer.whatsappSupport")} href={wa} external>{business.whatsappDisplay}</ContactItem>}
-              {business.email && <ContactItem icon={Mail} label={t("footer.email")} href={`mailto:${business.email}`}>{business.email}</ContactItem>}
+              {business.emails.map((email) => <ContactItem key={email} icon={Mail} label={t("footer.email")} href={`mailto:${email}`}>{email}</ContactItem>)}
               <ContactItem icon={MapPin} label={t("footer.place")} external
                 href={business.googleMapsUrl}>
                 {business.address}

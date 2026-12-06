@@ -118,7 +118,7 @@ final class BookingNotifier
         $flight = $this->fetch('SELECT flight_number FROM booking_flights WHERE booking_id = ? LIMIT 1', [$bookingId]) ?: [];
 
         $business = trim((string) ($site['business_name'] ?? '')) ?: 'Mambo Car Hire';
-        $from = ['Email' => Env::get('MAIL_FROM_EMAIL', 'bookings@mambocarhire.com'), 'Name' => Env::get('MAIL_FROM_NAME', $business)];
+        $from = ['Email' => Env::get('MAIL_FROM_EMAIL', 'booking@mambocarhire.com'), 'Name' => Env::get('MAIL_FROM_NAME', $business)];
         $rows = $this->summaryRows($b, $extras, $flight);
         [$filename, $pdf] = (new DocumentService($this->db))->confirmationPdf($bookingId);
         $attachment = ['ContentType' => 'application/pdf', 'Filename' => $filename, 'Base64Content' => base64_encode($pdf)];
