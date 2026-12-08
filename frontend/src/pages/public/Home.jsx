@@ -89,7 +89,7 @@ function FleetShowcase({ vehicles, loading }) {
   const [tab, setTab] = useState("");
   const available = useMemo(() => TABS.filter(([k]) => !k || vehicles?.some((v) => v.category === k)), [vehicles]);
   const list = (vehicles || []).filter((v) => !tab || v.category === tab)
-    .sort((a, b) => Number(b.is_featured) - Number(a.is_featured)).slice(0, 6);
+    .sort((a, b) => Number(a.price_per_day) - Number(b.price_per_day)).slice(0, 6);
   return (
     <section className="border-t border-navy-900/10 py-20 sm:py-24">
       <div className="container-x">

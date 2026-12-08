@@ -101,6 +101,7 @@ export function filterVehicles(params = {}) {
   else if (ordering === "-price_per_day") fleet.sort((a, b) => Number(b.price_per_day) - Number(a.price_per_day));
   else if (ordering === "-passenger_capacity") fleet.sort((a, b) => b.passenger_capacity - a.passenger_capacity);
   else if (ordering === "name") fleet.sort((a, b) => a.name.localeCompare(b.name));
-  else fleet.sort((a, b) => Number(b.is_featured) - Number(a.is_featured));
+  // Default order: cheapest first, to attract customers.
+  else fleet.sort((a, b) => Number(a.price_per_day) - Number(b.price_per_day));
   return fleet;
 }
