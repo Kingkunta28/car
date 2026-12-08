@@ -194,7 +194,7 @@
     "outsideText": "Hotéis e villas por Zanzibar; aplicam-se taxas por cada percurso fora da zona.",
     "whyTitle": "Uma calorosa receção na ilha, em cada viagem.",
     "paperwork": "Tratamos da documentação com cuidado.",
-    "paperworkText": "Receba uma fatura PDF detalhada após reservar. Cada pagamento verificado tem recibo; alterações geram uma fatura revista.",
+    "paperworkText": "Cada reserva recebe logo uma referência e o preço total é mostrado antes de reservar. A nossa equipa confirma os detalhes consigo.",
     "privateDocs": "Os seus documentos são privados",
     "privateDocsText": "Os documentos do pedido de autorização são guardados com segurança, vistos apenas por pessoal autorizado e apagados após o aluguer.",
     "realPeople": "Pessoas reais no WhatsApp",
@@ -572,10 +572,10 @@
       "extraUnavailable": "Um dos extras escolhidos já não está disponível. Remova-o, por favor.",
       "extraTooMany_one": "Pode adicionar até {{count}}.",
       "extraTooMany_other": "Pode adicionar até {{count}}.",
-      "emailHint": "A confirmação e o voucher em PDF são enviados para aqui.",
+      "emailHint": "Usamo-lo para o contactar sobre a sua reserva.",
       "payDescription": "Não é cobrado nada agora. Paga quando receber o carro.",
       "termsAgree": "Ao confirmar, aceita os nossos",
-      "afterBooking": "Depois de confirmar, enviamos por email a confirmação da reserva com o voucher em PDF."
+      "afterBooking": "Depois de enviar, verá logo a referência da reserva e a nossa equipa irá contactá-lo para confirmar os detalhes."
     }
   },
   "seo": {
@@ -632,7 +632,11 @@
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",
     "downloadDocuments": "Transferir pacote de documentos",
-    "downloadVoucher": "Descarregar o voucher da reserva (PDF)"
+    "downloadVoucher": "Descarregar o voucher da reserva (PDF)",
+    "successMessage": "Obrigado! O seu pedido de reserva foi enviado com sucesso. A nossa equipa irá contactá-lo em breve para confirmar os detalhes.",
+    "pendingNote": "Não foi efetuado qualquer pagamento. A sua reserva fica definitiva quando a nossa equipa a confirmar consigo.",
+    "keepReference": "Guarde a referência da reserva e indique-a sempre que nos contactar.",
+    "detailsUnavailable": "A sua reserva está guardada com a referência acima. Contacte-nos pelo WhatsApp se tiver alguma dúvida."
   },
   "manage": {
     "title": "Gerir a reserva",
@@ -875,7 +879,7 @@
       },
       "afterSubmit": {
         "q": "O que acontece depois de enviar a reserva?",
-        "a": "A sua reserva é registada de imediato com uma referência e fica pendente de confirmação até a nossa equipa a aceitar. Enviamos-lhe por email a fatura e a confirmação da reserva (PDF), com um link privado para ver os detalhes. Voltamos a escrever-lhe quando a reserva estiver confirmada."
+        "a": "A sua reserva é registada de imediato com uma referência e fica pendente de confirmação até a nossa equipa a aceitar. A nossa equipa irá contactá-lo em breve para confirmar os detalhes."
       },
       "changeCancel": {
         "q": "Posso alterar ou cancelar a reserva?",

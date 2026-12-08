@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-// Retries booking emails that Mailjet did not accept. Each email is recorded
+// Retries booking emails (sent through Resend) that were not accepted: the
+// admin notice and the customer email. Each email is recorded
 // in notification_logs; FAILED ones carry the error and their next retry time.
 //
 //   php bin/send-pending-emails.php            emails whose retry is due

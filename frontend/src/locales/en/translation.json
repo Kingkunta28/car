@@ -219,7 +219,7 @@
     "outsideText": "Hotels and villas across Zanzibar; fees apply per outside-zone leg.",
     "whyTitle": "A warm island welcome, with every journey.",
     "paperwork": "Your paperwork, handled properly.",
-    "paperworkText": "Receive an itemised PDF invoice after booking. Each verified payment gets a receipt; changes receive a revised invoice.",
+    "paperworkText": "Every booking gets a reference straight away and the full price is shown before you book. Our team confirms the details with you.",
     "privateDocs": "Your documents stay private",
     "privateDocsText": "Permit documents are stored securely, viewed only by authorised staff and deleted after your rental.",
     "realPeople": "Real people on WhatsApp",
@@ -597,10 +597,10 @@
       "extraUnavailable": "One of the selected extras is no longer available. Please remove it.",
       "extraTooMany_one": "You can add up to {{count}}.",
       "extraTooMany_other": "You can add up to {{count}}.",
-      "emailHint": "Your confirmation and PDF voucher are sent here.",
+      "emailHint": "We use this to contact you about your booking.",
       "payDescription": "No payment is taken now. You pay when you receive the car.",
       "termsAgree": "By confirming, you agree to our",
-      "afterBooking": "After you confirm, we email your booking confirmation with your PDF voucher."
+      "afterBooking": "After you submit, you'll see your booking reference straight away and our team will contact you to confirm the details."
     }
   },
   "seo": {
@@ -657,7 +657,11 @@
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "downloadDocuments": "Download permit document package",
-    "downloadVoucher": "Download booking voucher (PDF)"
+    "downloadVoucher": "Download booking voucher (PDF)",
+    "successMessage": "Thank you! Your booking request has been successfully submitted. Our team will contact you shortly to confirm the details.",
+    "pendingNote": "No payment has been taken. Your booking becomes final once our team confirms it with you.",
+    "keepReference": "Keep your booking reference and quote it whenever you contact us.",
+    "detailsUnavailable": "Your booking is saved under the reference above. Contact us on WhatsApp if you have any questions."
   },
   "manage": {
     "title": "Manage your booking",
@@ -900,7 +904,7 @@
       },
       "afterSubmit": {
         "q": "What happens after I submit my booking?",
-        "a": "Your booking is recorded straight away with a booking reference, and its status is pending confirmation until our team accepts it. We email you your invoice and booking confirmation (PDF), with a private link to view your booking details. We'll email you again once your booking is confirmed."
+        "a": "Your booking is recorded straight away with a booking reference, and its status is pending confirmation until our team accepts it. Our team will contact you shortly to confirm the details."
       },
       "changeCancel": {
         "q": "Can I change or cancel my booking?",

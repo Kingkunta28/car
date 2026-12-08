@@ -6,14 +6,15 @@ namespace Mambo\Notifications;
 
 use DateTimeImmutable;
 use Mambo\Config\Env;
-use Mambo\Documents\DocumentService;
 use Mambo\Support\Uuid;
 use PDO;
 use Throwable;
 
 /**
- * Booking emails: a confirmation to the customer (PDF voucher attached) and a
- * new-booking notice to the owner. Always runs after the booking is saved, so
+ * Booking emails, sent through Resend (see MailerFactory): a new-booking notice
+ * to the administrator (ADMIN_BOOKING_EMAIL, e.g. booking@mambocarhire.com) and
+ * a "booking request received" email to the customer. No PDF is generated or
+ * attached. Always runs after the booking is saved, so
  * a mail failure can never undo a booking. Every email is recorded in
  * notification_logs (QUEUED → SENT, or FAILED with the error and the next
  * retry time, ABANDONED after MAX_ATTEMPTS or a rejected address); failed
@@ -22,14 +23,30 @@ use Throwable;
 final class BookingNotifier
 {
     /** kind => notification_logs.notification_type (the same names Django uses). */
-    public const TYPES = ['customer' => 'BOOKING_SUBMITTED_GUEST', 'owner' => 'BOOKING_SUBMITTED_OWNER'];
+    public const TYPES = ['owner' => 'BOOKING_SUBMITTED_OWNER', 'customer' => 'BOOKING_SUBMITTED_GUEST'];
     private const MAX_ATTEMPTS = 8;
 
-    private MailjetMailer $mailer;
+    private Mailer $mailer;
 
-    public function __construct(private PDO $db, ?MailjetMailer $mailer = null)
+    public function __construct(private PDO $db, ?Mailer $mailer = null)
     {
-        $this->mailer = $mailer ?? MailjetMailer::fromEnv();
+        $this->mailer = $mailer ?? MailerFactory::fromEnv();
+    }
+
+    /** Where new-booking notices go: ADMIN_BOOKING_EMAIL wins, then the older settings. */
+    public function adminRecipient(): string
+    {
+        $site = $this->db->query('SELECT owner_notification_email, business_email FROM site_settings WHERE id = 1')->fetch() ?: [];
+        foreach ([Env::get('ADMIN_BOOKING_EMAIL'), $site['owner_notification_email'] ?? '', Env::get('OWNER_NOTIFICATION_EMAIL'), $site['business_email'] ?? ''] as $candidate) {
+            $candidate = trim((string) $candidate);
+            if (filter_var($candidate, FILTER_VALIDATE_EMAIL)) return $candidate;
+        }
+        return '';
+    }
+
+    public function mailer(): Mailer
+    {
+        return $this->mailer;
     }
 
     /**
@@ -98,7 +115,7 @@ final class BookingNotifier
             "UPDATE notification_logs SET recipient = ?, subject = ?, delivery_status = 'SENT', attempts = attempts + 1, error_message = '', "
             . 'last_attempt_at = NOW(), next_retry_at = NULL, sent_at = NOW(), provider_message_id = ? WHERE booking_id = ? AND notification_type = ?',
             [$recipient, mb_substr((string) $message['Subject'], 0, 200), mb_substr($messageId, 0, 255), $bookingId, $type],
-            "booking={$bookingId} email={$type} was sent (Mailjet {$messageId}) but could not be recorded"
+            "booking={$bookingId} email={$type} was sent ({$this->mailer->name()} {$messageId}) but could not be recorded"
         );
         return 'sent';
     }
@@ -107,7 +124,7 @@ final class BookingNotifier
     private function buildMessage(string $bookingId, string $kind): ?array
     {
         $b = $this->fetch(
-            'SELECT b.*, c.full_name, c.email, c.phone FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ? LIMIT 1',
+            'SELECT b.*, c.full_name, c.email, c.phone, c.nationality FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ? LIMIT 1',
             [$bookingId]
         );
         if (!$b) throw new \RuntimeException('The booking no longer exists.');
@@ -118,10 +135,10 @@ final class BookingNotifier
         $flight = $this->fetch('SELECT flight_number FROM booking_flights WHERE booking_id = ? LIMIT 1', [$bookingId]) ?: [];
 
         $business = trim((string) ($site['business_name'] ?? '')) ?: 'Mambo Car Hire';
-        $from = ['Email' => Env::get('MAIL_FROM_EMAIL', 'booking@mambocarhire.com'), 'Name' => Env::get('MAIL_FROM_NAME', $business)];
-        $rows = $this->summaryRows($b, $extras, $flight);
-        [$filename, $pdf] = (new DocumentService($this->db))->confirmationPdf($bookingId);
-        $attachment = ['ContentType' => 'application/pdf', 'Filename' => $filename, 'Base64Content' => base64_encode($pdf)];
+        $from = [
+            'Email' => Env::get('RESEND_FROM_EMAIL') ?: Env::get('MAIL_FROM_EMAIL', 'booking@mambocarhire.com'),
+            'Name' => Env::get('MAIL_FROM_NAME', $business),
+        ];
         $ref = (string) $b['booking_reference'];
 
         if ($kind === 'customer') {
@@ -130,39 +147,34 @@ final class BookingNotifier
             $phone = trim((string) ($site['business_phone'] ?? ''));
             $intro = [
                 "Hello {$b['full_name']},",
-                "Thank you for booking with {$business}. We have received your booking request {$ref}. It is pending confirmation: our team will confirm it with you shortly.",
-                'Pay when you arrive: no payment is taken online. You pay when you receive the car.',
-                "Your booking voucher is attached as a PDF. Quote your booking reference {$ref} whenever you contact us" . ($phone !== '' ? " on {$phone} (WhatsApp)." : '.'),
+                "Thank you! Your booking request {$ref} has been successfully submitted. Our team will contact you shortly to confirm the details.",
+                'No payment has been taken. Your booking is not final until our team confirms it with you.',
+                "Please quote your booking reference {$ref} whenever you contact us" . ($phone !== '' ? " on {$phone} (WhatsApp)." : '.'),
             ];
+            $rows = $this->summaryRows($b, $extras, $flight, false);
             return [
                 'From' => $from,
                 'To' => [['Email' => $to, 'Name' => (string) $b['full_name']]],
-                'Subject' => "Booking received – {$ref} | {$business}",
+                'Subject' => "Booking request received – {$ref} | {$business}",
                 'TextPart' => $this->text($intro, $rows, "Thank you for choosing {$business}."),
-                'HTMLPart' => $this->html("Booking received", $intro, $rows, "Thank you for choosing {$business}.", null),
-                'Attachments' => [$attachment],
+                'HTMLPart' => $this->html('Booking request received', $intro, $rows, "Thank you for choosing {$business}.", null),
                 'CustomID' => "booking-{$ref}-customer",
             ];
         }
 
-        $to = trim((string) ($site['owner_notification_email'] ?? '')) ?: Env::get('OWNER_NOTIFICATION_EMAIL') ?: trim((string) ($site['business_email'] ?? ''));
-        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return null;
+        $to = $this->adminRecipient();
+        if ($to === '') return null;
         $whatsapp = preg_replace('/\D+/', '', (string) $b['phone']);
-        $intro = [
-            "A new booking {$ref} has been submitted and is waiting for confirmation.",
-            "Customer: {$b['full_name']}",
-            "WhatsApp: {$b['phone']}" . ($whatsapp !== '' ? " (https://wa.me/{$whatsapp})" : ''),
-            "Email: {$b['email']}",
-        ];
+        $intro = ["A new booking request {$ref} has been submitted and saved. It is waiting for your confirmation."];
         $closing = 'Reply to this email to write to the customer.';
         $chat = $whatsapp !== '' ? ['Message the customer on WhatsApp', "https://wa.me/{$whatsapp}?text=" . rawurlencode("Hello {$b['full_name']}, this is {$business} about your booking {$ref}.")] : null;
+        $rows = $this->summaryRows($b, $extras, $flight, true);
         $message = [
             'From' => $from,
             'To' => [['Email' => $to]],
             'Subject' => "New booking {$ref} – {$b['full_name']} – " . $this->vehicleName($b),
             'TextPart' => $this->text($intro, $rows, $closing),
-            'HTMLPart' => $this->html('New booking', $intro, $rows, $closing, $chat),
-            'Attachments' => [$attachment],
+            'HTMLPart' => $this->html('New booking request', $intro, $rows, $closing, $chat),
             'CustomID' => "booking-{$ref}-owner",
         ];
         if (filter_var((string) $b['email'], FILTER_VALIDATE_EMAIL)) {
@@ -171,31 +183,44 @@ final class BookingNotifier
         return $message;
     }
 
-    /** @return list<array{0: string, 1: string}> label => value, in the order the guest booked. */
-    private function summaryRows(array $b, array $extras, array $flight): array
+    /**
+     * @return list<array{0: string, 1: string}> label => value. The total is the
+     * second-last row (highlighted in the HTML email), payment the last.
+     */
+    private function summaryRows(array $b, array $extras, array $flight, bool $forAdmin): array
     {
         $currency = (string) ($b['currency'] ?: 'USD');
         $money = static fn ($amount): string => ($currency === 'USD' ? '$' : $currency . ' ') . number_format((float) $amount, 2, '.', ',');
         $when = static fn (string $date, string $time): string => (new DateTimeImmutable($date))->format('D j M Y') . ', ' . substr($time, 0, 5);
         $days = (int) $b['rental_days'];
-        $rows = [
-            ['Booking reference', (string) $b['booking_reference']],
-            ['Status', 'Pending confirmation'],
-            ['Vehicle', $this->vehicleName($b)],
-            ['Pickup', $when((string) $b['pickup_date'], (string) $b['pickup_time']) . ' — ' . $this->place($b, 'pickup')],
-            ['Return', $when((string) $b['return_date'], (string) $b['return_time']) . ' — ' . $this->place($b, 'return')],
-        ];
+        $plural = static fn (int $n): string => $n . ' day' . ($n === 1 ? '' : 's');
+        $rows = [['Booking reference', (string) $b['booking_reference']], ['Status', 'Pending confirmation']];
+        if ($forAdmin) {
+            $rows[] = ['Customer name', (string) $b['full_name']];
+            $rows[] = ['Customer email', (string) $b['email']];
+            $rows[] = ['Customer phone / WhatsApp', (string) $b['phone']];
+            if (trim((string) ($b['nationality'] ?? '')) !== '') $rows[] = ['Nationality', (string) $b['nationality']];
+        }
+        $rows[] = ['Vehicle', $this->vehicleName($b)];
+        $rows[] = ['Pickup date and time', $when((string) $b['pickup_date'], (string) $b['pickup_time'])];
+        $rows[] = ['Pickup location', $this->place($b, 'pickup')];
+        $rows[] = ['Return date and time', $when((string) $b['return_date'], (string) $b['return_time'])];
+        $rows[] = ['Return location', $this->place($b, 'return')];
+        $rows[] = ['Rental duration', $plural($days)];
         if (!empty($flight['flight_number'])) $rows[] = ['Flight number', (string) $flight['flight_number']];
-        $rows[] = ['Rental', $days . ' day' . ($days === 1 ? '' : 's') . ' × ' . $money($b['daily_rate']) . ' = ' . $money($b['rental_total'])];
-        $rows[] = ['Pickup delivery', (float) $b['pickup_fee'] > 0 ? $money($b['pickup_fee']) : 'Free'];
-        $rows[] = ['Return collection', (float) $b['return_fee'] > 0 ? $money($b['return_fee']) : 'Free'];
+        $rows[] = ['Vehicle rental', $plural($days) . ' × ' . $money($b['daily_rate']) . ' = ' . $money($b['rental_total'])];
+        $services = [];
         foreach ($extras as $extra) {
             $perDay = str_contains((string) $extra['pricing_type'], 'PER_DAY');
-            $rows[] = [(string) $extra['service_name'], (int) $extra['quantity'] . ($perDay ? " × {$days} day" . ($days === 1 ? '' : 's') : '') . ' — ' . $money($extra['total_price'])];
+            $services[] = $extra['service_name'] . ' × ' . (int) $extra['quantity'] . ($perDay ? ' × ' . $plural($days) : '') . ' — ' . $money($extra['total_price']);
         }
+        $rows[] = ['Additional services', $services ? implode("\n", $services) : 'None'];
+        $rows[] = ['Pickup delivery', (float) $b['pickup_fee'] > 0 ? $money($b['pickup_fee']) : 'Free'];
+        $rows[] = ['Return collection', (float) $b['return_fee'] > 0 ? $money($b['return_fee']) : 'Free'];
         if ((float) $b['tax_amount'] > 0) $rows[] = ['Tax', $money($b['tax_amount'])];
-        $rows[] = ['Total (' . $currency . ')', $money($b['grand_total'])];
-        $rows[] = ['Payment', 'Pay when you arrive'];
+        if ($forAdmin && trim((string) ($b['customer_notes'] ?? '')) !== '') $rows[] = ['Customer notes', (string) $b['customer_notes']];
+        $rows[] = ['Total booking price (' . $currency . ')', $money($b['grand_total'])];
+        $rows[] = ['Payment', 'Not paid yet – pay on arrival'];
         return $rows;
     }
 
@@ -220,7 +245,7 @@ final class BookingNotifier
     private function text(array $intro, array $rows, string $closing): string
     {
         $width = max(array_map(static fn ($row) => mb_strlen($row[0]), $rows));
-        $lines = array_map(static fn ($row) => str_pad($row[0] . ':', $width + 2) . $row[1], $rows);
+        $lines = array_map(static fn ($row) => str_pad($row[0] . ':', $width + 2) . str_replace("\n", "\n" . str_repeat(' ', $width + 2), $row[1]), $rows);
         return implode("\n\n", $intro) . "\n\n" . implode("\n", $lines) . "\n\n" . $closing . "\n";
     }
 
@@ -234,7 +259,7 @@ final class BookingNotifier
         foreach ($rows as $i => [$label, $value]) {
             $strong = $i === $last;
             $table .= '<tr><td style="padding:9px 12px;border-top:1px solid #DCE3ED;font-size:13px;color:#3C5A8D;vertical-align:top;width:38%">' . $e($label) . '</td>'
-                . '<td style="padding:9px 12px;border-top:1px solid #DCE3ED;font-size:' . ($strong ? '17px;font-weight:700' : '14px;font-weight:600') . ';color:#041F70">' . $e($value) . '</td></tr>';
+                . '<td style="padding:9px 12px;border-top:1px solid #DCE3ED;font-size:' . ($strong ? '17px;font-weight:700' : '14px;font-weight:600') . ';color:#041F70">' . nl2br($e($value)) . '</td></tr>';
         }
         $button = $button === null ? '' : '<p style="margin:22px 0 0"><a href="' . $e($button[1]) . '" style="display:inline-block;background:#041F70;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">' . $e($button[0]) . '</a></p>';
         return '<!DOCTYPE html><html><body style="margin:0;background:#F5F8FD;font-family:Arial,Helvetica,sans-serif">'

@@ -194,7 +194,7 @@
     "outsideText": "Hotels und Villen auf Sansibar; Gebühren gelten je Fahrt außerhalb der Zone.",
     "whyTitle": "Ein herzliches Willkommen auf der Insel, bei jeder Fahrt.",
     "paperwork": "Ihre Unterlagen, sorgfältig bearbeitet.",
-    "paperworkText": "Nach der Buchung erhalten Sie eine detaillierte PDF-Rechnung. Für jede bestätigte Zahlung gibt es eine Quittung; Änderungen erhalten eine neue Rechnung.",
+    "paperworkText": "Jede Buchung erhält sofort eine Buchungsnummer, und der Gesamtpreis wird vor der Buchung angezeigt. Unser Team bestätigt die Details mit Ihnen.",
     "privateDocs": "Ihre Dokumente bleiben privat",
     "privateDocsText": "Unterlagen für die Fahrerlaubnis werden sicher gespeichert, nur von autorisiertem Personal eingesehen und nach der Anmietung gelöscht.",
     "realPeople": "Persönliche Hilfe per WhatsApp",
@@ -572,10 +572,10 @@
       "extraUnavailable": "Eines der gewählten Extras ist nicht mehr verfügbar. Bitte entfernen Sie es.",
       "extraTooMany_one": "Sie können bis zu {{count}} hinzufügen.",
       "extraTooMany_other": "Sie können bis zu {{count}} hinzufügen.",
-      "emailHint": "Hierhin senden wir Ihre Bestätigung und den PDF-Voucher.",
+      "emailHint": "Darüber kontaktieren wir Sie zu Ihrer Buchung.",
       "payDescription": "Jetzt wird nichts abgebucht. Sie zahlen bei der Übergabe des Autos.",
       "termsAgree": "Mit der Bestätigung akzeptieren Sie unsere",
-      "afterBooking": "Nach der Bestätigung senden wir Ihnen die Buchungsbestätigung mit dem PDF-Voucher per E-Mail."
+      "afterBooking": "Nach dem Absenden sehen Sie sofort Ihre Buchungsnummer, und unser Team meldet sich, um die Details zu bestätigen."
     }
   },
   "seo": {
@@ -632,7 +632,11 @@
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
     "downloadDocuments": "Dokumentenpaket herunterladen",
-    "downloadVoucher": "Buchungsvoucher herunterladen (PDF)"
+    "downloadVoucher": "Buchungsvoucher herunterladen (PDF)",
+    "successMessage": "Vielen Dank! Ihre Buchungsanfrage wurde erfolgreich übermittelt. Unser Team meldet sich in Kürze bei Ihnen, um die Details zu bestätigen.",
+    "pendingNote": "Es wurde keine Zahlung vorgenommen. Ihre Buchung ist verbindlich, sobald unser Team sie Ihnen bestätigt.",
+    "keepReference": "Bewahren Sie Ihre Buchungsnummer auf und nennen Sie sie bei jeder Kontaktaufnahme.",
+    "detailsUnavailable": "Ihre Buchung ist unter der obigen Nummer gespeichert. Schreiben Sie uns bei Fragen über WhatsApp."
   },
   "manage": {
     "title": "Buchung verwalten",
@@ -875,7 +879,7 @@
       },
       "afterSubmit": {
         "q": "Was passiert, nachdem ich meine Buchung abgeschickt habe?",
-        "a": "Ihre Buchung wird sofort mit einer Buchungsnummer erfasst und hat den Status „Bestätigung ausstehend“, bis unser Team sie annimmt. Wir senden Ihnen Rechnung und Buchungsbestätigung (PDF) per E-Mail, mit einem privaten Link zu Ihren Buchungsdetails. Sobald Ihre Buchung bestätigt ist, erhalten Sie eine weitere E-Mail."
+        "a": "Ihre Buchung wird sofort mit einer Buchungsnummer erfasst und hat den Status „Bestätigung ausstehend“, bis unser Team sie annimmt. Unser Team meldet sich in Kürze bei Ihnen, um die Details zu bestätigen."
       },
       "changeCancel": {
         "q": "Kann ich meine Buchung ändern oder stornieren?",

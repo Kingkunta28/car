@@ -11,7 +11,7 @@ use Mambo\Config\Env;
  * server's .env (MAILJET_API_KEY / MAILJET_SECRET_KEY). Keys never leave the
  * server. A message counts as sent only when Mailjet answers "success".
  */
-final class MailjetMailer
+final class MailjetMailer implements Mailer
 {
     public function __construct(
         private string $apiKey,
@@ -32,6 +32,11 @@ final class MailjetMailer
     public function isConfigured(): bool
     {
         return $this->apiKey !== '' && $this->secretKey !== '';
+    }
+
+    public function name(): string
+    {
+        return 'Mailjet';
     }
 
     /**

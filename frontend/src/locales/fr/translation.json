@@ -194,7 +194,7 @@
     "outsideText": "Hôtels et villas partout à Zanzibar ; des frais s'appliquent à chaque trajet hors zone.",
     "whyTitle": "Un accueil chaleureux de l’île, à chaque trajet.",
     "paperwork": "Vos documents, bien pris en charge.",
-    "paperworkText": "Recevez une facture PDF détaillée après la réservation. Chaque paiement vérifié donne lieu à un reçu ; les changements entraînent une facture révisée.",
+    "paperworkText": "Chaque réservation reçoit immédiatement une référence et le prix total est affiché avant de réserver. Notre équipe confirme les détails avec vous.",
     "privateDocs": "Vos documents restent privés",
     "privateDocsText": "Les documents de permis sont stockés en sécurité, consultés uniquement par le personnel autorisé et supprimés après la location.",
     "realPeople": "Une vraie équipe sur WhatsApp",
@@ -572,10 +572,10 @@
       "extraUnavailable": "L'une des options choisies n'est plus disponible. Veuillez la retirer.",
       "extraTooMany_one": "Vous pouvez en ajouter jusqu'à {{count}}.",
       "extraTooMany_other": "Vous pouvez en ajouter jusqu'à {{count}}.",
-      "emailHint": "Votre confirmation et votre bon PDF sont envoyés ici.",
+      "emailHint": "Nous l'utilisons pour vous contacter au sujet de votre réservation.",
       "payDescription": "Rien n'est prélevé maintenant. Vous payez à la remise de la voiture.",
       "termsAgree": "En confirmant, vous acceptez nos",
-      "afterBooking": "Après confirmation, nous vous envoyons par e-mail la confirmation de réservation avec votre bon PDF."
+      "afterBooking": "Après l'envoi, vous verrez immédiatement votre référence de réservation et notre équipe vous contactera pour confirmer les détails."
     }
   },
   "seo": {
@@ -632,7 +632,11 @@
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
     "downloadDocuments": "Télécharger le dossier de documents",
-    "downloadVoucher": "Télécharger le bon de réservation (PDF)"
+    "downloadVoucher": "Télécharger le bon de réservation (PDF)",
+    "successMessage": "Merci ! Votre demande de réservation a bien été envoyée. Notre équipe vous contactera prochainement pour confirmer les détails.",
+    "pendingNote": "Aucun paiement n'a été effectué. Votre réservation devient définitive lorsque notre équipe vous la confirme.",
+    "keepReference": "Conservez votre référence de réservation et indiquez-la chaque fois que vous nous contactez.",
+    "detailsUnavailable": "Votre réservation est enregistrée sous la référence ci-dessus. Contactez-nous sur WhatsApp pour toute question."
   },
   "manage": {
     "title": "Gérer votre réservation",
@@ -875,7 +879,7 @@
       },
       "afterSubmit": {
         "q": "Que se passe-t-il après l'envoi de ma réservation ?",
-        "a": "Votre réservation est enregistrée immédiatement avec une référence, et son statut reste « en attente de confirmation » jusqu'à ce que notre équipe l'accepte. Nous vous envoyons par e-mail votre facture et votre confirmation de réservation (PDF), avec un lien privé vers les détails de votre réservation. Nous vous écrivons à nouveau dès que votre réservation est confirmée."
+        "a": "Votre réservation est enregistrée immédiatement avec une référence, et son statut reste « en attente de confirmation » jusqu'à ce que notre équipe l'accepte. Notre équipe vous contactera prochainement pour confirmer les détails."
       },
       "changeCancel": {
         "q": "Puis-je modifier ou annuler ma réservation ?",

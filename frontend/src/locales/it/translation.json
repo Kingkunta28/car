@@ -194,7 +194,7 @@
     "outsideText": "Hotel e ville in tutta Zanzibar; si applicano costi per ogni tratta fuori zona.",
     "whyTitle": "Un caloroso benvenuto sull’isola, a ogni viaggio.",
     "paperwork": "Gestiamo con cura i tuoi documenti.",
-    "paperworkText": "Ricevi una fattura PDF dettagliata dopo la prenotazione. Ogni pagamento verificato ha una ricevuta; le modifiche generano una fattura aggiornata.",
+    "paperworkText": "Ogni prenotazione riceve subito un codice e il prezzo completo è indicato prima di prenotare. Il nostro team conferma i dettagli con te.",
     "privateDocs": "I documenti restano privati",
     "privateDocsText": "I documenti per il permesso sono conservati in modo sicuro, accessibili solo al personale autorizzato e cancellati dopo il noleggio.",
     "realPeople": "Persone vere su WhatsApp",
@@ -572,10 +572,10 @@
       "extraUnavailable": "Uno degli extra selezionati non è più disponibile. Rimuovilo.",
       "extraTooMany_one": "Puoi aggiungerne al massimo {{count}}.",
       "extraTooMany_other": "Puoi aggiungerne al massimo {{count}}.",
-      "emailHint": "Qui ricevi la conferma e il voucher PDF.",
+      "emailHint": "Lo usiamo per contattarti riguardo alla prenotazione.",
       "payDescription": "Ora non paghi nulla. Paghi quando ricevi l'auto.",
       "termsAgree": "Confermando accetti i nostri",
-      "afterBooking": "Dopo la conferma ti inviamo via email la conferma della prenotazione con il voucher PDF."
+      "afterBooking": "Dopo l'invio vedrai subito il codice di prenotazione e il nostro team ti contatterà per confermare i dettagli."
     }
   },
   "seo": {
@@ -632,7 +632,11 @@
     "days_one": "{{count}} giorno",
     "days_other": "{{count}} giorni",
     "downloadDocuments": "Scarica il pacchetto documenti",
-    "downloadVoucher": "Scarica il voucher della prenotazione (PDF)"
+    "downloadVoucher": "Scarica il voucher della prenotazione (PDF)",
+    "successMessage": "Grazie! La tua richiesta di prenotazione è stata inviata con successo. Il nostro team ti contatterà a breve per confermare i dettagli.",
+    "pendingNote": "Non è stato effettuato alcun pagamento. La prenotazione diventa definitiva quando il nostro team te la conferma.",
+    "keepReference": "Conserva il codice di prenotazione e indicalo ogni volta che ci contatti.",
+    "detailsUnavailable": "La tua prenotazione è registrata con il codice qui sopra. Contattaci su WhatsApp per qualsiasi domanda."
   },
   "manage": {
     "title": "Gestisci la prenotazione",
@@ -875,7 +879,7 @@
       },
       "afterSubmit": {
         "q": "Cosa succede dopo l'invio della prenotazione?",
-        "a": "La prenotazione viene registrata subito con un codice di prenotazione e resta in attesa di conferma finché il nostro team non la accetta. Ti inviamo via email la fattura e la conferma di prenotazione (PDF), con un link privato per vedere i dettagli. Ti scriveremo di nuovo quando la prenotazione sarà confermata."
+        "a": "La prenotazione viene registrata subito con un codice di prenotazione e resta in attesa di conferma finché il nostro team non la accetta. Il nostro team ti contatterà a breve per confermare i dettagli."
       },
       "changeCancel": {
         "q": "Posso modificare o annullare la prenotazione?",

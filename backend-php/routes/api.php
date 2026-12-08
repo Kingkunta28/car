@@ -6,7 +6,6 @@ use Mambo\Config\Env;
 use Mambo\Bookings\PricingService;
 use Mambo\Bookings\BookingService;
 use Mambo\Bookings\GuestBookingService;
-use Mambo\Documents\DocumentService;
 use Mambo\Http\ApiException;
 use Mambo\Http\Request;
 use Mambo\Http\Response;
@@ -140,7 +139,7 @@ $router->post('/api/v1/bookings', static function (Request $request, \PDO $db): 
         $bookingId = $service->createdBookingId;
         register_shutdown_function(static function () use ($db, $bookingId): void {
             ignore_user_abort(true);
-            // Release the session lock first: the guest's next request (the voucher download) must not wait for mail.
+            // Release the session lock first, so the guest's next request never waits for mail.
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             if (function_exists('litespeed_finish_request')) litespeed_finish_request();
             elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
@@ -161,14 +160,5 @@ $router->get('/api/v1/bookings/track', static function (Request $request, \PDO $
     ));
 });
 
-$router->get('/api/v1/bookings/confirmation/download', static function (Request $request, \PDO $db): Response {
-    return (new DocumentService($db))->bookingConfirmation($request);
-});
-
-$router->get('/api/v1/invoices/download', static function (Request $request, \PDO $db): Response {
-    return (new DocumentService($db))->invoice($request, (string) ($request->query['invoice'] ?? ''));
-});
-
-$router->get('/api/v1/receipts/download', static function (Request $request, \PDO $db): Response {
-    return (new DocumentService($db))->receipt($request, (string) ($request->query['receipt'] ?? ''));
-});
+// The PDF voucher, invoice and receipt downloads were removed (2026-12-08):
+// customers see an on-screen confirmation with their booking reference only.

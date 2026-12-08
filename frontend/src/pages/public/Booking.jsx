@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { api, ApiError, fetchPdf, triggerDownload } from "../../lib/api";
+import { api, ApiError } from "../../lib/api";
 import { useBookingOptions, useVehicles } from "../../lib/hooks";
 import { calculateBookingPrice } from "../../lib/bookingPrice";
 import { fieldStep, formErrorKey, mergeDraft, STEP_COUNT, STEPS, toPayload, validateStep } from "../../lib/bookingFlow";
@@ -170,18 +170,8 @@ export default function Booking() {
       if (!res?.booking_reference || !res?.access_token) throw new Error("invalid_booking_response");
       saveGuest(res.booking_reference, res.access_token);
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
-      let voucher_ready = false;
-      const guest = { reference: res.booking_reference, token: res.access_token };
-      // The booking is saved; fetch its voucher once. Never resubmit the booking.
-      try {
-        const pdf = await fetchPdf("/bookings/confirmation/download/", { guest, params: { inline: 1 } }, `${res.booking_reference}-voucher.pdf`);
-        triggerDownload(pdf.url, `${res.booking_reference}-voucher.pdf`);
-        setTimeout(() => URL.revokeObjectURL(pdf.url), 30_000);
-        voucher_ready = true;
-      } catch (err) {
-        if (import.meta.env.DEV) console.error("Saved booking voucher is not ready yet.", err);
-      }
-      nav(`/booking/confirmation/${encodeURIComponent(res.booking_reference)}`, { state: { ...res, voucher_ready }, replace: true });
+      // The booking is saved: show the on-screen confirmation (no PDF voucher).
+      nav(`/booking/confirmation/${encodeURIComponent(res.booking_reference)}`, { state: res, replace: true });
       try { sessionStorage.removeItem(SUBMISSION_KEY); } catch { /* ignore */ }
     } catch (err) {
       if (err instanceof ApiError) {

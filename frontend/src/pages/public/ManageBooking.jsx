@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Download, FileText, KeyRound, MessageCircle, Receipt } from "lucide-react";
-import { api, download } from "../../lib/api";
+import { Clock, KeyRound, MessageCircle, Receipt } from "lucide-react";
+import { api } from "../../lib/api";
 import { fmtDate, fmtTime, usd, whatsappLink } from "../../lib/format";
 import { useSite } from "../../lib/hooks";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { clearGuest, loadGuest, saveGuest } from "../../lib/guest";
 import { Seo } from "../../lib/seo";
-import { Alert, Badge, Button, ErrorState, Field, PageLoader, useToast } from "../../components/ui";
+import { Alert, Badge, Button, ErrorState, Field, PageLoader } from "../../components/ui";
 import { VehicleImage } from "../../components/VehicleCard";
 
 function AccessForm({ onAccess }) {
@@ -33,8 +33,6 @@ function AccessForm({ onAccess }) {
 export default function ManageBooking() {
   const { t } = useTranslation();
   const [guest, setGuest] = useState(() => loadGuest());
-  const toast = useToast();
-  const [confirmationBusy, setConfirmationBusy] = useState(false);
   const { data: site } = useSite();
   const business = getBusinessInfo(site);
   const wa = whatsappLink(business.whatsappNumber, `Hello Mambo Car Hire, I need a new link for my booking ${guest?.reference || ""}.`);
@@ -67,15 +65,6 @@ export default function ManageBooking() {
 
   const b = q.data;
   const bookingWhatsApp = whatsappLink(business.whatsappNumber, `Hello Mambo Car Hire, I have a question about booking ${b.booking_reference}.`);
-  const dl = async (path, params, name) => {
-    try { await download(path, { guest, params }, name); } catch (e) { toast(e.message, "error"); }
-  };
-  const downloadConfirmation = async () => {
-    setConfirmationBusy(true);
-    try { await download("/bookings/confirmation/download/", { guest }, `${b.booking_reference}-confirmation.pdf`); }
-    catch (e) { toast(e.message || "Download failed — please try again.", "error"); }
-    finally { setConfirmationBusy(false); }
-  };
   return (
     <>
       <Seo title={`Booking ${b.booking_reference}`} noindex />
@@ -107,26 +96,6 @@ export default function ManageBooking() {
             </dl>
           </div>
 
-          <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-            <div><h2 className="font-semibold">{t("manage.confirmation")}</h2><p className="mt-1 text-sm text-muted">{t("manage.confirmationText")}</p></div>
-            <Button size="sm" variant="outline" icon={Download} loading={confirmationBusy} onClick={downloadConfirmation}>{t("manage.download")}</Button>
-          </div>
-
-          <div className="card p-5">
-            <h2 className="flex items-center gap-2 text-lg font-semibold"><FileText className="size-5 text-navy-600" /> {t("manage.invoices")}</h2>
-            <ul className="mt-3 divide-y divide-line">
-              {b.invoices.map((i) => (
-                <li key={i.invoice_number} className="flex items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="font-medium">{i.invoice_number} {i.invoice_status === "SUPERSEDED" && <Badge status="SUPERSEDED">{t("manage.replaced")}</Badge>}</p>
-                    <p className="text-sm text-muted">{fmtDate(i.issue_date)} · {usd(i.total_amount)}</p>
-                  </div>
-                  <Button size="sm" variant="outline" icon={Download} onClick={() => dl("/invoices/download/", { invoice: i.invoice_number }, `${i.invoice_number}.pdf`)}>PDF</Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {(b.receipts.length > 0 || b.payments.length > 0) && (
             <div className="card p-5">
               <h2 className="flex items-center gap-2 text-lg font-semibold"><Receipt className="size-5 text-navy-600" /> {t("manage.payments")}</h2>
@@ -140,7 +109,6 @@ export default function ManageBooking() {
                 {b.receipts.map((r) => (
                   <li key={r.receipt_number} className="flex items-center justify-between gap-3 py-3">
                     <span className="text-sm">{t("manage.receipt")} <strong>{r.receipt_number}</strong> · {usd(r.amount)}</span>
-                    <Button size="sm" variant="outline" icon={Download} onClick={() => dl("/receipts/download/", { receipt: r.receipt_number }, `${r.receipt_number}.pdf`)}>PDF</Button>
                   </li>
                 ))}
               </ul>

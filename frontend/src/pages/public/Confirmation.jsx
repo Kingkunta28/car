@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, CheckCircle2, Download, FileText, Home, MapPin, MessageCircle, Settings } from "lucide-react";
-import { api, download, fetchPdf, triggerDownload } from "../../lib/api";
+import { CalendarDays, CheckCircle2, Home, Info, MapPin, MessageCircle, Settings } from "lucide-react";
+import { api } from "../../lib/api";
 import { fmtDate, fmtTime, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { loadGuest } from "../../lib/guest";
 import { Seo } from "../../lib/seo";
-import { Alert, Badge, Button, Skeleton, useToast } from "../../components/ui";
+import { Alert, Badge, Button, Skeleton } from "../../components/ui";
 import { VehicleImage } from "../../components/VehicleCard";
 
 function Row({ label, value, strong }) {
@@ -28,79 +27,19 @@ export default function Confirmation() {
   const business = getBusinessInfo();
   const confirmationWhatsApp = whatsappLink(business.whatsappNumber,
     `Hello Mambo Car Hire, I have a question about booking ${bookingReference || ""}.`);
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const [confirmationBusy, setConfirmationBusy] = useState(false);
-  const [voucherReady, setVoucherReady] = useState(state ? state.voucher_ready !== false : false);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const previewUrlRef = useRef("");
   const storedGuest = loadGuest();
   const guest = storedGuest?.reference === bookingReference ? storedGuest : null;
   // Full booking details come from the backend (authorised by the guest token), never from the form.
   const booking = useQuery({ queryKey: ["guest-booking", bookingReference], enabled: !!guest && !!bookingReference,
     queryFn: () => api.get("/bookings/track/", { guest }), retry: 1 });
   const b = booking.data;
-  const issuedInvoice = b?.invoices?.find((invoice) => invoice.invoice_status === "ISSUED") || b?.invoices?.[0];
-  const invoiceNumber = state?.invoice_number || issuedInvoice?.invoice_number;
   const bookingStatus = state?.booking_status || b?.booking_status;
   const bookingStatusDisplay = state?.booking_status_display || b?.booking_status_display;
   const paymentMethod = state?.payment_method || b?.payment_method;
   const paymentMethodDisplay = state?.payment_method_display || b?.payment_method_display;
   const grandTotal = state?.grand_total || b?.grand_total;
 
-  useEffect(() => {
-    if (!guest || !bookingReference) return undefined;
-    let active = true;
-    let createdUrl = "";
-    fetchPdf("/bookings/confirmation/download/", { guest, params: { inline: 1 } }, `${bookingReference}-booking.pdf`)
-      .then((pdf) => {
-        createdUrl = pdf.url;
-        if (active) {
-          if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-          previewUrlRef.current = pdf.url;
-          setPreviewUrl(pdf.url);
-          setVoucherReady(true);
-        } else URL.revokeObjectURL(pdf.url);
-      })
-      .catch(() => { if (active) setVoucherReady(false); });
-    return () => {
-      active = false;
-      if (createdUrl && previewUrlRef.current !== createdUrl) URL.revokeObjectURL(createdUrl);
-    };
-  }, [guest?.reference, bookingReference]);
-
-  useEffect(() => () => {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-  }, []);
-
   if (!bookingReference || !guest) return <Navigate to="/booking/manage" replace />;
-
-  const getInvoice = async () => {
-    setBusy(true);
-    try {
-      if (!invoiceNumber) throw new Error(t("confirmation.downloadError"));
-      await download("/invoices/download/", { guest, params: { invoice: invoiceNumber } }, `${invoiceNumber}.pdf`);
-    } catch (e) {
-      toast(e.message || "Download failed — please try again.", "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-  const getConfirmation = async () => {
-    setConfirmationBusy(true);
-    try {
-      const pdf = await fetchPdf("/bookings/confirmation/download/", { guest }, `${bookingReference}-booking.pdf`);
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = pdf.url;
-      setPreviewUrl(pdf.url);
-      triggerDownload(pdf.url, pdf.name);
-      setVoucherReady(true);
-    } catch (e) {
-      toast(e.message || "Download failed — please try again.", "error");
-    } finally {
-      setConfirmationBusy(false);
-    }
-  };
 
   return (
     <>
@@ -108,21 +47,18 @@ export default function Confirmation() {
       <section className="bg-sand-50">
         <div className="container-x max-w-5xl py-14 sm:py-20">
           <div className="stagger text-center">
-            <span className={`mx-auto grid size-16 place-items-center rounded-full ${voucherReady ? "bg-navy-50 text-navy-600" : "bg-orange-100 text-orange-600"}`}>
-              {voucherReady ? <CheckCircle2 className="size-9" /> : <FileText className="size-8" />}
+            <span className="mx-auto grid size-16 place-items-center rounded-full bg-navy-50 text-navy-600">
+              <CheckCircle2 className="size-9" />
             </span>
-            <p className="eyebrow mt-6 justify-center">{voucherReady && bookingStatus === "CONFIRMED" ? t("confirmation.accepted") : t("confirmation.submitted")}</p>
+            <p className="eyebrow mt-6 justify-center">{bookingStatus === "CONFIRMED" ? t("confirmation.accepted") : t("confirmation.submitted")}</p>
             <h1 className="display-lg mt-3">{t("confirmation.thanks", { name: b?.customer?.full_name?.split(" ")[0] || "" })}</h1>
-            <p className="lead mx-auto mt-4 max-w-xl">{voucherReady ? t("confirmation.lead") : t("confirmation.voucherPending")}</p>
+            <p className="lead mx-auto mt-4 max-w-xl" role="status">{t("confirmation.successMessage")}</p>
           </div>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
             {/* Booking card */}
             <div className="card overflow-hidden">
-              <div className="grid gap-px bg-line sm:grid-cols-2">
-                <div className="bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("confirmation.reference")}</p><p className="mt-1 font-display text-2xl font-bold tracking-wide text-navy-900">{bookingReference}</p></div>
-                <div className="bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("confirmation.invoiceNumber")}</p><p className="mt-1 font-display text-2xl font-bold text-navy-900">{invoiceNumber || "—"}</p></div>
-              </div>
+              <div className="border-b border-line bg-white p-5"><p className="text-xs font-semibold uppercase tracking-wider text-muted">{t("confirmation.reference")}</p><p className="mt-1 font-display text-2xl font-bold tracking-wide text-navy-900">{bookingReference}</p></div>
               {booking.isLoading ? <div className="space-y-3 p-5"><Skeleton className="h-32" /><Skeleton className="h-16" /></div> : b ? (
                 <div className="p-5">
                   <div className="flex gap-4">
@@ -142,10 +78,10 @@ export default function Confirmation() {
                       <dd className="text-sm text-muted">{b.return_type_display}{b.return_area && ` — ${b.return_area}`}</dd></div></div>
                   </dl>
                 </div>
-              ) : <Alert tone="info" className="m-5">{t("confirmation.fallback")}</Alert>}
+              ) : <Alert tone="info" className="m-5">{t("confirmation.detailsUnavailable")}</Alert>}
               <div className="flex items-start gap-3 border-t border-line bg-sand-50 p-5 text-sm text-muted">
-                <FileText className="mt-0.5 size-5 shrink-0 text-orange-600" />
-                <p>{voucherReady ? t("confirmation.hold") : t("confirmation.voucherRetry")}</p>
+                <Info className="mt-0.5 size-5 shrink-0 text-orange-600" />
+                <p>{t("confirmation.pendingNote")}</p>
               </div>
             </div>
 
@@ -169,17 +105,11 @@ export default function Confirmation() {
                   <Row label={t("confirmation.total")} value={usd(grandTotal)} strong />
                 </dl>
               </div>
-              {previewUrl && <div className="card overflow-hidden">
-                <div className="border-b border-line px-5 py-4"><h2 className="font-semibold text-navy-900">{t("confirmation.preview")}</h2></div>
-                <iframe title={t("confirmation.preview")} src={previewUrl} className="h-[65vh] min-h-[420px] w-full bg-sand-100" />
-              </div>}
               {!!b?.documents?.length && <div className="card p-5">
                 <h2 className="font-semibold text-navy-900">{t("confirmation.uploadedDocuments")}</h2>
                 <ul className="mt-3 space-y-2 text-sm text-muted">{b.documents.map((doc, index) => <li key={`${doc.document_type}-${index}`}>{doc.document_type_display}: {doc.status}</li>)}</ul>
               </div>}
               <div className="space-y-2.5">
-                <Button onClick={getInvoice} loading={busy} icon={Download} size="lg" className="w-full">{t("confirmation.downloadInvoice")}</Button>
-                <Button onClick={getConfirmation} loading={confirmationBusy} icon={Download} variant="outline" size="lg" className="w-full">{voucherReady ? t(b?.documents?.length ? "confirmation.downloadConfirmation" : "confirmation.downloadVoucher") : t("confirmation.retryVoucher")}</Button>
                 <Button to="/booking/manage" variant="navy" size="lg" icon={Settings} className="w-full">
                   {paymentMethod === "ONLINE" ? t("confirmation.payView") : t("confirmation.viewPayment")}
                 </Button>
@@ -188,7 +118,7 @@ export default function Confirmation() {
                   <Button to="/" variant="outline" icon={Home} className={confirmationWhatsApp ? "" : "sm:col-span-2"}>{t("confirmation.home")}</Button>
                 </div>
               </div>
-              <p className="text-center text-xs text-muted">{t("confirmation.private")}</p>
+              <p className="text-center text-xs text-muted">{t("confirmation.keepReference")}</p>
             </div>
           </div>
         </div>

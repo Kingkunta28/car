@@ -32,11 +32,18 @@ final class BookingService
         $pricing = new PricingService($this->db);
         $quote = $pricing->quote($data);
         $slug = trim((string) $data['vehicle']);
-        $lockName = 'mambo-booking-' . sha1($slug);
-        $lockStmt = $this->db->prepare('SELECT GET_LOCK(?, 10)');
-        $lockStmt->execute([$lockName]);
-        if ((int) $lockStmt->fetchColumn() !== 1) {
-            throw new ApiException('conflict', 'The booking system is busy. Please try again.', 409);
+        // Every vehicle can always be booked: there is no availability or
+        // date-overlap check, so several customers may book the same car for
+        // the same or overlapping dates. The only lock is per submission key,
+        // so a double click or a retried request saves one booking, not two.
+        $submissionKey = is_string($data['submission_key'] ?? null) ? $data['submission_key'] : '';
+        $lockName = $submissionKey !== '' ? 'mambo-submission-' . sha1($submissionKey) : null;
+        if ($lockName !== null) {
+            $lockStmt = $this->db->prepare('SELECT GET_LOCK(?, 10)');
+            $lockStmt->execute([$lockName]);
+            if ((int) $lockStmt->fetchColumn() !== 1) {
+                throw new ApiException('submission_in_progress', 'This booking is already being submitted. Please wait a moment and check your booking before trying again.', 409);
+            }
         }
 
         try {
@@ -48,17 +55,11 @@ final class BookingService
                 return $this->response($existing, $token, $existing['invoice_number'] ?? '');
             }
 
+            // blocked_until and blocks_inventory are still stored (the schema
+            // requires them), but nothing reads them to refuse a booking.
             $blockedUntil = (new DateTimeImmutable($quote['_return_at']))
                 ->modify('+' . (int) Env::get('BOOKING_TURNAROUND_HOURS', '2') . ' hours')
                 ->format('Y-m-d H:i:s');
-            $overlap = $this->db->prepare(
-                "SELECT id FROM bookings WHERE vehicle_slug = ? AND blocks_inventory = 1 AND pickup_at < ? AND blocked_until > ? LIMIT 1 FOR UPDATE"
-            );
-            $overlap->execute([$slug, $blockedUntil, $quote['_pickup_at']]);
-            if ($overlap->fetch()) {
-                throw new ApiException('conflict', 'This vehicle is already reserved for some or all of those dates.', 409);
-            }
-
             $customer = $data['customer'];
             $customerId = $this->upsertCustomer($customer);
             $bookingId = Uuid::v4();
@@ -134,8 +135,10 @@ SQL;
             if ($this->db->inTransaction()) $this->db->rollBack();
             throw $e;
         } finally {
-            $release = $this->db->prepare('SELECT RELEASE_LOCK(?)');
-            $release->execute([$lockName]);
+            if ($lockName !== null) {
+                $release = $this->db->prepare('SELECT RELEASE_LOCK(?)');
+                $release->execute([$lockName]);
+            }
         }
     }
 
@@ -266,9 +269,6 @@ SQL;
             'grand_total' => (string) $booking['grand_total'], 'currency' => $booking['currency'],
             'hold_expires_at' => $booking['hold_expires_at'],
             'whatsapp_url' => 'https://wa.me/' . $number . '?text=' . rawurlencode($text),
-            'voucher_available' => true,
-            'voucher_pdf_url' => '/api/v1/bookings/confirmation/download/',
-            'voucher_download_url' => '/api/v1/bookings/confirmation/download/',
         ];
     }
 }
