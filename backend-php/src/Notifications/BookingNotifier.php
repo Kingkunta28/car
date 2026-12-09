@@ -219,6 +219,10 @@ final class BookingNotifier
         $rows[] = ['Return collection', (float) $b['return_fee'] > 0 ? $money($b['return_fee']) : 'Free'];
         if ((float) $b['tax_amount'] > 0) $rows[] = ['Tax', $money($b['tax_amount'])];
         if ($forAdmin && trim((string) ($b['customer_notes'] ?? '')) !== '') $rows[] = ['Customer notes', (string) $b['customer_notes']];
+        if ($forAdmin && !empty($b['created_at'])) {
+            // created_at is stored in East Africa Time (Database sets time_zone +03:00).
+            $rows[] = ['Booking created', (new DateTimeImmutable((string) $b['created_at']))->format('D j M Y, H:i') . ' (EAT)'];
+        }
         $rows[] = ['Total booking price (' . $currency . ')', $money($b['grand_total'])];
         $rows[] = ['Payment', 'Not paid yet – pay on arrival'];
         return $rows;

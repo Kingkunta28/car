@@ -54,7 +54,9 @@ final class ResendMailer implements Mailer
         $payload = [
             'from' => self::address($message['From'] ?? []),
             'to' => array_values(array_map(static fn (array $to): string => (string) $to['Email'], $message['To'] ?? [])),
-            'subject' => (string) ($message['Subject'] ?? ''),
+            // The subject carries the customer's name: a line break or control
+            // character in it must not split the header or get the email rejected.
+            'subject' => trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($message['Subject'] ?? ''))),
             'html' => (string) ($message['HTMLPart'] ?? ''),
             'text' => (string) ($message['TextPart'] ?? ''),
         ];
@@ -100,7 +102,7 @@ final class ResendMailer implements Mailer
     private static function address(array $from): string
     {
         $email = (string) ($from['Email'] ?? '');
-        $name = trim(str_replace(['"', '<', '>', "\r", "\n"], '', (string) ($from['Name'] ?? '')));
+        $name = trim((string) preg_replace('/[\x00-\x1F\x7F"<>]+/u', '', (string) ($from['Name'] ?? '')));
         return $name !== '' ? "{$name} <{$email}>" : $email;
     }
 }

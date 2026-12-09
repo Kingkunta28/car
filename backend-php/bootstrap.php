@@ -21,6 +21,12 @@ spl_autoload_register(static function (string $class): void {
 });
 
 Env::load(BASE_PATH . '/.env');
+if (!Env::bool('APP_DEBUG')) {
+    // Never print PHP errors to visitors: a stack trace can carry the database
+    // password or other settings. Errors still go to the server's error log.
+    ini_set('display_errors', '0');
+    ini_set('zend.exception_ignore_args', '1');
+}
 date_default_timezone_set(Env::get('APP_TIMEZONE', 'Africa/Dar_es_Salaam'));
 
 return [
