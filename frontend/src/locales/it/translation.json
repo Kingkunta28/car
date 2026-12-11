@@ -48,7 +48,10 @@
     "faq": "Domande frequenti",
     "chat": "Scrivici",
     "siteInfo": "informazioni sul sito",
-    "tagline": "Esplora Zanzibar in libertà."
+    "tagline": "Esplora Zanzibar in libertà.",
+    "cheapRental": "Noleggio auto economico",
+    "selfDrive": "Noleggio senza autista",
+    "airportRental": "Noleggio all'aeroporto di Zanzibar"
   },
   "fleet": {
     "title": "Scegli l'auto giusta",
@@ -255,7 +258,34 @@
     "exampleOnly": "Solo un esempio",
     "findCar": "Trova un’auto",
     "videoControls": "Scegli il video principale",
-    "showVideo": "Mostra il video {{number}}"
+    "showVideo": "Mostra il video {{number}}",
+    "h1": "Autonoleggio a Zanzibar · Mambo Car Hire",
+    "intro": {
+      "eyebrow": "Autonoleggio a Zanzibar",
+      "title": "Noleggiare un'auto a Zanzibar, in modo semplice.",
+      "p1": "Mambo Car Hire è un'agenzia di autonoleggio locale all'aeroporto internazionale Abeid Amani Karume. Noleggiamo senza autista utilitarie, SUV compatti, SUV, 4x4 e un minivan, tutti con cambio automatico, da {{price}} al giorno in dollari USA.",
+      "p2": "Ritira l'auto all'aeroporto di Zanzibar o a Stone Town senza costi aggiuntivi, oppure fattela consegnare in hotel in un'altra parte dell'isola con una tariffa fissa per tratta. Prenota online in quattro semplici passaggi, vedi il prezzo completo prima di inviare e paga sul posto al ritiro dell'auto.",
+      "p3": "Cosa rende un autonoleggio a Zanzibar il migliore? Un'auto adatta alle strade dell'isola, un prezzo chiaro e un team raggiungibile giorno e notte. È su questo che ci concentriamo.",
+      "cheap": {
+        "title": "Noleggio auto economico",
+        "text": "Le nostre tariffe più basse partono da {{price}} al giorno, con ogni costo indicato prima della prenotazione.",
+        "link": "Noleggio auto economico a Zanzibar"
+      },
+      "selfDrive": {
+        "title": "Noleggio senza autista",
+        "text": "Esplora l'isola con i tuoi tempi, con il nostro aiuto per il permesso di guida di Zanzibar.",
+        "link": "Noleggio auto senza autista a Zanzibar"
+      },
+      "airport": {
+        "title": "Noleggio in aeroporto",
+        "text": "Ti accogliamo nella sala arrivi con un cartello con il tuo nome e l'auto pronta.",
+        "link": "Noleggio auto all'aeroporto di Zanzibar"
+      },
+      "fleetLink": "Vedi tutte le auto a noleggio a Zanzibar",
+      "bookLink": "Prenota la tua auto online",
+      "transferLink": "Transfer privati",
+      "contactLink": "Contatta il nostro team"
+    }
   },
   "booking": {
     "steps": [

@@ -16,7 +16,9 @@ assert.equal(rentalDays("2026-12-01", "10:00", "2026-12-04", "10:00"), 3);
 assert.equal(rentalDays("2026-12-01", "10:00", "2026-12-01", "11:00"), 1);
 assert.equal(rentalDays("2026-12-01", "10:00", "2026-12-01", "09:00"), 0);
 assert.equal(rentalDays("not-a-date", "10:00", "2026-12-01", "11:00"), 0);
-assert.equal(usd(20), String.fromCharCode(36) + "20.00");
+// Display format: whole amounts without ".00", cents only when present.
+assert.equal(usd(20), String.fromCharCode(36) + "20");
+assert.equal(usd("150.00"), String.fromCharCode(36) + "150");
 assert.equal(usd(20.5), String.fromCharCode(36) + "20.50");
 assert.equal(usd("not-a-price"), String.fromCharCode(0x2014));
 

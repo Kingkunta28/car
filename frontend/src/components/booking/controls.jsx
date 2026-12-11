@@ -16,7 +16,7 @@ export function FieldError({ id, children }) {
   return <p id={id} className="mt-2 text-sm font-medium text-red-600" role="alert">{children}</p>;
 }
 
-/** "Free" or "+$20.00" pill used on location cards. */
+/** "Free" or "+$20" pill used on location cards. */
 export function FeePill({ fee, className }) {
   const { t } = useTranslation();
   const paid = Number(fee) > 0;

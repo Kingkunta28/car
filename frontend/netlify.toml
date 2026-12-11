@@ -8,9 +8,47 @@
   status = 200
   force = true
 
+# Unlike Vercel and the .htaccess, Netlify serves 404.html automatically for
+# paths with no file, so only app routes and prerendered pages are mapped here.
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/booking/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/payment/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/invoice"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/fleet/:slug"
+  to = "/prerendered/fleet/:slug.html"
+  status = 200
+
+[[redirects]]
+  from = "/:page"
+  to = "/prerendered/:page.html"
   status = 200
 
 [[headers]]

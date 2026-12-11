@@ -48,7 +48,10 @@
     "faq": "Questions fréquentes",
     "chat": "Écrivez-nous",
     "siteInfo": "informations du site",
-    "tagline": "Parcourez Zanzibar en toute confiance."
+    "tagline": "Parcourez Zanzibar en toute confiance.",
+    "cheapRental": "Location de voiture pas chère",
+    "selfDrive": "Location sans chauffeur",
+    "airportRental": "Location à l'aéroport de Zanzibar"
   },
   "fleet": {
     "title": "Trouvez la voiture idéale",
@@ -255,7 +258,34 @@
     "exampleOnly": "Exemple uniquement",
     "findCar": "Trouver une voiture",
     "videoControls": "Choisir une vidéo d’accueil",
-    "showVideo": "Afficher la vidéo {{number}}"
+    "showVideo": "Afficher la vidéo {{number}}",
+    "h1": "Location de voiture à Zanzibar · Mambo Car Hire",
+    "intro": {
+      "eyebrow": "Location de voiture à Zanzibar",
+      "title": "Louer une voiture à Zanzibar, tout simplement.",
+      "p1": "Mambo Car Hire est une agence locale de location de voitures à l'aéroport international Abeid Amani Karume. Nous louons sans chauffeur des citadines, des SUV compacts, des SUV, des 4x4 et un monospace, tous automatiques, à partir de {{price}} par jour en dollars américains.",
+      "p2": "Récupérez votre voiture à l'aéroport de Zanzibar ou à Stone Town sans frais supplémentaires, ou faites-la livrer à votre hôtel ailleurs sur l'île pour un forfait par trajet. Réservez en ligne en quatre étapes, voyez le prix complet avant d'envoyer et payez sur place à la prise en charge.",
+      "p3": "Qu'est-ce qui fait la meilleure location de voiture à Zanzibar ? Une voiture adaptée aux routes de l'île, un prix clair et une équipe joignable jour et nuit. C'est là-dessus que nous nous concentrons.",
+      "cheap": {
+        "title": "Location de voiture pas chère",
+        "text": "Nos tarifs les plus bas commencent à {{price}} par jour, avec chaque coût affiché avant la réservation.",
+        "link": "Location de voiture pas chère à Zanzibar"
+      },
+      "selfDrive": {
+        "title": "Location sans chauffeur",
+        "text": "Explorez l'île à votre rythme, avec notre aide pour obtenir le permis de conduire de Zanzibar.",
+        "link": "Location de voiture sans chauffeur à Zanzibar"
+      },
+      "airport": {
+        "title": "Location à l'aéroport",
+        "text": "Nous vous accueillons dans le hall des arrivées avec une pancarte à votre nom et la voiture prête.",
+        "link": "Location de voiture à l'aéroport de Zanzibar"
+      },
+      "fleetLink": "Voir toutes les voitures à louer à Zanzibar",
+      "bookLink": "Réservez votre voiture en ligne",
+      "transferLink": "Transferts privés",
+      "contactLink": "Contactez notre équipe"
+    }
   },
   "booking": {
     "steps": [

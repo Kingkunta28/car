@@ -5,7 +5,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { buildRobots, buildSitemap, sitemapEntries } from "./seo-files.mjs";
-import { PRODUCTION_SITE_URL, PUBLIC_PAGES } from "../src/data/sitePages.js";
+import { LANDING_UPDATED, LEGAL_UPDATED, PRODUCTION_SITE_URL, PUBLIC_PAGES } from "../src/data/sitePages.js";
+import { LANDING_PATHS, fleetFacts, landingPages, metaForPath } from "../src/data/seoContent.js";
+import { prerenderPages } from "./prerender.mjs";
 import { DEFAULT_VEHICLES } from "../src/data/vehicles.js";
 
 const src = path.resolve("src");
@@ -38,10 +40,13 @@ for (const loc of locs) assert.ok(!/\/(admin|booking\/|invoice|payment|api)/.tes
 const main = read("main.jsx");
 const pages = ["pages/public/Home.jsx", "pages/public/Fleet.jsx", "pages/public/Booking.jsx", "pages/public/TransferService.jsx",
   "pages/public/InfoPages.jsx"].map(read).join("\n");
+assert.ok(main.includes("LANDING_PATHS.map((path) => <Route"), "landing routes are generated from LANDING_PATHS");
 for (const { path: page } of PUBLIC_PAGES) {
+  if (LANDING_PATHS.includes(page)) continue;
   if (page !== "/") assert.ok(main.includes(`path="${page.slice(1)}"`), `route exists: ${page}`);
   assert.ok(pages.includes(`path="${page}"`), `page declares canonical path ${page}`);
 }
+assert.deepEqual(LANDING_PATHS.filter((page) => !PUBLIC_PAGES.some((p) => p.path === page)), [], "every landing page is in the sitemap");
 // A page that declares noindex must not be listed.
 for (const file of ["pages/public/Confirmation.jsx", "pages/public/ManageBooking.jsx", "pages/public/PaymentReturn.jsx", "pages/admin/AdminShell.jsx"]) {
   assert.ok(read(file).includes("noindex"), `${file} is noindex`);
@@ -56,7 +61,11 @@ for (const v of DEFAULT_VEHICLES) assert.ok(locs.includes(`https://mambocarhire.
 
 // lastmod only where the page states its own date, in W3C (ISO 8601) date format.
 for (const entry of entries) if (entry.lastmod) assert.match(entry.lastmod, /^\d{4}-\d{2}-\d{2}$/);
-assert.deepEqual(entries.filter((e) => e.lastmod).map((e) => new URL(e.loc).pathname), ["/privacy", "/terms"]);
+for (const entry of entries.filter((e) => e.lastmod)) {
+  const page = new URL(entry.loc).pathname;
+  assert.equal(entry.lastmod, LANDING_PATHS.includes(page) ? LANDING_UPDATED : LEGAL_UPDATED, `lastmod source for ${page}`);
+}
+assert.deepEqual(entries.filter((e) => e.lastmod).map((e) => new URL(e.loc).pathname), ["/privacy", "/terms", ...LANDING_PATHS]);
 
 // XML escaping.
 assert.ok(buildSitemap("https://example.com/a&b").includes("https://example.com/a&amp;b/fleet"));
@@ -73,13 +82,77 @@ for (const line of robots.split("\n").filter((l) => l.startsWith("Disallow:"))) 
   }
 }
 
+// ---------------------------------------------------------------- metadata
+const metas = locs.map((loc) => [new URL(loc).pathname, metaForPath(new URL(loc).pathname)]);
+for (const [page, meta] of metas) {
+  assert.ok(meta?.title && meta?.description, `metadata for ${page}`);
+  assert.ok(meta.title.length <= 80, `title too long (${meta.title.length}): ${page}`);
+  assert.ok(meta.description.length >= 70 && meta.description.length <= 175, `description length ${meta.description.length}: ${page}`);
+}
+assert.equal(new Set(metas.map(([, m]) => m.title)).size, metas.length, "titles are unique");
+assert.equal(new Set(metas.map(([, m]) => m.description)).size, metas.length, "descriptions are unique");
+
+// ------------------------------------------------------ factual claims in copy
+// Landing and homepage copy say "all automatic" and "air conditioning"; the
+// catalogue must still say so, or the copy needs rewriting.
+assert.ok(fleetFacts.allAutomatic, "copy claims every car is automatic");
+assert.ok(fleetFacts.allAirConditioned, "copy claims every car has air conditioning");
+const copy = JSON.stringify(landingPages()) + JSON.stringify(metas);
+assert.ok(!/\$\d+\.00\b/.test(copy), "prices are written without .00");
+assert.ok(copy.includes(`from $${fleetFacts.minPrice} a day`), "lowest price comes from the catalogue");
+for (const page of landingPages()) {
+  assert.ok(page.vehicles.list.length >= 3, `${page.path} lists cars`);
+  assert.ok(page.faqs.length >= 4, `${page.path} has FAQs`);
+  for (const link of page.related) assert.ok(link.to !== page.path, `${page.path} links elsewhere`);
+}
+assert.ok(!/review|rating|stars|best-rated|#1|number one/i.test(copy), "no ratings or superlative claims in SEO copy");
+
+// ------------------------------------------------------------ prerendered HTML
+const template = '<!doctype html><html lang="en"><head><!-- seo:start x seo:end --></head><body><div id="root"><!-- prerender:body --></div></body></html>';
+const rendered = prerenderPages({ template, siteUrl: PRODUCTION_SITE_URL, heroPoster: "/assets/hero-poster-x.webp" });
+const count = (html, re) => (html.match(re) || []).length;
+const knownPath = (href) => {
+  const url = new URL(href, PRODUCTION_SITE_URL);
+  if (url.origin !== PRODUCTION_SITE_URL) return true;
+  return locs.includes(`${PRODUCTION_SITE_URL}${url.pathname}`) || url.pathname === "/";
+};
+const inbound = new Map(locs.map((loc) => [new URL(loc).pathname, 0]));
+for (const { path: page, file, html } of rendered) {
+  if (page == null) {
+    assert.ok(html.includes('content="noindex, nofollow"') && !html.includes('rel="canonical"'), `${file} is a noindex shell`);
+    continue;
+  }
+  assert.equal(count(html, /<title[\s>]/g), 1, `one title: ${page}`);
+  assert.equal(count(html, /rel="canonical"/g), 1, `one canonical: ${page}`);
+  assert.ok(html.includes(`rel="canonical" href="${PRODUCTION_SITE_URL}${page}"`), `self-referencing canonical: ${page}`);
+  assert.equal(count(html, /<h1[\s>]/g), 1, `one h1: ${page}`);
+  assert.ok(!html.includes("noindex"), `indexable: ${page}`);
+  const ld = [...html.matchAll(/<script data-prerender type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(ld.length, 1, `one JSON-LD block: ${page}`);
+  const graph = JSON.parse(ld[0][1])["@graph"];
+  assert.ok(graph.some((node) => node["@type"] === "WebPage" && node.url === `${PRODUCTION_SITE_URL}${page}`), `WebPage node: ${page}`);
+  assert.ok(!JSON.stringify(graph).match(/aggregateRating|"review"|openingHours/), `no invented ratings or hours: ${page}`);
+  for (const [, href] of html.matchAll(/<a href="([^"]+)"/g)) {
+    if (/^(tel:|mailto:|https:\/\/wa\.me\/)/.test(href)) continue;
+    assert.ok(knownPath(href.replace(/&amp;/g, "&")), `${page} links to unknown page ${href}`);
+    const target = new URL(href.replace(/&amp;/g, "&"), PRODUCTION_SITE_URL).pathname;
+    if (target !== page && inbound.has(target)) inbound.set(target, inbound.get(target) + 1);
+  }
+}
+for (const [page, links] of inbound) assert.ok(page === "/" || links > 0, `orphan page: ${page}`);
+assert.equal(rendered.filter((r) => r.path).length, locs.length, "one prerendered file per sitemap URL");
+
 // Optional: the files emitted by `vite build`.
 const dist = process.argv[2];
 if (dist) {
   const built = (name) => fs.readFileSync(path.join(dist, name), "utf8");
   assert.equal(built("sitemap.xml"), sitemap, "dist/sitemap.xml matches the production build");
   assert.equal(built("robots.txt"), robots, "dist/robots.txt matches the production build");
-  console.log(`Checked ${dist}/sitemap.xml and ${dist}/robots.txt.`);
+  for (const { file } of rendered) assert.ok(fs.existsSync(path.join(dist, file)), `built: ${file}`);
+  const home = built("index.html");
+  assert.ok(home.includes('rel="preload" as="image" href="/assets/hero-poster-'), "homepage preloads the hero image");
+  assert.ok(/<script type="module" crossorigin src="\/assets\/index-[\w-]+\.js">/.test(home), "built page loads the app bundle");
+  console.log(`Checked ${dist}/sitemap.xml, robots.txt and ${rendered.length} prerendered HTML files.`);
 }
 
 console.log(`SEO file checks passed: ${entries.length} URLs (${entries.length - vehicleLocs.length} pages, ${vehicleLocs.length} vehicles).`);

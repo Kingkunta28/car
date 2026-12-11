@@ -48,7 +48,10 @@
     "faq": "Preguntas frecuentes",
     "chat": "Habla con nosotros",
     "siteInfo": "información del sitio",
-    "tagline": "Recorre Zanzíbar con confianza."
+    "tagline": "Recorre Zanzíbar con confianza.",
+    "cheapRental": "Alquiler de coches barato",
+    "selfDrive": "Alquiler sin conductor",
+    "airportRental": "Alquiler en el aeropuerto de Zanzíbar"
   },
   "fleet": {
     "title": "Encuentra el coche ideal",
@@ -255,7 +258,34 @@
     "exampleOnly": "Solo un ejemplo",
     "findCar": "Encuentra un coche",
     "videoControls": "Elegir vídeo principal",
-    "showVideo": "Mostrar vídeo {{number}}"
+    "showVideo": "Mostrar vídeo {{number}}",
+    "h1": "Alquiler de coches en Zanzíbar · Mambo Car Hire",
+    "intro": {
+      "eyebrow": "Alquiler de coches en Zanzíbar",
+      "title": "Alquilar un coche en Zanzíbar, sin complicaciones.",
+      "p1": "Mambo Car Hire es una empresa local de alquiler de coches en el aeropuerto internacional Abeid Amani Karume. Alquilamos sin conductor coches económicos, SUV compactos, SUV, 4x4 y un monovolumen, todos automáticos, desde {{price}} al día en dólares estadounidenses.",
+      "p2": "Recoge tu coche en el aeropuerto de Zanzíbar o en Stone Town sin coste adicional, o recíbelo en tu hotel en otra parte de la isla por una tarifa fija por trayecto. Reserva online en cuatro pasos, consulta el precio completo antes de enviar y paga en destino al recoger el coche.",
+      "p3": "¿Qué hace que un alquiler de coches en Zanzíbar sea el mejor? Un coche adecuado para las carreteras de la isla, un precio claro y un equipo disponible día y noche. En eso nos centramos.",
+      "cheap": {
+        "title": "Alquiler de coches barato",
+        "text": "Nuestras tarifas más bajas empiezan en {{price}} al día, con todos los costes visibles antes de reservar.",
+        "link": "Alquiler de coches barato en Zanzíbar"
+      },
+      "selfDrive": {
+        "title": "Alquiler sin conductor",
+        "text": "Explora la isla a tu ritmo, con nuestra ayuda para tramitar el permiso de conducir de Zanzíbar.",
+        "link": "Alquiler de coches sin conductor en Zanzíbar"
+      },
+      "airport": {
+        "title": "Alquiler en el aeropuerto",
+        "text": "Te esperamos en la sala de llegadas con un cartel con tu nombre y el coche listo.",
+        "link": "Alquiler de coches en el aeropuerto de Zanzíbar"
+      },
+      "fleetLink": "Ver todos los coches de alquiler en Zanzíbar",
+      "bookLink": "Reserva tu coche online",
+      "transferLink": "Traslados privados",
+      "contactLink": "Contacta con nuestro equipo"
+    }
   },
   "booking": {
     "steps": [

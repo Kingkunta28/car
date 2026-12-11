@@ -21,7 +21,7 @@ const prefersDataSaving = () => {
  * for reduced motion or data saving, the still image from Site Settings is
  * shown instead (falling back to the poster).
  */
-export default function CinematicHero({ poster, still, title, accent, description, location }) {
+export default function CinematicHero({ poster, still, heading, title, accent, description, location }) {
   const { t } = useTranslation();
   const videoRef = useRef(null);
   const [allowed, setAllowed] = useState(() => !prefersReducedMotion() && !prefersDataSaving());
@@ -93,12 +93,13 @@ export default function CinematicHero({ poster, still, title, accent, descriptio
       <div className="pointer-events-none absolute inset-0 -z-0 bg-[linear-gradient(0deg,rgba(3,6,6,0.62)_0%,transparent_43%,rgba(3,6,6,0.3)_100%)]" aria-hidden />
       <div className="container-x relative z-10 flex w-full flex-1 items-center justify-center pb-8 pt-28 text-center sm:pb-10">
         <div className="max-w-4xl py-6 sm:py-10">
-          <p className="inline-flex animate-[fade-up_0.9s_var(--ease-out-soft)_0.1s_both] items-center justify-center gap-3 text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-white/85">
-            <span className="h-px w-8 bg-orange-400" aria-hidden /> MAMBO CAR HIRE <span className="text-white/40">·</span> ZANZIBAR
-          </p>
-          <h1 id="hero-title" className="mx-auto mt-7 max-w-5xl animate-[fade-up_1s_var(--ease-out-soft)_0.2s_both] font-display text-[clamp(3.2rem,8.4vw,7.5rem)] font-semibold leading-[0.89] tracking-[-0.065em] text-white">
-            {title}<span className="serif-accent mt-2 block font-normal tracking-[-0.035em] text-gold-300">{accent}</span>
+          {/* The page's one H1 names the service; the large tagline below is presentational. */}
+          <h1 id="hero-title" className="inline-flex animate-[fade-up_0.9s_var(--ease-out-soft)_0.1s_both] items-center justify-center gap-3 font-sans text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-white/85">
+            <span className="hidden h-px w-8 shrink-0 bg-orange-400 sm:block" aria-hidden /> {heading}
           </h1>
+          <p className="mx-auto mt-7 max-w-5xl animate-[fade-up_1s_var(--ease-out-soft)_0.2s_both] font-display text-[clamp(3.2rem,8.4vw,7.5rem)] font-semibold leading-[0.89] tracking-[-0.065em] text-white">
+            {title}<span className="serif-accent mt-2 block font-normal tracking-[-0.035em] text-gold-300">{accent}</span>
+          </p>
           <p className="mx-auto mt-7 max-w-2xl animate-[fade-up_0.9s_var(--ease-out-soft)_0.35s_both] text-base leading-relaxed text-white/85 sm:text-lg lg:text-xl">{description}</p>
           <div className="mt-9 flex animate-[fade-up_0.9s_var(--ease-out-soft)_0.48s_both] flex-col justify-center gap-3 sm:flex-row">
             <Link to="/book" data-magnetic className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-orange-400 px-7 text-sm font-bold text-navy-950 shadow-[0_12px_35px_-14px_rgba(253,102,3,0.8)] transition duration-300 hover:-translate-y-0.5 hover:bg-orange-300 hover:shadow-[0_18px_45px_-14px_rgba(252,203,3,0.5)] focus-visible:outline-white">

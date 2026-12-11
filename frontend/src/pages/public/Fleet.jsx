@@ -138,7 +138,7 @@ export default function Fleet() {
 
   return (
     <div ref={fx}>
-      <Seo title={`${t("fleet.eyebrow")} — ${t("seo.fleet")}`} path="/fleet" description={t("fleet.lead")} />
+      <Seo path="/fleet" />
       <PageHero eyebrow={t("fleet.eyebrow")} title={t("fleet.title")} accent={t("fleet.accent")}
         lead={t("fleet.lead")} />
       <div className="ambient">

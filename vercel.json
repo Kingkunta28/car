@@ -1,7 +1,20 @@
 {
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.mambocarhire.com" }], "destination": "https://mambocarhire.com/:path*", "statusCode": 301 },
+    { "source": "/index.html", "destination": "/", "statusCode": 301 },
+    { "source": "/prerendered/:path*.html", "destination": "/:path*", "statusCode": 301 }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "https://api.mambocarhire.com/api/$1" },
-    { "source": "/((?!assets/|media/|images/|sitemap.xml$|robots.txt$).*)", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/app.html" },
+    { "source": "/admin/:path*", "destination": "/app.html" },
+    { "source": "/booking/:path*", "destination": "/app.html" },
+    { "source": "/payment/:path*", "destination": "/app.html" },
+    { "source": "/invoice", "destination": "/app.html" },
+    { "source": "/:page([a-z0-9-]+)", "destination": "/prerendered/:page.html" },
+    { "source": "/fleet/:slug([a-z0-9-]+)", "destination": "/prerendered/fleet/:slug.html" }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

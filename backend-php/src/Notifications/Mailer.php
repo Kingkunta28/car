@@ -6,8 +6,8 @@ namespace Mambo\Notifications;
 
 /**
  * Sends one booking email. The message uses these keys: From {Email, Name},
- * To [{Email, Name?}], Subject, TextPart, HTMLPart, optional ReplyTo {Email, Name?}
- * and CustomID. Each provider converts it to its own API format.
+ * To [{Email, Name?}], Subject, TextPart, HTMLPart, optional ReplyTo {Email, Name?},
+ * CustomID and IdempotencyKey (Resend only). Each provider converts it to its own API format.
  */
 interface Mailer
 {

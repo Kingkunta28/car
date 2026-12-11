@@ -181,6 +181,9 @@ const FOOTER_LINKS = {
     { to: "/before-you-rent", key: "nav.guide" },
   ],
   rental: [
+    { to: "/cheap-car-rental-zanzibar", key: "footer.cheapRental" },
+    { to: "/self-drive-car-rental-zanzibar", key: "footer.selfDrive" },
+    { to: "/airport-car-rental-zanzibar", key: "footer.airportRental" },
     { to: "/#how-it-works", key: "footer.how" },
     { to: "/before-you-rent#booking", key: "footer.bookingInfo" },
     { to: "/before-you-rent#permit", key: "footer.permit" },

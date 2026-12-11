@@ -59,7 +59,7 @@ export default function TransferService() {
 
   return (
     <>
-      <Seo title={t("transfer.eyebrow")} path="/transfer" description={t("transfer.lead")} />
+      <Seo path="/transfer" />
       <PageHero tone="sand" eyebrow={t("transfer.eyebrow")} title={t("transfer.title")} lead={t("transfer.lead")} />
       <section className="ambient py-10 sm:py-16">
         <div className="container-x">

@@ -1,11 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./locales/en/translation.json";
-import it from "./locales/it/translation.json";
-import es from "./locales/es/translation.json";
-import fr from "./locales/fr/translation.json";
-import de from "./locales/de/translation.json";
-import pt from "./locales/pt/translation.json";
 
 export const LANGUAGES = [
   { code: "en", label: "English", flag: "\u{1F1EC}\u{1F1E7}" },
@@ -17,12 +12,22 @@ export const LANGUAGES = [
 ];
 
 const supportedLanguages = LANGUAGES.map(({ code }) => code);
-const translations = { en, it, es, fr, de, pt };
+// English (the default and the fallback) ships in the main bundle. Other
+// languages are separate chunks, fetched only when a visitor picks one, so
+// most visitors don't download five translations they never see.
+const lazyLocales = import.meta.glob(["./locales/*/translation.json", "!./locales/en/translation.json"], { import: "default" });
+const lazyLocaleBackend = {
+  type: "backend",
+  init() {},
+  read(language, namespace, callback) {
+    const load = lazyLocales[`./locales/${language}/translation.json`];
+    if (!load) return callback(null, {});
+    load().then((translation) => callback(null, translation), (error) => callback(error, null));
+  },
+};
 // Each locale JSON is the contents of the default namespace, so i18next
 // resources must be nested under `translation`.
-const resources = Object.fromEntries(
-  Object.entries(translations).map(([language, translation]) => [language, { translation }]),
-);
+const resources = { en: { translation: en } };
 let saved = null;
 try { saved = localStorage.getItem("rafiki-language"); } catch { /* storage can be disabled by the browser */ }
 const queryLanguage = new URLSearchParams(window.location.search).get("lang");
@@ -35,8 +40,10 @@ const initialLanguage = supportedLanguages.includes(saved)
       ? browserLanguage
       : "en";
 
-i18n.use(initReactI18next).init({
+/** Resolves once the visitor's language is loaded (immediately for English). */
+export const i18nReady = i18n.use(lazyLocaleBackend).use(initReactI18next).init({
   resources,
+  partialBundledLanguages: true,
   lng: initialLanguage,
   fallbackLng: "en",
   supportedLngs: supportedLanguages,

@@ -5,6 +5,8 @@ import { ArrowLeft, Briefcase, Check, ChevronLeft, ChevronRight, DoorOpen, Expan
 import { useVehicle, useVehicles } from "../../lib/hooks";
 import { cx, usd } from "../../lib/format";
 import { Seo, SITE_URL } from "../../lib/seo";
+import { vehicleNode } from "../../data/seoContent";
+import { findDefaultVehicle } from "../../data/vehicles";
 import { Alert, Button, ErrorState, PageLoader } from "../../components/ui";
 import VehicleCard, { VehicleImage } from "../../components/VehicleCard";
 import { useScrollFx } from "../../lib/motion";
@@ -92,14 +94,9 @@ export default function VehicleDetail() {
 
   return (
     <>
-      <Seo title={t("vehicle.seoTitle", { name: v.name })} path={`/fleet/${v.slug}`} image={v.images?.[0]?.url}
-        description={t("vehicle.seoDescription", { name: `${v.brand} ${v.model}`, price: usd(v.price_per_day), transmission: v.transmission_display, seats: v.passenger_capacity })}
-        jsonLd={{
-          "@context": "https://schema.org", "@type": "Product", name: `${v.brand} ${v.model} rental — ${v.name}`,
-          image: v.images?.map((i) => i.url), description: v.description, brand: { "@type": "Brand", name: v.brand },
-          offers: { "@type": "Offer", priceCurrency: "USD", price: v.price_per_day, url: `${SITE_URL}/fleet/${v.slug}`,
-            availability: "https://schema.org/InStock" },
-        }} />
+      {/* Search metadata always uses the English catalogue record, whatever the display language. */}
+      <Seo path={`/fleet/${v.slug}`} image={v.images?.[0]?.url}
+        schema={[vehicleNode(SITE_URL, findDefaultVehicle(v.slug) || v)]} />
       <div ref={fx} className="ambient">
       <div className="container-x py-8 sm:py-12">
         <Link to="/fleet" className="inline-flex items-center gap-1.5 text-sm font-medium text-navy-700 hover:text-navy-900">

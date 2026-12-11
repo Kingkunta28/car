@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "./index.css";
-import "./i18n";
+import { i18nReady } from "./i18n";
+import { LANDING_PATHS } from "./data/seoContent";
 import PublicLayout from "./components/Layout";
 import { PageLoader, ToastProvider } from "./components/ui";
 import Home from "./pages/public/Home";
@@ -12,6 +13,7 @@ import Home from "./pages/public/Home";
 const Fleet = lazy(() => import("./pages/public/Fleet"));
 const VehicleDetail = lazy(() => import("./pages/public/VehicleDetail"));
 const Booking = lazy(() => import("./pages/public/Booking"));
+const LandingPage = lazy(() => import("./pages/public/LandingPage"));
 const TransferService = lazy(() => import("./pages/public/TransferService"));
 const Confirmation = lazy(() => import("./pages/public/Confirmation"));
 const ManageBooking = lazy(() => import("./pages/public/ManageBooking"));
@@ -47,7 +49,14 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root")).render(
+// Public pages ship prerendered <head> tags (scripts/prerender.mjs) so crawlers
+// see the right title, canonical and JSON-LD before JavaScript runs. React's
+// <Seo> renders its own copies, so the static ones are removed first: each page
+// keeps exactly one title, description and canonical link. The prerendered
+// body inside #root is replaced by React's first render.
+document.querySelectorAll("head [data-prerender]").forEach((node) => node.remove());
+
+const render = () => createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
@@ -70,6 +79,7 @@ createRoot(document.getElementById("root")).render(
                 <Route path="before-you-rent" element={<BeforeYouRent />} />
                 <Route path="privacy" element={<Privacy />} />
                 <Route path="terms" element={<Terms />} />
+                {LANDING_PATHS.map((path) => <Route key={path} path={path.slice(1)} element={<LandingPage path={path} />} />)}
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="admin/login" element={<AdminLogin />} />
@@ -93,3 +103,6 @@ createRoot(document.getElementById("root")).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+// Waits for the visitor's language file (English is bundled; others load on demand).
+i18nReady.then(render, render);

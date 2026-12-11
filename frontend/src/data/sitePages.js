@@ -14,6 +14,9 @@ export function resolveSiteUrl(value) {
 /** "Last updated" date shown on the Privacy Policy and Terms pages. */
 export const LEGAL_UPDATED = "2026-11-01";
 
+/** When the search landing pages' copy (src/data/seoContent.js) was last changed. Update it with the copy. */
+export const LANDING_UPDATED = "2026-12-11";
+
 /**
  * Public, indexable pages (each renders <Seo path=...> without noindex).
  * Paths match the router in main.jsx and the canonical tags exactly: no
@@ -33,7 +36,18 @@ export const PUBLIC_PAGES = [
   { path: "/contact" },
   { path: "/privacy", lastmod: LEGAL_UPDATED },
   { path: "/terms", lastmod: LEGAL_UPDATED },
+  // Search landing pages (copy in src/data/seoContent.js, route in main.jsx).
+  { path: "/cheap-car-rental-zanzibar", lastmod: LANDING_UPDATED },
+  { path: "/self-drive-car-rental-zanzibar", lastmod: LANDING_UPDATED },
+  { path: "/airport-car-rental-zanzibar", lastmod: LANDING_UPDATED },
 ];
+
+/**
+ * Routes that render the private, noindex app shell (dist/app.html) on the
+ * server: everything else is either a prerendered public page or a 404.
+ * Keep in step with main.jsx, public/.htaccess and vercel.json.
+ */
+export const APP_SHELL_PREFIXES = ["/admin", "/booking", "/payment", "/invoice"];
 
 /** Robots.txt paths: private areas that are already noindex. */
 export const ROBOTS_DISALLOW = ["/admin", "/booking/", "/payment/", "/invoice"];

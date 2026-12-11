@@ -11,7 +11,8 @@ import { useResolvedBookingOptions, useReveal, useSite, useVehicles } from "../.
 import { DESTINATIONS, HOW_IT_WORKS, babySeatText, faqCategories, faqs, priceOf, zoneFee } from "../../lib/content";
 import { cx, todayISO, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
-import { Seo, businessJsonLd } from "../../lib/seo";
+import { Seo } from "../../lib/seo";
+import { faqNode, fleetFacts } from "../../data/seoContent";
 import { Button, Skeleton } from "../../components/ui";
 import VehicleCard from "../../components/VehicleCard";
 import ZanzibarMap from "../../components/ZanzibarMap";
@@ -77,6 +78,52 @@ function Stats({ vehicles, fromPrice }) {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+/** What we offer, in words: services, booking and links to the search landing pages. */
+const INTRO_CARDS = [
+  { key: "cheap", to: "/cheap-car-rental-zanzibar", icon: Wallet },
+  { key: "selfDrive", to: "/self-drive-car-rental-zanzibar", icon: CarFront },
+  { key: "airport", to: "/airport-car-rental-zanzibar", icon: Plane },
+];
+
+function RentalIntro() {
+  const { t } = useTranslation();
+  const price = usd(fleetFacts.minPrice);
+  return (
+    <section className="pt-20 sm:pt-24" aria-labelledby="rental-intro">
+      <div className="container-x grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div data-reveal>
+          <p className="eyebrow">{t("home.intro.eyebrow")}</p>
+          <h2 id="rental-intro" className="display-lg mt-4">{t("home.intro.title")}</h2>
+          <p className="lead mt-5">{t("home.intro.p1", { price })}</p>
+          <p className="mt-4 leading-relaxed text-muted">{t("home.intro.p2")}</p>
+          <p className="mt-4 leading-relaxed text-muted">{t("home.intro.p3")}</p>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-semibold">
+            {[["/fleet", "fleetLink"], ["/book", "bookLink"], ["/transfer", "transferLink"], ["/contact", "contactLink"]].map(([to, key]) => (
+              <li key={to}><Link to={to} className="link-u text-navy-700">{t(`home.intro.${key}`)}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <ul className="grid gap-4 self-center">
+          {INTRO_CARDS.map((card, i) => (
+            <li key={card.key} data-reveal={i * 80}>
+              <article data-sheen className="card card-hover relative flex items-start gap-4 p-5 sm:p-6">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy-900 text-orange-400"><card.icon className="size-5" aria-hidden /></span>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">{t(`home.intro.${card.key}.title`)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">{t(`home.intro.${card.key}.text`, { price })}</p>
+                  <Link to={card.to} className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-navy-700 after:absolute after:inset-0">
+                    {t(`home.intro.${card.key}.link`)} <ArrowRight className="size-4" aria-hidden />
+                  </Link>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -191,10 +238,10 @@ function Bento({ options }) {
               <div className="animate-float w-full max-w-[230px] rotate-2 rounded-2xl bg-white p-4 text-ink shadow-2xl sm:w-[230px]" aria-hidden>
                 <div className="flex items-center justify-between"><span className="font-display text-sm font-extrabold tracking-wider text-navy-900">MAMBO<span className="text-orange-400">.</span></span><span className="text-[10px] font-semibold text-muted">{t("home.sampleInvoiceLabel")}</span></div>
                 <div className="mt-3 h-px bg-orange-500" />
-                {[[t("home.sampleRental"), "220.00"], [t("home.samplePickup"), "20.00"], [t("home.sampleBabySeats"), "40.00"]].map(([a, b]) => (
+                {[[t("home.sampleRental"), "220"], [t("home.samplePickup"), "20"], [t("home.sampleBabySeats"), "40"]].map(([a, b]) => (
                   <div key={a} className="mt-2 flex justify-between text-[11px]"><span className="text-muted">{a}</span><span className="tabular-nums">${b}</span></div>
                 ))}
-                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$280.00</span></div>
+                <div className="mt-3 flex justify-between border-t border-line pt-2 text-xs font-bold"><span>{t("home.totalUSD")}</span><span className="tabular-nums">$280</span></div>
                 <p className="mt-1 text-[9px] text-muted">{t("home.exampleOnly")}</p>
               </div>
             </div>
@@ -416,13 +463,11 @@ export default function Home() {
 
   return (
     <div ref={ref}>
-      <Seo title={t("seo.home")} path="/"
-        description={t("home.lead")}
-        jsonLd={[businessJsonLd(site), { "@context": "https://schema.org", "@type": "FAQPage",
-          mainEntity: faqList.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]} />
+      <Seo path="/" schema={[faqNode(faqList)]} />
       <CinematicHero
         poster={heroPoster}
         still={site?.hero_image_url}
+        heading={t("home.h1")}
         title={t("home.title")}
         accent={t("home.accent")}
         description={t("home.lead")}
@@ -432,6 +477,7 @@ export default function Home() {
         <QuickSearch />
       </div>
       <Stats vehicles={vehicles.data} fromPrice={fromPrice} />
+      <RentalIntro />
       <FleetShowcase vehicles={vehicles.data} loading={vehicles.isLoading} />
       <Destinations />
       <Bento options={options} />

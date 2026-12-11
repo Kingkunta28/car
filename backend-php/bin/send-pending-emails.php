@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-// Retries booking emails (sent through Resend) that were not accepted: the
-// admin notice and the customer email. Each email is recorded
-// in notification_logs; FAILED ones carry the error and their next retry time.
+// Retries new-booking notices to the administrator (sent through Resend) that
+// were not accepted. Customers are never emailed. Each notice is recorded in
+// notification_logs; FAILED ones carry the error and their next retry time.
 //
 //   php bin/send-pending-emails.php            emails whose retry is due
 //   php bin/send-pending-emails.php --all      also ABANDONED emails
-//   php bin/send-pending-emails.php --booking=<booking id>   send both emails for one booking now
+//   php bin/send-pending-emails.php --booking=<booking id>   send the admin notice for one booking now (never twice)
 //
 // cPanel → Cron Jobs, every 5 minutes:
 //   */5 * * * * /usr/local/bin/php /home/<user>/<api folder>/bin/send-pending-emails.php

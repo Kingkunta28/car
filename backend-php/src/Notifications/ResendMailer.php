@@ -54,8 +54,8 @@ final class ResendMailer implements Mailer
         $payload = [
             'from' => self::address($message['From'] ?? []),
             'to' => array_values(array_map(static fn (array $to): string => (string) $to['Email'], $message['To'] ?? [])),
-            // The subject carries the customer's name: a line break or control
-            // character in it must not split the header or get the email rejected.
+            // No line break or control character may reach the header, whatever
+            // the subject holds.
             'subject' => trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) ($message['Subject'] ?? ''))),
             'html' => (string) ($message['HTMLPart'] ?? ''),
             'text' => (string) ($message['TextPart'] ?? ''),
@@ -68,16 +68,24 @@ final class ResendMailer implements Mailer
             $payload['tags'] = [['name' => 'notification', 'value' => preg_replace('/[^A-Za-z0-9_-]/', '_', (string) $message['CustomID'])]];
         }
 
+        $headers = [
+            'Authorization: Bearer ' . $this->apiKey,
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'User-Agent: mambo-car-hire-api',
+        ];
+        $idempotencyKey = (string) preg_replace('/[^A-Za-z0-9_.:-]/', '', (string) ($message['IdempotencyKey'] ?? ''));
+        if ($idempotencyKey !== '') {
+            // Resend keeps the key for 24 hours: a repeat with the same key and
+            // payload returns the first result without sending the email again.
+            $headers[] = 'Idempotency-Key: ' . substr($idempotencyKey, 0, 256);
+        }
+
         $curl = curl_init($this->endpoint);
         curl_setopt_array($curl, [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $this->apiKey,
-                'Content-Type: application/json',
-                'Accept: application/json',
-                'User-Agent: mambo-car-hire-api',
-            ],
+            CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => $this->timeoutSeconds,

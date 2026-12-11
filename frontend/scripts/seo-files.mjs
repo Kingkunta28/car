@@ -3,6 +3,7 @@
 // and by scripts/check-seo-files.mjs.
 import { PUBLIC_PAGES, ROBOTS_DISALLOW, resolveSiteUrl } from "../src/data/sitePages.js";
 import { DEFAULT_VEHICLES } from "../src/data/vehicles.js";
+import { writePrerenderedPages } from "./prerender.mjs";
 
 const SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const MAX_URLS = 50_000;
@@ -55,7 +56,10 @@ export function buildRobots(siteUrl) {
   ].join("\n");
 }
 
-/** Vite plugin: emits both files into the build and serves them in development. */
+/**
+ * Vite plugin: emits both files into the build and serves them in development.
+ * After the bundle is written it also prerenders the public pages (scripts/prerender.mjs).
+ */
 export function seoFilesPlugin(getSiteUrl) {
   let siteUrl;
   return {
@@ -69,6 +73,13 @@ export function seoFilesPlugin(getSiteUrl) {
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: buildSitemap(siteUrl) });
       this.emitFile({ type: "asset", fileName: "robots.txt", source: buildRobots(siteUrl) });
+    },
+    writeBundle(outputOptions, bundle) {
+      // The homepage's largest image (the hero poster) is preloaded so the browser
+      // fetches it with the HTML instead of after the JavaScript runs.
+      const poster = Object.values(bundle).find((file) => file.type === "asset" && /(^|\/)hero-poster-[\w-]+\.webp$/.test(file.fileName));
+      const pages = writePrerenderedPages(outputOptions.dir, { siteUrl, heroPoster: poster ? `/${poster.fileName}` : null });
+      this.info?.(`prerendered ${pages.length} HTML files`);
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

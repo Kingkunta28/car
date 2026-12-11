@@ -73,7 +73,10 @@
     "faq": "Frequently Asked Questions",
     "chat": "Chat with us",
     "siteInfo": "site information",
-    "tagline": "Drive Zanzibar with confidence."
+    "tagline": "Drive Zanzibar with confidence.",
+    "cheapRental": "Cheap car rental",
+    "selfDrive": "Self-drive car rental",
+    "airportRental": "Zanzibar Airport car rental"
   },
   "fleet": {
     "title": "Find the right car",
@@ -280,7 +283,34 @@
     "exampleOnly": "Example only",
     "findCar": "Find a car",
     "videoControls": "Choose a hero video",
-    "showVideo": "Show video {{number}}"
+    "showVideo": "Show video {{number}}",
+    "h1": "Car rental in Zanzibar · Mambo Car Hire",
+    "intro": {
+      "eyebrow": "Car rental in Zanzibar",
+      "title": "Car hire in Zanzibar, made simple.",
+      "p1": "Mambo Car Hire is a local car rental company at Abeid Amani Karume International Airport. We rent self-drive economy cars, compact SUVs, SUVs, 4x4s and a minivan, all automatic, from {{price}} a day in US dollars.",
+      "p2": "Collect your car at Zanzibar Airport or in Stone Town at no extra cost, or have it delivered to your hotel elsewhere on the island for a flat fee per leg. Book online in four short steps, see the full price before you submit, and pay locally when you collect the car.",
+      "p3": "What makes the best car rental in Zanzibar? A car that suits the island's roads, a clear price and a team you can reach day and night. That is what we focus on.",
+      "cheap": {
+        "title": "Cheap car rental",
+        "text": "Our lowest daily rates start at {{price}} a day, with every cost shown before you book.",
+        "link": "Cheap car rental in Zanzibar"
+      },
+      "selfDrive": {
+        "title": "Self-drive car rental",
+        "text": "Explore the island on your own schedule, with help arranging your Zanzibar driving permit.",
+        "link": "Self-drive car rental in Zanzibar"
+      },
+      "airport": {
+        "title": "Airport car rental",
+        "text": "We meet you in the arrivals hall with a name sign and your car ready.",
+        "link": "Zanzibar Airport car rental"
+      },
+      "fleetLink": "See all cars for rent in Zanzibar",
+      "bookLink": "Book your rental car online",
+      "transferLink": "Private transfers",
+      "contactLink": "Contact our team"
+    }
   },
   "booking": {
     "steps": [

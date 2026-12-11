@@ -11,7 +11,7 @@ import { babySeatText, zoneFee } from "../../lib/content";
 import { fmtDate, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { LEGAL_UPDATED } from "../../data/sitePages";
-import { Seo, businessJsonLd } from "../../lib/seo";
+import { Seo } from "../../lib/seo";
 import { Alert, Button, Field } from "../../components/ui";
 import PageHero from "../../components/PageHero";
 import ZanzibarMap from "../../components/ZanzibarMap";
@@ -25,7 +25,7 @@ export function About() {
   const { data: site } = useSite();
   return (
     <div ref={ref}>
-      <Seo title={t("home.why")} path="/about" description={t("home.lead")} />
+      <Seo path="/about" />
       <PageHero tone="navy" eyebrow={t("home.why")} title={t("home.title")} accent={t("home.accent")}
         lead={t("home.lead")} />
       <div className="ambient">
@@ -80,8 +80,7 @@ export function Contact() {
   };
   return (
     <>
-      <Seo title={t("footer.contact")} path="/contact" description={t("contact.lead")}
-        jsonLd={businessJsonLd(site)} />
+      <Seo path="/contact" />
       <div className="ambient">
       <section className="container-x grid gap-12 py-14 sm:py-20 lg:grid-cols-[1fr_1.2fr]">
         <div>
@@ -188,7 +187,7 @@ export function BeforeYouRent() {
   ];
   return (
     <div ref={ref}>
-      <Seo title={t("footer.bookingInfo")} path="/before-you-rent" description={t("booking.permitDescription")} />
+      <Seo path="/before-you-rent" />
       <PageHero eyebrow={t("footer.bookingInfo")} title={t("vehicle.conditions")} accent={t("home.ready")}
         lead={t("booking.documentPrivacy")} />
       <div className="ambient">
@@ -232,7 +231,7 @@ function Legal({ title, path, description, updated, children }) {
   const { t } = useTranslation();
   return (
     <>
-      <Seo title={title} path={path} description={description} />
+      <Seo path={path} />
       <article className="container-x max-w-3xl py-14 sm:py-20">
         <p className="eyebrow">{t("info.legal.eyebrow")}</p>
         <h1 className="mt-3 text-4xl font-bold">{title}</h1>

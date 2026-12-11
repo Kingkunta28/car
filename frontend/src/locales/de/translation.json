@@ -48,7 +48,10 @@
     "faq": "Häufige Fragen",
     "chat": "Schreiben Sie uns",
     "siteInfo": "Informationen zur Website",
-    "tagline": "Entdecken Sie Sansibar mit Vertrauen."
+    "tagline": "Entdecken Sie Sansibar mit Vertrauen.",
+    "cheapRental": "Günstige Mietwagen",
+    "selfDrive": "Mietwagen für Selbstfahrer",
+    "airportRental": "Mietwagen am Flughafen Sansibar"
   },
   "fleet": {
     "title": "Das passende Auto finden",
@@ -255,7 +258,34 @@
     "exampleOnly": "Nur ein Beispiel",
     "findCar": "Auto finden",
     "videoControls": "Hero-Video auswählen",
-    "showVideo": "Video {{number}} anzeigen"
+    "showVideo": "Video {{number}} anzeigen",
+    "h1": "Mietwagen auf Sansibar · Mambo Car Hire",
+    "intro": {
+      "eyebrow": "Mietwagen auf Sansibar",
+      "title": "Ein Auto auf Sansibar mieten – ganz einfach.",
+      "p1": "Mambo Car Hire ist eine lokale Autovermietung am internationalen Flughafen Abeid Amani Karume. Wir vermieten Kleinwagen, kompakte SUVs, SUVs, Geländewagen und einen Minivan für Selbstfahrer, alle mit Automatikgetriebe, ab {{price}} pro Tag in US-Dollar.",
+      "p2": "Holen Sie Ihr Auto ohne Aufpreis am Flughafen Sansibar oder in Stone Town ab, oder lassen Sie es gegen eine Pauschale pro Strecke zu Ihrem Hotel auf der Insel bringen. Buchen Sie online in vier kurzen Schritten, sehen Sie den Gesamtpreis vor dem Absenden und bezahlen Sie vor Ort bei der Übergabe.",
+      "p3": "Was macht die beste Autovermietung auf Sansibar aus? Ein Auto, das zu den Straßen der Insel passt, ein klarer Preis und ein Team, das Tag und Nacht erreichbar ist. Darauf konzentrieren wir uns.",
+      "cheap": {
+        "title": "Günstiger Mietwagen",
+        "text": "Unsere niedrigsten Tagespreise beginnen bei {{price}} pro Tag, alle Kosten sehen Sie vor der Buchung.",
+        "link": "Günstige Mietwagen auf Sansibar"
+      },
+      "selfDrive": {
+        "title": "Mietwagen für Selbstfahrer",
+        "text": "Erkunden Sie die Insel in Ihrem eigenen Tempo – wir helfen mit der Fahrerlaubnis für Sansibar.",
+        "link": "Mietwagen für Selbstfahrer auf Sansibar"
+      },
+      "airport": {
+        "title": "Mietwagen am Flughafen",
+        "text": "Wir empfangen Sie in der Ankunftshalle mit einem Namensschild und dem fertigen Auto.",
+        "link": "Mietwagen am Flughafen Sansibar"
+      },
+      "fleetLink": "Alle Mietwagen auf Sansibar ansehen",
+      "bookLink": "Mietwagen online buchen",
+      "transferLink": "Private Transfers",
+      "contactLink": "Kontaktieren Sie unser Team"
+    }
   },
   "booking": {
     "steps": [

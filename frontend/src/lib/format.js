@@ -1,19 +1,27 @@
 const locale = () => ({ en: "en-US", it: "it-IT", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-PT" }[document.documentElement.lang] || "en-US");
 
-const USD_PRICE_FORMATTER = new Intl.NumberFormat("en-US", {
+const usdFormatter = (digits) => new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   currencyDisplay: "symbol",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits,
 });
+const USD_WHOLE = usdFormatter(0);
+const USD_CENTS = usdFormatter(2);
 
-/** Display USD in the site's fixed business format, regardless of selected language. */
+/**
+ * Display USD in the site's fixed business format, regardless of selected
+ * language: whole amounts are plain ("$20", not "$20.00"); amounts with cents
+ * keep them ("$12.50").
+ */
 export function formatPrice(amount) {
   if (amount == null || (typeof amount === "string" && !amount.trim())) return "—";
   if (typeof amount !== "number" && typeof amount !== "string") return "—";
   const value = Number(amount);
-  return Number.isFinite(value) ? USD_PRICE_FORMATTER.format(value) : "—";
+  if (!Number.isFinite(value)) return "—";
+  const cents = Math.round(value * 100);
+  return cents % 100 === 0 ? USD_WHOLE.format(cents / 100) : USD_CENTS.format(cents / 100);
 }
 
 // Keep existing imports consistent while migrating callers to the named API.

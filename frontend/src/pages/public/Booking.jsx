@@ -203,7 +203,7 @@ export default function Booking() {
 
   return (
     <>
-      <Seo title={t("booking.title")} path="/book" description={t("seo.book")} />
+      <Seo path="/book" />
       <section className="ambient pb-40">
         <div className="container-x max-w-6xl pt-6 sm:pt-10">
           <div className="mb-5 sm:mb-7">

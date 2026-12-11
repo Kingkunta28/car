@@ -26,7 +26,7 @@ const SEAT_PRICING_EN = {
 export const isPerDay = (pricingType) => pricingType === "PER_DAY" || pricingType === "PER_UNIT_PER_DAY";
 
 /**
- * "$5.00 per seat, per day" — follows the configured price and pricing type,
+ * "$5 per seat, per day" — follows the configured price and pricing type,
  * so the copy can never contradict the calculation. Pass `t` to localise.
  */
 export function babySeatText(options, t) {
@@ -37,7 +37,7 @@ export function babySeatText(options, t) {
   return `${usd(e.price)} ${rule}`.trim();
 }
 
-/** "1 × $5.00 × 3 days = $15.00" for per-day extras, "2 × $25.00 = $50.00" otherwise. */
+/** "1 × $5 × 3 days = $15" for per-day extras, "2 × $25 = $50" otherwise. */
 export function extraMath(line, days, t) {
   const perDay = isPerDay(line.pricing_type);
   const span = perDay ? ` × ${t("booking.durationDays", { count: days })}` : "";
