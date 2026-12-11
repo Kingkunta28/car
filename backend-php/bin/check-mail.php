@@ -17,7 +17,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $app = require dirname(__DIR__) . '/bootstrap.php';
-$notifier = new BookingNotifier($app['db']);
+$notifier = new BookingNotifier(Mambo\Database::connect());
 $mailer = $notifier->mailer();
 $from = Env::get('RESEND_FROM_EMAIL') ?: Env::get('MAIL_FROM_EMAIL', 'booking@mambocarhire.com');
 $admin = $notifier->adminRecipient();

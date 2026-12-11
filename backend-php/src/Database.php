@@ -17,7 +17,7 @@ final class Database
         $port = Env::get('DB_PORT', '3306');
         $database = Env::get('DB_DATABASE');
         if ($database === '') {
-            throw new RuntimeException('DB_DATABASE is not configured.');
+            throw new RuntimeException('DB_DATABASE is not configured: ' . (is_file(BASE_PATH . '/.env') ? 'set it in ' : 'the configuration file is missing: ') . BASE_PATH . '/.env');
         }
         $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
         try {

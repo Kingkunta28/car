@@ -66,8 +66,13 @@ $router->get('/api/v1/admin/auth/me', static function (Request $request, \PDO $d
 });
 
 $router->get('/api/v1/site', static function (Request $request, \PDO $db): Response {
-    $site = $db->query('SELECT * FROM site_settings WHERE id = 1')->fetch();
-    return Response::json($site ?: []);
+    // Public settings only: the owner's notification address and internal email
+    // configuration stay on the server.
+    $site = $db->query(
+        'SELECT business_name, tagline, business_email, business_phone, whatsapp_number, business_address, '
+        . 'currency, tax_rate, tax_label, payment_instructions, updated_at FROM site_settings WHERE id = 1'
+    )->fetch();
+    return Response::json($site ?: ['business_name' => 'Mambo Car Hire', 'currency' => 'USD']);
 });
 
 $router->get('/api/v1/testimonials', static function (Request $request, \PDO $db): Response {

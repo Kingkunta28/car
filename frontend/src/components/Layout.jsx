@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, CalendarCheck, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { ArrowUpRight, CalendarCheck, Clock, Mail, MapPin, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { useSite } from "../lib/hooks";
 import { cx, whatsappLink } from "../lib/format";
 import { getBusinessInfo } from "../data/businessInfo";
@@ -258,7 +258,8 @@ function Footer() {
                 </span>
               )}
             </Link>
-            <p className="mt-6 max-w-xs text-[15px] leading-relaxed">
+            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-white">{t("footer.agency")}</p>
+            <p className="mt-3 max-w-xs text-[15px] leading-relaxed">
               {t("footer.discover")}
             </p>
             <p className="mt-4 font-serif text-lg italic text-orange-400">{site?.tagline || t("footer.tagline")}</p>
@@ -278,6 +279,7 @@ function Footer() {
                 href={business.googleMapsUrl}>
                 {business.address}
               </ContactItem>
+              <ContactItem icon={Clock} label={t("hours.title")}>{t("hours.allWeek")}</ContactItem>
             </ul>
           </div>
         </div>

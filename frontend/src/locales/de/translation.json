@@ -51,7 +51,8 @@
     "tagline": "Entdecken Sie Sansibar mit Vertrauen.",
     "cheapRental": "Günstige Mietwagen",
     "selfDrive": "Mietwagen für Selbstfahrer",
-    "airportRental": "Mietwagen am Flughafen Sansibar"
+    "airportRental": "Mietwagen am Flughafen Sansibar",
+    "agency": "Autovermietung auf Sansibar"
   },
   "fleet": {
     "title": "Das passende Auto finden",
@@ -991,5 +992,10 @@
         "a": "Schreiben Sie uns über die Kontaktseite oder per WhatsApp, oder rufen Sie uns an. Halten Sie Ihre Buchungsnummer bereit, falls Sie bereits gebucht haben."
       }
     }
+  },
+  "hours": {
+    "title": "Öffnungszeiten",
+    "allWeek": "24 Stunden geöffnet – 7 Tage die Woche",
+    "days": "Montag bis Sonntag, rund um die Uhr"
   }
 }

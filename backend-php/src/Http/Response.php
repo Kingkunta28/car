@@ -46,7 +46,7 @@ final class Response
         }
         if ($this->body !== null) {
             echo isset($this->headers['Content-Type']) && str_starts_with($this->headers['Content-Type'], 'application/json')
-                ? json_encode($this->body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+                ? json_encode($this->body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)
                 : (string) $this->body;
         }
         exit;

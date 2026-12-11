@@ -61,8 +61,9 @@ const FROM = usd(fleetFacts.minPrice);
  */
 export const PAGE_META = {
   "/": {
-    title: `Car Rental in Zanzibar from ${FROM}/day | ${BRAND}`,
-    description: `Self-drive car rental in Zanzibar from ${FROM} a day. Automatic economy cars, SUVs and 4x4s with free delivery at Zanzibar Airport and Stone Town. Pay on arrival.`,
+    // "Car rental agency" is the primary Google Business Profile category.
+    title: `Car Rental Agency in Zanzibar | ${BRAND}`,
+    description: `${BRAND} is a trusted car rental agency in Zanzibar offering self-drive economy cars, SUVs, and 4x4s with free airport delivery. Book online today.`,
     name: "Home",
   },
   "/fleet": {
@@ -388,13 +389,18 @@ export function metaForPath(path) {
 
 const absolute = (siteUrl, value) => (/^https?:\/\//.test(value) ? value : `${siteUrl}${value}`);
 
-/** The business itself. Only verified details: no ratings, opening hours or social profiles are on record. */
+/**
+ * The business itself, the one AutoRental node on every page. Only verified
+ * details: the opening hours match the Google Business Profile (open 24 hours,
+ * every day); no ratings, reviews or social profiles are on record.
+ */
 export function businessNode(siteUrl) {
   const base = resolveSiteUrl(siteUrl);
   return {
     "@type": "AutoRental",
     "@id": `${base}/#business`,
     name: BRAND,
+    description: "Car rental agency in Zanzibar, Tanzania, renting self-drive economy cars, SUVs and 4x4s.",
     url: `${base}/`,
     telephone: businessInfo.phoneInternational,
     email: businessInfo.bookingEmail,
@@ -408,6 +414,12 @@ export function businessNode(siteUrl) {
     },
     hasMap: `https://maps.google.com/?q=${encodeURIComponent(businessInfo.mapsQuery)}`,
     areaServed: { "@type": "Place", name: "Zanzibar (Unguja), Tanzania" },
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [...businessInfo.openingHours.days],
+      opens: businessInfo.openingHours.opens,
+      closes: businessInfo.openingHours.closes,
+    }],
     currenciesAccepted: "USD",
     priceRange: `${usd(fleetFacts.minPrice)}–${usd(fleetFacts.maxPrice)} per day`,
   };

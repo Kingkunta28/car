@@ -2,6 +2,9 @@ import { useLocation } from "react-router-dom";
 import { resolveSiteUrl } from "../data/sitePages";
 import { BRAND, DEFAULT_OG_IMAGE, businessNode, metaForPath, pageGraph } from "../data/seoContent";
 
+/** Public pages: indexable, with large image previews allowed in search results. */
+export const INDEX_ROBOTS = "index, follow, max-image-preview:large";
+
 // React 19 hoists <title>, <meta> and <link> rendered anywhere into <head>.
 // The prerendered copies of these tags (scripts/prerender.mjs) are removed in
 // main.jsx before the first render, so each page ends up with exactly one set.
@@ -40,7 +43,7 @@ export function Seo({ title, description, path, image, noindex = false, schema =
       <title>{fullTitle}</title>
       {text && <meta name="description" content={text} />}
       {indexable
-        ? <link rel="canonical" href={url} />
+        ? <><link rel="canonical" href={url} /><meta name="robots" content={INDEX_ROBOTS} /></>
         : <meta name="robots" content={language && !noindex && path != null ? "noindex, follow" : "noindex, nofollow"} />}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={BRAND} />

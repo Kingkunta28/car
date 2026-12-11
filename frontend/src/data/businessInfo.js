@@ -9,6 +9,13 @@ export const businessInfo = Object.freeze({
   whatsapp: "255774646165",
   supportEmail: "support@mambocarhire.com",
   bookingEmail: "booking@mambocarhire.com",
+  // As the Google Business Profile shows: open 24 hours, Monday to Sunday.
+  // Used by the footer, the Contact page and the AutoRental structured data.
+  openingHours: Object.freeze({
+    days: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]),
+    opens: "00:00",
+    closes: "23:59",
+  }),
 });
 
 export function getBusinessInfo(site) {

@@ -20,7 +20,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $app = require dirname(__DIR__) . '/bootstrap.php';
-$notifier = new BookingNotifier($app['db']);
+$notifier = new BookingNotifier(Mambo\Database::connect());
 
 $options = getopt('', ['all', 'booking:']);
 if (isset($options['booking'])) {

@@ -51,7 +51,8 @@
     "tagline": "Recorre Zanzíbar con confianza.",
     "cheapRental": "Alquiler de coches barato",
     "selfDrive": "Alquiler sin conductor",
-    "airportRental": "Alquiler en el aeropuerto de Zanzíbar"
+    "airportRental": "Alquiler en el aeropuerto de Zanzíbar",
+    "agency": "Agencia de alquiler de coches en Zanzíbar"
   },
   "fleet": {
     "title": "Encuentra el coche ideal",
@@ -991,5 +992,10 @@
         "a": "Envíenos un mensaje desde la página de contacto o por WhatsApp, o llámenos. Si ya ha reservado, tenga a mano su número de reserva."
       }
     }
+  },
+  "hours": {
+    "title": "Horario",
+    "allWeek": "Abierto 24 horas – 7 días a la semana",
+    "days": "De lunes a domingo, 24 horas al día"
   }
 }

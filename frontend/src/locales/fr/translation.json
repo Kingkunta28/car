@@ -51,7 +51,8 @@
     "tagline": "Parcourez Zanzibar en toute confiance.",
     "cheapRental": "Location de voiture pas chère",
     "selfDrive": "Location sans chauffeur",
-    "airportRental": "Location à l'aéroport de Zanzibar"
+    "airportRental": "Location à l'aéroport de Zanzibar",
+    "agency": "Agence de location de voitures à Zanzibar"
   },
   "fleet": {
     "title": "Trouvez la voiture idéale",
@@ -991,5 +992,10 @@
         "a": "Envoyez-nous un message via la page de contact ou sur WhatsApp, ou appelez-nous. Si vous avez déjà réservé, ayez votre référence de réservation à portée de main."
       }
     }
+  },
+  "hours": {
+    "title": "Horaires d'ouverture",
+    "allWeek": "Ouvert 24 h/24 – 7 jours sur 7",
+    "days": "Du lundi au dimanche, 24 heures sur 24"
   }
 }

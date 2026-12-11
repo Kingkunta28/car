@@ -100,6 +100,10 @@ assert.ok(fleetFacts.allAirConditioned, "copy claims every car has air condition
 const copy = JSON.stringify(landingPages()) + JSON.stringify(metas);
 assert.ok(!/\$\d+\.00\b/.test(copy), "prices are written without .00");
 assert.ok(copy.includes(`from $${fleetFacts.minPrice} a day`), "lowest price comes from the catalogue");
+// "Car rental agency" is the primary Google Business Profile category.
+const homeMeta = metaForPath("/");
+assert.ok(homeMeta.title.includes("Car Rental Agency in Zanzibar"), "homepage title names the GBP category");
+assert.ok(/car rental agency/i.test(homeMeta.description) && homeMeta.description.includes("Zanzibar"), "homepage description names the GBP category");
 for (const page of landingPages()) {
   assert.ok(page.vehicles.list.length >= 3, `${page.path} lists cars`);
   assert.ok(page.faqs.length >= 4, `${page.path} has FAQs`);
@@ -109,6 +113,7 @@ assert.ok(!/review|rating|stars|best-rated|#1|number one/i.test(copy), "no ratin
 
 // ------------------------------------------------------------ prerendered HTML
 const template = '<!doctype html><html lang="en"><head><!-- seo:start x seo:end --></head><body><div id="root"><!-- prerender:body --></div></body></html>';
+const HOURS_TEXT = JSON.parse(fs.readFileSync(new URL("../src/locales/en/translation.json", import.meta.url), "utf8")).hours.allWeek;
 const rendered = prerenderPages({ template, siteUrl: PRODUCTION_SITE_URL, heroPoster: "/assets/hero-poster-x.webp" });
 const count = (html, re) => (html.match(re) || []).length;
 const knownPath = (href) => {
@@ -131,7 +136,13 @@ for (const { path: page, file, html } of rendered) {
   assert.equal(ld.length, 1, `one JSON-LD block: ${page}`);
   const graph = JSON.parse(ld[0][1])["@graph"];
   assert.ok(graph.some((node) => node["@type"] === "WebPage" && node.url === `${PRODUCTION_SITE_URL}${page}`), `WebPage node: ${page}`);
-  assert.ok(!JSON.stringify(graph).match(/aggregateRating|"review"|openingHours/), `no invented ratings or hours: ${page}`);
+  assert.ok(!JSON.stringify(graph).match(/aggregateRating|"review"/), `no invented ratings or reviews: ${page}`);
+  // One business node per page, with the Google Business Profile hours (open 24 hours, every day).
+  const businesses = graph.filter((node) => /AutoRental|LocalBusiness/.test(String(node["@type"])));
+  assert.equal(businesses.length, 1, `one business node: ${page}`);
+  assert.deepEqual(businesses[0].openingHoursSpecification, [{ "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" }], `24/7 hours: ${page}`);
+  assert.ok(html.includes(HOURS_TEXT), `opening hours visible: ${page}`);
   for (const [, href] of html.matchAll(/<a href="([^"]+)"/g)) {
     if (/^(tel:|mailto:|https:\/\/wa\.me\/)/.test(href)) continue;
     assert.ok(knownPath(href.replace(/&amp;/g, "&")), `${page} links to unknown page ${href}`);

@@ -64,7 +64,7 @@ const header = () => `<header class="pr-head"><a class="pr-brand" href="/">${BRA
 
 const footer = () => `<footer class="pr-foot">
 <nav aria-label="${esc(t("footer.rental"))}"><ul>${FOOTER_RENTAL.map(([to, key]) => `<li>${link(to, t(key))}</li>`).join("")}</ul></nav>
-<p>${esc(BRAND)} · ${esc(businessInfo.location)} · <a href="tel:${businessInfo.phoneInternational.replace(/[^\d+]/g, "")}">${esc(businessInfo.phone)}</a> · <a href="https://wa.me/${businessInfo.whatsapp}">WhatsApp</a> · <a href="mailto:${businessInfo.bookingEmail}">${esc(businessInfo.bookingEmail)}</a></p>
+<p>${esc(BRAND)} · ${esc(t("footer.agency"))} · ${esc(businessInfo.location)} · ${esc(t("hours.title"))}: ${esc(t("hours.allWeek"))} · <a href="tel:${businessInfo.phoneInternational.replace(/[^\d+]/g, "")}">${esc(businessInfo.phone)}</a> · <a href="https://wa.me/${businessInfo.whatsapp}">WhatsApp</a> · <a href="mailto:${businessInfo.bookingEmail}">${esc(businessInfo.bookingEmail)}</a></p>
 </footer>`;
 
 const breadcrumb = (trail) => `<nav class="pr-crumbs" aria-label="Breadcrumb"><ol>${trail.map(([to, name], index) => `<li>${index === trail.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : link(to, name)}</li>`).join("")}</ol></nav>`;
@@ -170,7 +170,8 @@ function infoBody(pagePath) {
 <li>${esc(t("footer.phone"))}: <a href="tel:${businessInfo.phoneInternational.replace(/[^\d+]/g, "")}">${esc(businessInfo.phone)}</a></li>
 <li>WhatsApp: <a href="https://wa.me/${businessInfo.whatsapp}">${esc(businessInfo.phone)}</a></li>
 <li>${esc(t("footer.email"))}: <a href="mailto:${businessInfo.supportEmail}">${esc(businessInfo.supportEmail)}</a>, <a href="mailto:${businessInfo.bookingEmail}">${esc(businessInfo.bookingEmail)}</a></li>
-<li>${esc(t("footer.place"))}: ${esc(businessInfo.location)}</li></ul></section>`;
+<li>${esc(t("footer.place"))}: ${esc(businessInfo.location)}</li>
+<li>${esc(t("hours.title"))}: ${esc(t("hours.allWeek"))} (${esc(t("hours.days"))})</li></ul></section>`;
     case "/before-you-rent":
       return `${hero(heroH1(t("vehicle.conditions"), t("home.ready")), t("booking.documentPrivacy"))}
 <section><h2>${esc(t("home.deliveryTitle"))}</h2><p>${esc(t("vehicle.delivery"))}</p></section>
@@ -210,6 +211,7 @@ function headTags({ siteUrl, pagePath, meta, image, schema, preload }) {
     `<title data-prerender>${esc(meta.title)}</title>`,
     `<meta data-prerender name="description" content="${esc(meta.description)}" />`,
     `<link data-prerender rel="canonical" href="${esc(url)}" />`,
+    `<meta data-prerender name="robots" content="index, follow, max-image-preview:large" />`,
     `<meta data-prerender property="og:type" content="website" />`,
     `<meta data-prerender property="og:site_name" content="${BRAND}" />`,
     `<meta data-prerender property="og:locale" content="en_US" />`,

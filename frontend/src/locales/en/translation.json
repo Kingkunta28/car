@@ -76,7 +76,8 @@
     "tagline": "Drive Zanzibar with confidence.",
     "cheapRental": "Cheap car rental",
     "selfDrive": "Self-drive car rental",
-    "airportRental": "Zanzibar Airport car rental"
+    "airportRental": "Zanzibar Airport car rental",
+    "agency": "Car rental agency in Zanzibar"
   },
   "fleet": {
     "title": "Find the right car",
@@ -1016,5 +1017,10 @@
         "a": "Send us a message through the contact page or on WhatsApp, or call us. Have your booking reference ready if you've already booked."
       }
     }
+  },
+  "hours": {
+    "title": "Opening hours",
+    "allWeek": "Open 24 hours – 7 days a week",
+    "days": "Monday to Sunday, 24 hours a day"
   }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Mambo\Support\Uuid;
 
 $app = require dirname(__DIR__) . '/bootstrap.php';
-$db = $app['db'];
+$db = Mambo\Database::connect();
 
 if (PHP_SAPI !== 'cli') {
     exit("CLI only.\n");

@@ -51,7 +51,8 @@
     "tagline": "Esplora Zanzibar in libertà.",
     "cheapRental": "Noleggio auto economico",
     "selfDrive": "Noleggio senza autista",
-    "airportRental": "Noleggio all'aeroporto di Zanzibar"
+    "airportRental": "Noleggio all'aeroporto di Zanzibar",
+    "agency": "Agenzia di autonoleggio a Zanzibar"
   },
   "fleet": {
     "title": "Scegli l'auto giusta",
@@ -991,5 +992,10 @@
         "a": "Scrivici dalla pagina contatti o su WhatsApp, oppure chiamaci. Se hai già prenotato, tieni a portata di mano il codice di prenotazione."
       }
     }
+  },
+  "hours": {
+    "title": "Orari di apertura",
+    "allWeek": "Aperto 24 ore su 24 – 7 giorni su 7",
+    "days": "Dal lunedì alla domenica, 24 ore al giorno"
   }
 }
