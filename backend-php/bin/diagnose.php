@@ -42,7 +42,10 @@ try {
     $db = Database::connect();
     $line(true, 'connected to ' . Env::get('DB_DATABASE') . ' on ' . Env::get('DB_HOST', 'localhost'));
 } catch (Throwable $e) {
-    $line(false, 'connection', $e->getMessage() . ($e->getPrevious() ? ' — ' . $e->getPrevious()->getMessage() : ''));
+    $line(false, 'connection', $e->getMessage());
+    if ($e instanceof Mambo\DatabaseUnavailable) {
+        fwrite(STDOUT, "        reason: {$e->reason}\n        fix:    {$e->hint()}\n");
+    }
     $db = null;
 }
 

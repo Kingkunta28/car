@@ -427,7 +427,6 @@
     "uploadDocument": "Upload document",
     "documentReady": "Selected and ready for secure upload with your booking.",
     "uploadingDocument": "Uploading securely",
-    "uploadPermitDocuments": "Book and upload permit documents",
     "fewer": "Fewer {{label}}",
     "more": "More {{label}}",
     "addExtra": "Add {{name}",

@@ -75,7 +75,9 @@ export default function TransferService() {
                 </div>
               </div>
             </div>
-            <form ref={formRef} onSubmit={submit} className="space-y-5 p-5 sm:p-8">
+            {/* noValidate: the translated messages below replace the browser's own
+                bubbles, which appear in the browser's language, not the site's. */}
+            <form ref={formRef} onSubmit={submit} noValidate className="space-y-5 p-5 sm:p-8">
               <Field label={t("transfer.fullName")} required error={errors.fullName}>
                 {(props) => <input {...props} className="input" type="text" autoComplete="name" maxLength={120}
                   required value={form.fullName} onChange={(event) => setField("fullName", event.target.value)} />}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Mambo\Config\Env;
 use Mambo\Database;
+use Mambo\DatabaseUnavailable;
 use Mambo\Http\ApiException;
 use Mambo\Http\Request;
 use Mambo\Http\Response;
@@ -45,10 +46,11 @@ try {
     try {
         $db = Database::connect();
     } catch (Throwable $e) {
-        // The reason (missing .env, wrong password, MySQL down ...) goes to the
-        // private log only; the visitor gets a short JSON message.
-        error_log('[api] database unavailable: ' . $e->getMessage() . ($e->getPrevious() ? ' — ' . $e->getPrevious()->getMessage() : ''));
-        Response::error('service_unavailable', 'The booking service is temporarily unavailable. Please try again in a few minutes or contact us on WhatsApp.', 503)->send();
+        // The full message and the fix go to the private log. The browser gets a
+        // short reason code (e.g. "access_denied") that names no host, user or password.
+        $reason = $e instanceof DatabaseUnavailable ? $e->reason : 'unknown';
+        error_log("[api] database unavailable ({$reason}): " . $e->getMessage() . ($e instanceof DatabaseUnavailable ? ' | Fix: ' . $e->hint() : ''));
+        Response::error('service_unavailable', 'The booking service is temporarily unavailable. Please try again in a few minutes or contact us on WhatsApp.', 503, ['reason' => $reason])->send();
     }
 
     require dirname(__DIR__) . '/routes/api.php';

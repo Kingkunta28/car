@@ -210,7 +210,6 @@ export function BeforeYouRent() {
               {s.keys.map((key) => <li key={key} className="flex gap-3 leading-relaxed text-muted"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-orange-600" />{t(key, { hours: o?.hold_hours ?? 24 })}</li>)}
               {s.notes?.map((note) => <li key={note} className="flex gap-3 font-medium leading-relaxed text-navy-900"><BadgeCheck className="mt-0.5 size-5 shrink-0 text-orange-600" />{note}</li>)}
             </ul>
-            {s.id === "permit" && <Button to="/book?permit=1" size="sm" className="mt-6">{t("booking.uploadPermitDocuments")}</Button>}
           </div>
         ))}
       </section>
