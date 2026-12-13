@@ -12,7 +12,7 @@ return [
     'suzuki-escudo-2019' => '25.00',
     'suzuki-escudo-grand-vitara' => '25.00',
     'nissan-juke-2018' => '25.00',
-    'toyota-ist-2018' => '20.00',
+    'toyota-ist-2018' => '24.00',
     'toyota-hilux' => '90.00',
     'toyota-alphard' => '45.00',
 ];

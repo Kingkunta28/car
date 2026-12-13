@@ -71,7 +71,8 @@ for (const pickupType of ["AIRPORT", "TOWN", "OUTSIDE_ZONE"]) {
 }
 
 const differentVehicle = calculateBookingPrice({ ...booking, vehicle: DEFAULT_VEHICLES.find((item) => item.slug === "toyota-ist-2018") });
-assert.equal(differentVehicle.rental_total, "60.00");
+assert.equal(differentVehicle.daily_rate, "24.00");
+assert.equal(differentVehicle.rental_total, "72.00");
 for (const suzuki of suzukiVehicles) {
   const suzukiPrice = calculateBookingPrice({ ...booking, vehicle: suzuki });
   assert.equal(suzukiPrice.daily_rate, "25.00");

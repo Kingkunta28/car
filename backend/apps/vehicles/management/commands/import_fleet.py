@@ -69,7 +69,7 @@ FLEET = [
          featured=False, image="Nissan E-Class.jpeg", features=[AC, "Stylish crossover"],
          description="A stylish compact crossover — easy to park in town and comfortable on longer drives."),
     dict(slug="toyota-ist-2018", name="Toyota IST", brand="Toyota", model="IST", year=2018, category="ECONOMY",
-         transmission="AUTOMATIC", fuel_type="PETROL", passenger_capacity=4, luggage_capacity=2, doors=5, price="20.00",
+         transmission="AUTOMATIC", fuel_type="PETROL", passenger_capacity=4, luggage_capacity=2, doors=5, price="24.00",
          featured=False, image="Toyota Ist.jpg", features=[AC, "Fuel efficient"],
          description="Our most economical car: light on fuel, easy to drive and ideal for Stone Town and the main roads."),
     dict(slug="toyota-hilux", name="Toyota Hilux", brand="Toyota", model="Hilux", year=2010, category="4X4",

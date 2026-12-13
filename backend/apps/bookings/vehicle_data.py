@@ -17,7 +17,7 @@ STATIC_VEHICLE_RATES = {
     "suzuki-escudo-2019": Decimal("25.00"),
     "suzuki-escudo-grand-vitara": Decimal("25.00"),
     "nissan-juke-2018": Decimal("25.00"),
-    "toyota-ist-2018": Decimal("20.00"),
+    "toyota-ist-2018": Decimal("24.00"),
     "toyota-hilux": Decimal("90.00"),
     "toyota-alphard": Decimal("45.00"),
 }
