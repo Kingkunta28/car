@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { cx } from "../lib/format";
 import heroVideo from "../videos/zanzibar-beach-hero.mp4";
 
-const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const prefersDataSaving = () => {
   const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   return Boolean(connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType || ""));
@@ -20,11 +19,17 @@ const prefersDataSaving = () => {
  * video loads or if the browser blocks autoplay. When the visitor's device asks
  * for reduced motion or data saving, the still image from Site Settings is
  * shown instead (falling back to the poster).
+ *
+ * The page is prerendered at build time, when the visitor's preferences are
+ * unknown: that HTML shows the poster with autoplay off, and the decision is
+ * made as soon as the page is interactive. A reduced-motion visitor therefore
+ * never sees the clip start, not even before JavaScript runs.
  */
 export default function CinematicHero({ poster, still, heading, title, accent, description, location }) {
   const { t } = useTranslation();
   const videoRef = useRef(null);
-  const [allowed, setAllowed] = useState(() => !prefersReducedMotion() && !prefersDataSaving());
+  // null = not yet known (prerendered HTML and the first render that adopts it).
+  const [allowed, setAllowed] = useState(null);
   const [playing, setPlaying] = useState(false);
 
   // Follow live changes to the visitor's motion and data preferences.
@@ -32,6 +37,7 @@ export default function CinematicHero({ poster, still, heading, title, accent, d
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     const update = () => setAllowed(!media.matches && !prefersDataSaving());
+    update();
     media.addEventListener("change", update);
     connection?.addEventListener?.("change", update);
     return () => {
@@ -70,10 +76,10 @@ export default function CinematicHero({ poster, still, heading, title, accent, d
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-navy-950 text-white" aria-labelledby="hero-title">
       {/* Poster layer: hidden behind a full-bleed video; softened into ambient light where the 16:9 frame is letterboxed. */}
-      <img src={allowed ? poster : still || poster} alt="" fetchPriority="high" decoding="async" className="hero-backdrop absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+      <img src={allowed === false ? still || poster : poster} alt="" fetchPriority="high" decoding="async" className="hero-backdrop absolute inset-0 -z-20 h-full w-full object-cover object-center" />
       <video
         ref={videoRef}
-        autoPlay={allowed}
+        autoPlay={allowed === true}
         muted
         loop
         playsInline

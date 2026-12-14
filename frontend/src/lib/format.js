@@ -1,4 +1,4 @@
-const locale = () => ({ en: "en-US", it: "it-IT", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-PT" }[document.documentElement.lang] || "en-US");
+const locale = () => ({ en: "en-US", it: "it-IT", es: "es-ES", fr: "fr-FR", de: "de-DE", pt: "pt-PT" }[typeof document === "undefined" ? "en" : document.documentElement.lang] || "en-US");
 
 const usdFormatter = (digits) => new Intl.NumberFormat("en-US", {
   style: "currency",

@@ -4,6 +4,7 @@
 import { PUBLIC_PAGES, ROBOTS_DISALLOW, resolveSiteUrl } from "../src/data/sitePages.js";
 import { DEFAULT_VEHICLES } from "../src/data/vehicles.js";
 import { writePrerenderedPages } from "./prerender.mjs";
+import { createAppRenderer, isSsrBuild } from "./ssr-render.mjs";
 
 const SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const MAX_URLS = 50_000;
@@ -62,24 +63,46 @@ export function buildRobots(siteUrl) {
  */
 export function seoFilesPlugin(getSiteUrl) {
   let siteUrl;
+  let resolved;
   return {
     name: "mambo-seo-files",
     configResolved(config) {
+      resolved = config;
       siteUrl = resolveSiteUrl(getSiteUrl(config));
       if (config.command === "build" && !/^https:\/\/[a-z0-9.-]+$/i.test(siteUrl)) {
         config.logger.warn(`[seo] VITE_SITE_URL "${siteUrl}" is not an HTTPS origin; sitemap and canonical URLs will use it.`);
       }
     },
+    // The self-hosted latin font files (src/index.css) are fetched with the HTML,
+    // in parallel with the stylesheet, instead of after the CSS has been parsed
+    // and laid out, so the first paint already uses the brand typefaces.
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle || isSsrBuild(resolved)) return html;
+        return Object.values(ctx.bundle)
+          .filter((file) => file.type === "asset" && /(^|\/)(montserrat|cormorant|cormorant-italic)-latin-[\w-]{8}\.woff2$/.test(file.fileName))
+          .map((file) => ({ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", href: `${resolved.base}${file.fileName}`, crossorigin: "" }, injectTo: "head" }));
+      },
+    },
     generateBundle() {
+      if (isSsrBuild(resolved)) return;
       this.emitFile({ type: "asset", fileName: "sitemap.xml", source: buildSitemap(siteUrl) });
       this.emitFile({ type: "asset", fileName: "robots.txt", source: buildRobots(siteUrl) });
     },
-    writeBundle(outputOptions, bundle) {
+    async writeBundle(outputOptions, bundle) {
+      // The build that bundles the prerenderer itself (scripts/ssr-render.mjs) uses this config too.
+      if (isSsrBuild(resolved)) return;
       // The homepage's largest image (the hero poster) is preloaded so the browser
       // fetches it with the HTML instead of after the JavaScript runs.
       const poster = Object.values(bundle).find((file) => file.type === "asset" && /(^|\/)hero-poster-[\w-]+\.webp$/.test(file.fileName));
-      const pages = writePrerenderedPages(outputOptions.dir, { siteUrl, heroPoster: poster ? `/${poster.fileName}` : null });
-      this.info?.(`prerendered ${pages.length} HTML files`);
+      const renderer = await createAppRenderer({ root: resolved.root, mode: resolved.mode, configFile: resolved.configFile });
+      try {
+        const pages = await writePrerenderedPages(outputOptions.dir, { siteUrl, heroPoster: poster ? `/${poster.fileName}` : null, renderApp: renderer.render });
+        resolved.logger.info(`[seo] prerendered ${pages.length} HTML files with the real app markup`);
+      } finally {
+        renderer.close();
+      }
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

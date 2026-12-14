@@ -28,10 +28,13 @@ const lazyLocaleBackend = {
 // Each locale JSON is the contents of the default namespace, so i18next
 // resources must be nested under `translation`.
 const resources = { en: { translation: en } };
+// Prerendering at build time (src/entry-server.jsx) has no visitor: it always
+// renders English, the language of the static HTML.
+const inBrowser = typeof window !== "undefined";
 let saved = null;
-try { saved = localStorage.getItem("rafiki-language"); } catch { /* storage can be disabled by the browser */ }
-const queryLanguage = new URLSearchParams(window.location.search).get("lang");
-const browserLanguage = navigator.language?.slice(0, 2).toLowerCase();
+try { saved = inBrowser ? localStorage.getItem("rafiki-language") : null; } catch { /* storage can be disabled by the browser */ }
+const queryLanguage = inBrowser ? new URLSearchParams(window.location.search).get("lang") : null;
+const browserLanguage = inBrowser ? navigator.language?.slice(0, 2).toLowerCase() : null;
 const initialLanguage = supportedLanguages.includes(saved)
   ? saved
   : supportedLanguages.includes(queryLanguage)
@@ -62,10 +65,12 @@ export const i18nReady = i18n.use(lazyLocaleBackend).use(initReactI18next).init(
   parseMissingKeyHandler: (key, defaultValue) => defaultValue ?? (import.meta.env.DEV ? "[missing translation]" : "Text unavailable"),
 });
 
-i18n.on("languageChanged", (language) => {
-  try { localStorage.setItem("rafiki-language", language); } catch { /* language remains active for this visit */ }
-  document.documentElement.lang = language;
-});
-document.documentElement.lang = initialLanguage;
+if (inBrowser) {
+  i18n.on("languageChanged", (language) => {
+    try { localStorage.setItem("rafiki-language", language); } catch { /* language remains active for this visit */ }
+    document.documentElement.lang = language;
+  });
+  document.documentElement.lang = initialLanguage;
+}
 
 export default i18n;
