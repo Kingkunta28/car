@@ -134,6 +134,9 @@ const TABS = [["", "All"], ["SUV", "SUV"], ["4X4", "4x4"], ["COMPACT_SUV", "Comp
 
 const noSubscribe = () => () => {};
 
+// The homepage shows a taste of the fleet, not all of it: two rows on desktop.
+const SHOWCASE_COUNT = 6;
+
 function FleetShowcase({ vehicles, loading }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState("");
@@ -143,7 +146,8 @@ function FleetShowcase({ vehicles, loading }) {
   const isBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   const ordered = useMemo(() => (isBrowser && vehicles ? inSessionOrder(vehicles) : vehicles || []), [isBrowser, vehicles]);
   const available = useMemo(() => TABS.filter(([k]) => !k || vehicles?.some((v) => v.category === k)), [vehicles]);
-  const list = ordered.filter((v) => !tab || v.category === tab);
+  const matching = ordered.filter((v) => !tab || v.category === tab);
+  const list = matching.slice(0, SHOWCASE_COUNT);
   return (
     <section className="border-t border-navy-900/10 py-20 sm:py-24">
       <div className="container-x">
@@ -169,6 +173,11 @@ function FleetShowcase({ vehicles, loading }) {
           {loading ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-[440px]" />)
             : list.map((v, i) => <div key={v.id} data-reveal={(i % 3) * 90}><VehicleCard vehicle={v} /></div>)}
         </div>
+        {!loading && matching.length > list.length && (
+          <div className="mt-10 flex justify-center">
+            <Button to="/fleet" variant="navy" arrow>{t("home.viewFleet")}</Button>
+          </div>
+        )}
         {!loading && !list.length && (
           <div className="mt-8 grid items-center gap-6 rounded-[var(--radius-panel)] border border-dashed border-sand-200 bg-sand-50 p-8 sm:grid-cols-[auto_1fr_auto] sm:p-10">
             <span className="grid size-14 place-items-center rounded-2xl bg-white text-navy-700 shadow-sm"><CarFront className="size-7" /></span>
