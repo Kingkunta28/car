@@ -33,7 +33,7 @@
   },
   "transfer": {
     "eyebrow": "Transfer privati",
-    "title": "I tuoi spostamenti sull'isola, in modo semplice.",
+    "title": "Transfer privati a Zanzibar.",
     "lead": "Dicci dove e quando devi andare. Ti confermeremo il prezzo del transfer su WhatsApp.",
     "formTitle": "Organizza il tuo transfer",
     "formLead": "Indica i dettagli del viaggio e il nostro team ti risponderà direttamente.",
@@ -54,7 +54,15 @@
     "validationDestination": "Inserisci la destinazione.",
     "validationDate": "Scegli la data di oggi o una data futura.",
     "validationPassengers": "Inserisci almeno un passeggero.",
-    "whatsappUnavailable": "Il contatto WhatsApp non è al momento disponibile. Riprova più tardi."
+    "whatsappUnavailable": "Il contatto WhatsApp non è al momento disponibile. Riprova più tardi.",
+    "howTitle": "Come prenotare un transfer",
+    "step1": "Compila il modulo con punto di partenza, destinazione, data e numero di passeggeri.",
+    "step2": "Premi il pulsante: WhatsApp si apre con la richiesta già scritta. Inviacela.",
+    "step3": "Ti rispondiamo con il prezzo del tragitto e confermiamo con te l'orario di partenza.",
+    "routesTitle": "Transfer da aeroporto, hotel e in tutta l'isola",
+    "routesText": "Indica qualsiasi punto di partenza e destinazione sull'isola, come l'Aeroporto Internazionale Abeid Amani Karume, Stone Town o il tuo hotel sulla costa nord, est o sud. Confermiamo il prezzo di ogni tragitto su WhatsApp prima della partenza.",
+    "selfDriveText": "Preferisci guidare tu?",
+    "selfDriveLink": "Confronta le nostre auto a noleggio"
   },
   "footer": {
     "quick": "Link utili",
@@ -1022,5 +1030,27 @@
     "title": "Orari di apertura",
     "allWeek": "Aperto 24 ore su 24 – 7 giorni su 7",
     "days": "Dal lunedì alla domenica, 24 ore al giorno"
+  },
+  "about": {
+    "eyebrow": "Chi è Mambo Car Hire",
+    "title": "Noleggio auto locale",
+    "accent": "all'aeroporto di Zanzibar.",
+    "lead": "Mambo Car Hire noleggia auto senza autista a chi visita Zanzibar. Abbiamo sede all'Aeroporto Internazionale Abeid Amani Karume, ti consegniamo l'auto all'arrivo e restiamo a un messaggio WhatsApp di distanza per tutto il noleggio.",
+    "offerTitle": "Auto per ogni tipo di viaggio",
+    "offerText": "La nostra flotta conta {{count}} auto automatiche con aria condizionata: utilitarie e SUV compatti, SUV per famiglie, 4x4, un pick-up e un monovolume. I prezzi giornalieri vanno da {{from}} a {{to}} in dollari USA e ogni auto ha il suo prezzo.",
+    "howTitle": "Come funziona il noleggio",
+    "howText": "Scegli auto e date online e dicci dove incontrarti. La prenotazione riceve subito un codice di riferimento. Il nostro team conferma poi i dettagli con te su WhatsApp e, se lo aggiungi alla prenotazione, si occupa del tuo permesso di guida di Zanzibar.",
+    "whereTitle": "Dove consegniamo le auto",
+    "whereText": "Consegna e restituzione all'aeroporto di Zanzibar e a Zanzibar Town (zona di Stone Town) sono gratuite. Per un hotel fuori da questa zona, ogni tratta fuori zona costa {{fee}}.",
+    "supportTitle": "Assistenza locale, giorno e notte",
+    "supportText": "Siamo aperti 24 ore su 24, sette giorni su sette. Se hai una domanda prima o durante il noleggio, scrivici o chiamaci: ti risponde una persona del nostro team.",
+    "ctaTitle": "Organizza il tuo viaggio in auto a Zanzibar",
+    "ctaText": "Confronta le nostre auto e i loro prezzi giornalieri, leggi cosa sapere prima di noleggiare o chiedici qualsiasi cosa.",
+    "ctaGuide": "Prima di noleggiare",
+    "ctaContact": "Contattaci"
+  },
+  "beforeRent": {
+    "title": "Prima di noleggiare",
+    "accent": "un'auto a Zanzibar."
   }
 }

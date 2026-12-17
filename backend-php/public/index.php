@@ -34,6 +34,10 @@ header('Access-Control-Max-Age: 600');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+// api.mambocarhire.com is machine-to-machine JSON. Its URLs appear in the
+// website's JavaScript, so tell search engines never to index them. (This is
+// a header, not a robots.txt block, so crawlers can actually see it.)
+header('X-Robots-Tag: noindex, nofollow');
 
 if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(204);

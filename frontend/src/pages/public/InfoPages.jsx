@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
-  Baby, BadgeCheck, Camera, Car, CheckCircle2, Clock, Compass, FileText, Fuel, HeartHandshake, Mail, MapPin,
+  Baby, BadgeCheck, Camera, Car, CheckCircle2, Clock, Compass, FileText, Fuel, Mail, MapPin,
   MessageCircle, Phone, Plane, ScanSearch, ShieldCheck, Sun, Wallet,
 } from "lucide-react";
 import { api } from "../../lib/api";
@@ -11,6 +11,7 @@ import { babySeatText, zoneFee } from "../../lib/content";
 import { fmtDate, usd, whatsappLink } from "../../lib/format";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { LEGAL_UPDATED } from "../../data/sitePages";
+import { fleetFacts } from "../../data/seoContent";
 import { Seo } from "../../lib/seo";
 import { Alert, Button, Field } from "../../components/ui";
 import PageHero from "../../components/PageHero";
@@ -23,17 +24,21 @@ export function About() {
   const { t } = useTranslation();
   const ref = useReveal();
   const { data: site } = useSite();
+  const o = useResolvedBookingOptions();
+  // The About page has its own copy (about.*): it used to reuse the homepage's
+  // text, which made it a near-duplicate of "/" for search engines.
   return (
     <div ref={ref}>
       <Seo path="/about" />
-      <PageHero tone="navy" eyebrow={t("home.why")} title={t("home.title")} accent={t("home.accent")}
-        lead={t("home.lead")} />
+      <PageHero tone="navy" eyebrow={t("about.eyebrow")} title={t("about.title")} accent={t("about.accent")}
+        lead={t("about.lead")} />
       <div className="ambient">
-      <section className="container-x grid gap-6 py-20 lg:grid-cols-3">
+      <section className="container-x grid gap-6 py-20 md:grid-cols-2">
         {[
-          { icon: HeartHandshake, title: t("home.paperwork"), body: t("home.paperworkText") },
-          { icon: Car, title: t("home.fleetTitle"), body: t("home.fleetLead") },
-          { icon: Compass, title: t("home.realPeople"), body: t("home.realPeopleText") },
+          { icon: Car, title: t("about.offerTitle"), body: t("about.offerText", { count: fleetFacts.count, from: usd(fleetFacts.minPrice), to: usd(fleetFacts.maxPrice) }) },
+          { icon: Compass, title: t("about.howTitle"), body: t("about.howText") },
+          { icon: MapPin, title: t("about.whereTitle"), body: t("about.whereText", { fee: usd(zoneFee(o) ?? 0) }) },
+          { icon: Clock, title: t("about.supportTitle"), body: t("about.supportText") },
         ].map((v, i) => (
           <div key={v.title} data-reveal={i * 80} data-sheen className="glass-frost glass-rim card-hover rounded-[var(--radius-panel)] p-7">
             <span className="grid size-12 place-items-center rounded-2xl bg-orange-100 text-orange-600"><v.icon className="size-6" /></span>
@@ -46,12 +51,15 @@ export function About() {
       <section className="bg-sand-50">
         <div className="container-x grid gap-10 py-20 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div data-reveal>
-            <h2 className="text-3xl font-bold sm:text-4xl">{t("home.storiesTitle")}</h2>
-            <p className="mt-4 leading-relaxed text-muted">{t("home.drivingLead")}</p>
+            <h2 className="text-3xl font-bold sm:text-4xl">{t("about.ctaTitle")}</h2>
+            <p className="mt-4 leading-relaxed text-muted">{t("about.ctaText")}</p>
+            <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+              <Link to="/before-you-rent" className="link-u text-navy-700">{t("about.ctaGuide")}</Link>
+              <Link to="/contact" className="link-u text-navy-700">{t("about.ctaContact")}</Link>
+            </p>
           </div>
           <div data-sheen className="glass-navy glass-rim rounded-[var(--radius-panel)] bg-navy-900 p-7 [&_p]:text-white/80" data-reveal>
             <p className="font-display text-2xl font-semibold !text-white">“{site?.tagline || "Drive Zanzibar with Confidence."}”</p>
-            <p className="mt-3 text-muted">{t("home.readyText")}</p>
             <Button to="/fleet" magnetic arrow className="mt-6">{t("home.viewFleet")}</Button>
           </div>
         </div>
@@ -189,7 +197,7 @@ export function BeforeYouRent() {
   return (
     <div ref={ref}>
       <Seo path="/before-you-rent" />
-      <PageHero eyebrow={t("footer.bookingInfo")} title={t("vehicle.conditions")} accent={t("home.ready")}
+      <PageHero eyebrow={t("footer.bookingInfo")} title={t("beforeRent.title")} accent={t("beforeRent.accent")}
         lead={t("booking.documentPrivacy")} />
       <div className="ambient">
       <section className="container-x py-14">

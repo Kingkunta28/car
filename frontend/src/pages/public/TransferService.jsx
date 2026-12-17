@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { MessageCircle, Route } from "lucide-react";
 import { Button, Field } from "../../components/ui";
 import PageHero from "../../components/PageHero";
@@ -108,6 +109,27 @@ export default function TransferService() {
                 </Button>
               </div>
             </form>
+          </div>
+          <div className="mx-auto mt-10 grid max-w-3xl gap-6 sm:mt-14 md:grid-cols-2">
+            <section className="rounded-[var(--radius-panel)] border border-line bg-white p-6 sm:p-7">
+              <h2 className="font-display text-2xl font-bold text-navy-900">{t("transfer.howTitle")}</h2>
+              <ol className="mt-4 space-y-3">
+                {["step1", "step2", "step3"].map((key, index) => (
+                  <li key={key} className="flex gap-3 leading-relaxed text-muted">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-orange-400" aria-hidden>{index + 1}</span>
+                    <span>{t(`transfer.${key}`)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section className="rounded-[var(--radius-panel)] border border-line bg-white p-6 sm:p-7">
+              <h2 className="font-display text-2xl font-bold text-navy-900">{t("transfer.routesTitle")}</h2>
+              <p className="mt-4 leading-relaxed text-muted">{t("transfer.routesText")}</p>
+              <p className="mt-4 text-muted">
+                {t("transfer.selfDriveText")}{" "}
+                <Link to="/fleet" className="link-u font-semibold text-navy-700">{t("transfer.selfDriveLink")}</Link>
+              </p>
+            </section>
           </div>
         </div>
       </section>

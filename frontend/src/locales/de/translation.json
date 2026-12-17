@@ -33,7 +33,7 @@
   },
   "transfer": {
     "eyebrow": "Private Transfers",
-    "title": "Ihre Fahrten auf der Insel – ganz einfach.",
+    "title": "Private Transfers auf Sansibar.",
     "lead": "Sagen Sie uns, wohin und wann Sie fahren möchten. Den Transferpreis bestätigen wir Ihnen per WhatsApp.",
     "formTitle": "Planen Sie Ihren Transfer",
     "formLead": "Teilen Sie uns die Fahrtdetails mit – unser Team meldet sich direkt bei Ihnen.",
@@ -53,7 +53,15 @@
     "validationDestination": "Bitte geben Sie Ihr Ziel ein.",
     "validationDate": "Bitte wählen Sie heute oder ein späteres Abholdatum.",
     "validationPassengers": "Bitte geben Sie mindestens einen Fahrgast an.",
-    "whatsappUnavailable": "Der WhatsApp-Kontakt ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut."
+    "whatsappUnavailable": "Der WhatsApp-Kontakt ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.",
+    "howTitle": "So buchen Sie einen Transfer",
+    "step1": "Füllen Sie das Formular mit Abholort, Ziel, Datum und Anzahl der Fahrgäste aus.",
+    "step2": "Tippen Sie auf die Schaltfläche: WhatsApp öffnet sich mit Ihrer fertig formulierten Anfrage. Senden Sie sie uns.",
+    "step3": "Wir antworten mit dem Preis für Ihre Fahrt und bestätigen mit Ihnen die Abholzeit.",
+    "routesTitle": "Flughafen-, Hotel- und Inseltransfers",
+    "routesText": "Geben Sie einen beliebigen Abholort und ein Ziel auf der Insel an, etwa den Abeid Amani Karume International Airport, Stone Town oder Ihr Hotel an der Nord-, Ost- oder Südküste. Den Preis jeder Fahrt bestätigen wir vor der Reise per WhatsApp.",
+    "selfDriveText": "Lieber selbst fahren?",
+    "selfDriveLink": "Unsere Mietwagen vergleichen"
   },
   "footer": {
     "quick": "Direktlinks",
@@ -1021,5 +1029,27 @@
     "title": "Öffnungszeiten",
     "allWeek": "24 Stunden geöffnet – 7 Tage die Woche",
     "days": "Montag bis Sonntag, rund um die Uhr"
+  },
+  "about": {
+    "eyebrow": "Über Mambo Car Hire",
+    "title": "Autovermietung vor Ort",
+    "accent": "am Flughafen Sansibar.",
+    "lead": "Mambo Car Hire vermietet Autos zum Selbstfahren an Reisende, die Sansibar entdecken. Wir sind am Abeid Amani Karume International Airport zu Hause, übergeben Ihnen das Auto bei der Ankunft und sind während der gesamten Miete nur eine WhatsApp-Nachricht entfernt.",
+    "offerTitle": "Autos für jede Art von Reise",
+    "offerText": "Unsere Flotte umfasst {{count}} Automatik-Autos mit Klimaanlage: Kleinwagen und kompakte SUVs, Familien-SUVs, 4x4, einen Pick-up und einen Minivan. Die Tagespreise liegen zwischen {{from}} und {{to}} in US-Dollar, und jedes Auto hat seinen eigenen Preis.",
+    "howTitle": "So funktioniert die Miete",
+    "howText": "Wählen Sie Auto und Reisedaten online und sagen Sie uns, wo wir Sie treffen sollen. Ihre Buchung erhält sofort eine Referenznummer. Unser Team bestätigt die Details dann per WhatsApp mit Ihnen und kümmert sich, wenn Sie es zur Buchung hinzufügen, um Ihre Fahrerlaubnis für Sansibar.",
+    "whereTitle": "Wo wir die Autos übergeben",
+    "whereText": "Übergabe und Rückgabe am Flughafen Sansibar und in Zanzibar Town (Gebiet Stone Town) sind kostenlos. Für ein Hotel außerhalb dieser Zone kostet jede Fahrt außerhalb der Zone {{fee}}.",
+    "supportTitle": "Hilfe vor Ort, Tag und Nacht",
+    "supportText": "Wir sind rund um die Uhr an sieben Tagen in der Woche für Sie da. Wenn Sie vor oder während der Miete eine Frage haben, schreiben Sie uns oder rufen Sie an – es antwortet ein Mitglied unseres Teams.",
+    "ctaTitle": "Planen Sie Ihre Fahrt auf Sansibar",
+    "ctaText": "Vergleichen Sie unsere Autos und ihre Tagespreise, lesen Sie, was Sie vor der Miete wissen sollten, oder fragen Sie uns einfach.",
+    "ctaGuide": "Vor der Miete",
+    "ctaContact": "Kontakt"
+  },
+  "beforeRent": {
+    "title": "Vor der Miete",
+    "accent": "eines Autos auf Sansibar."
   }
 }

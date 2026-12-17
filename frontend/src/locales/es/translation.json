@@ -33,7 +33,7 @@
   },
   "transfer": {
     "eyebrow": "Traslados privados",
-    "title": "Tus trayectos por la isla, de forma sencilla.",
+    "title": "Traslados privados en Zanzíbar.",
     "lead": "Dinos adónde y cuándo necesitas ir. Te confirmaremos el precio del traslado por WhatsApp.",
     "formTitle": "Planifica tu traslado",
     "formLead": "Comparte los detalles del trayecto y nuestro equipo te responderá directamente.",
@@ -54,7 +54,15 @@
     "validationDestination": "Introduce tu destino.",
     "validationDate": "Elige hoy o una fecha futura.",
     "validationPassengers": "Introduce al menos un pasajero.",
-    "whatsappUnavailable": "El contacto por WhatsApp no está disponible temporalmente. Inténtalo de nuevo más tarde."
+    "whatsappUnavailable": "El contacto por WhatsApp no está disponible temporalmente. Inténtalo de nuevo más tarde.",
+    "howTitle": "Cómo reservar un traslado",
+    "step1": "Rellena el formulario con el punto de recogida, el destino, la fecha y el número de pasajeros.",
+    "step2": "Pulsa el botón: WhatsApp se abre con tu solicitud ya escrita. Envíanosla.",
+    "step3": "Te respondemos con el precio del trayecto y confirmamos contigo la hora de recogida.",
+    "routesTitle": "Traslados al aeropuerto, al hotel y por la isla",
+    "routesText": "Indica cualquier punto de recogida y destino en la isla, como el Aeropuerto Internacional Abeid Amani Karume, Stone Town o tu hotel en la costa norte, este o sur. Confirmamos el precio de cada trayecto por WhatsApp antes del viaje.",
+    "selfDriveText": "¿Prefieres conducir tú?",
+    "selfDriveLink": "Compara nuestros coches de alquiler"
   },
   "footer": {
     "quick": "Enlaces rápidos",
@@ -1022,5 +1030,27 @@
     "title": "Horario",
     "allWeek": "Abierto 24 horas – 7 días a la semana",
     "days": "De lunes a domingo, 24 horas al día"
+  },
+  "about": {
+    "eyebrow": "Sobre Mambo Car Hire",
+    "title": "Alquiler de coches local",
+    "accent": "en el aeropuerto de Zanzíbar.",
+    "lead": "Mambo Car Hire alquila coches sin conductor a quienes visitan Zanzíbar. Estamos en el Aeropuerto Internacional Abeid Amani Karume, te entregamos el coche al aterrizar y estamos a un mensaje de WhatsApp durante todo el alquiler.",
+    "offerTitle": "Coches para cada tipo de viaje",
+    "offerText": "Nuestra flota tiene {{count}} coches automáticos con aire acondicionado: económicos y SUV compactos, SUV familiares, 4x4, una pick-up y un monovolumen. Los precios por día van de {{from}} a {{to}} en dólares estadounidenses, y cada coche tiene su propio precio.",
+    "howTitle": "Cómo funciona el alquiler",
+    "howText": "Elige el coche y las fechas en línea y dinos dónde encontrarte. Tu reserva recibe una referencia al instante. Después, nuestro equipo confirma los detalles contigo por WhatsApp y, si lo añades a la reserva, tramita tu permiso de conducir de Zanzíbar.",
+    "whereTitle": "Dónde entregamos los coches",
+    "whereText": "La entrega y la devolución en el aeropuerto de Zanzíbar y en Zanzibar Town (zona de Stone Town) son gratuitas. Para un hotel fuera de esa zona, cada trayecto fuera de ella cuesta {{fee}}.",
+    "supportTitle": "Ayuda local, de día y de noche",
+    "supportText": "Abrimos las 24 horas, los siete días de la semana. Si tienes una pregunta antes o durante el alquiler, escríbenos o llámanos y te atenderá una persona de nuestro equipo.",
+    "ctaTitle": "Planifica tu ruta por Zanzíbar",
+    "ctaText": "Compara nuestros coches y sus precios por día, lee lo que debes saber antes de alquilar o pregúntanos lo que quieras.",
+    "ctaGuide": "Antes de alquilar",
+    "ctaContact": "Contáctanos"
+  },
+  "beforeRent": {
+    "title": "Antes de alquilar",
+    "accent": "un coche en Zanzíbar."
   }
 }

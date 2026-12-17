@@ -136,9 +136,11 @@ assert.ok(validateStep(STEPS.CAR, { ...flow, return_date: future(40) }, ctx).ret
 assert.ok(validateStep(STEPS.CAR, { ...flow, pickup_date: "" }, ctx).pickup_date, "pickup date required");
 // Minimum lead time is measured in Zanzibar time (UTC+3): 10:00 EAT is 07:00 UTC.
 const leadCtx = { ...ctx, options: { ...opts, min_lead_hours: 3 } };
-const leadFlow = { ...flow, pickup_date: "2026-12-10", pickup_time: "10:00", return_date: "2026-12-12" };
-assert.ok(validateStep(STEPS.CAR, leadFlow, { ...leadCtx, now: Date.parse("2026-12-10T05:00:00Z") }).pickup_date, "2h before pickup is too late");
-assert.deepEqual(validateStep(STEPS.CAR, leadFlow, { ...leadCtx, now: Date.parse("2026-12-10T03:59:00Z") }), {}, "3h01m before pickup is fine");
+// Dates are in the future, as the step also rejects a pickup before today's real date.
+const leadDay = future(5);
+const leadFlow = { ...flow, pickup_date: leadDay, pickup_time: "10:00", return_date: future(7) };
+assert.ok(validateStep(STEPS.CAR, leadFlow, { ...leadCtx, now: Date.parse(`${leadDay}T05:00:00Z`) }).pickup_date, "2h before pickup is too late");
+assert.deepEqual(validateStep(STEPS.CAR, leadFlow, { ...leadCtx, now: Date.parse(`${leadDay}T03:59:00Z`) }), {}, "3h01m before pickup is fine");
 
 // Step 2: locations. A different return place is validated on its own; the flight number is optional.
 assert.ok(validateStep(STEPS.LOCATIONS, { ...flow, pickup: { spot: "OUTSIDE_ZONE", detail: "" } }, ctx).pickup_address);

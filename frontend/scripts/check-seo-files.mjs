@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { buildRobots, buildSitemap, sitemapEntries } from "./seo-files.mjs";
-import { APP_SHELL_PREFIXES, LANDING_UPDATED, LEGAL_UPDATED, PRODUCTION_SITE_URL, PUBLIC_PAGES } from "../src/data/sitePages.js";
-import { LANDING_PATHS, fleetFacts, landingPages, metaForPath } from "../src/data/seoContent.js";
+import { APP_SHELL_PREFIXES, CONTENT_UPDATED, LANDING_UPDATED, LEGAL_UPDATED, PRODUCTION_SITE_URL, PUBLIC_PAGES } from "../src/data/sitePages.js";
+import { LANDING_PATHS, fleetFacts, landingPages, metaForPath, splitLinks, vehicleGuide } from "../src/data/seoContent.js";
 import { prerenderPages } from "./prerender.mjs";
 import { createAppRenderer } from "./ssr-render.mjs";
 import { DEFAULT_VEHICLES } from "../src/data/vehicles.js";
@@ -18,7 +18,7 @@ const entries = sitemapEntries(PRODUCTION_SITE_URL);
 const locs = entries.map((entry) => entry.loc);
 
 // XML structure and protocol.
-assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'));
 assert.ok(sitemap.trimEnd().endsWith("</urlset>"));
 assert.equal((sitemap.match(/<url>/g) || []).length, entries.length);
 assert.ok(!/<priority>|<changefreq>/.test(sitemap), "no priority/changefreq");
@@ -62,11 +62,27 @@ for (const v of DEFAULT_VEHICLES) assert.ok(locs.includes(`https://mambocarhire.
 
 // lastmod only where the page states its own date, in W3C (ISO 8601) date format.
 for (const entry of entries) if (entry.lastmod) assert.match(entry.lastmod, /^\d{4}-\d{2}-\d{2}$/);
+const CONTENT_PAGES = ["/transfer", "/before-you-rent", "/about"];
 for (const entry of entries.filter((e) => e.lastmod)) {
   const page = new URL(entry.loc).pathname;
-  assert.equal(entry.lastmod, LANDING_PATHS.includes(page) ? LANDING_UPDATED : LEGAL_UPDATED, `lastmod source for ${page}`);
+  const source = LANDING_PATHS.includes(page) ? LANDING_UPDATED
+    : CONTENT_PAGES.includes(page) || page.startsWith("/fleet/") ? CONTENT_UPDATED : LEGAL_UPDATED;
+  assert.equal(entry.lastmod, source, `lastmod source for ${page}`);
 }
-assert.deepEqual(entries.filter((e) => e.lastmod).map((e) => new URL(e.loc).pathname), ["/privacy", "/terms", ...LANDING_PATHS]);
+assert.deepEqual(entries.filter((e) => e.lastmod && !e.loc.includes("/fleet/")).map((e) => new URL(e.loc).pathname),
+  [...CONTENT_PAGES, "/privacy", "/terms", ...LANDING_PATHS]);
+assert.ok(!entries.some((e) => e.lastmod > new Date().toISOString().slice(0, 10)), "no lastmod in the future");
+
+// Image sitemap: each vehicle page lists its own photos, as absolute URLs of real files.
+assert.ok(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+for (const entry of entries.filter((e) => e.loc.includes("/fleet/"))) {
+  assert.ok(entry.images?.length >= 1, `images for ${entry.loc}`);
+  for (const image of entry.images) {
+    assert.ok(image.startsWith("https://mambocarhire.com/images/"), image);
+    assert.ok(fs.existsSync(path.join("public", new URL(image).pathname)), `image file exists: ${image}`);
+  }
+}
+assert.ok(!entries.some((e) => !e.loc.includes("/fleet/") && e.images), "only vehicle pages list images");
 
 // XML escaping.
 assert.ok(buildSitemap("https://example.com/a&b").includes("https://example.com/a&amp;b/fleet"));
@@ -82,6 +98,12 @@ for (const line of robots.split("\n").filter((l) => l.startsWith("Disallow:"))) 
     assert.ok(!asset.startsWith(blocked), `${asset} blocked by ${line}`);
   }
 }
+// Only the unlinked staff area is blocked; the linked guest pages ("My booking")
+// must stay crawlable so Google sees their noindex instead of indexing a bare URL.
+assert.deepEqual(robots.split("\n").filter((l) => l.startsWith("Disallow:")), ["Disallow: /admin"]);
+const htaccess = fs.readFileSync(path.resolve("public/.htaccess"), "utf8");
+assert.match(htaccess, /<FilesMatch "\^\(app\|404\)\\\.html\$">\s*Header always set X-Robots-Tag "noindex, nofollow"/, "noindex header on the app shell and 404 page");
+assert.equal((htaccess.match(/X-Robots-Tag/g) || []).length, 1, "no X-Robots-Tag anywhere else (public pages)");
 
 // ---------------------------------------------------------------- metadata
 const metas = locs.map((loc) => [new URL(loc).pathname, metaForPath(new URL(loc).pathname)]);
@@ -111,6 +133,32 @@ for (const page of landingPages()) {
   for (const link of page.related) assert.ok(link.to !== page.path, `${page.path} links elsewhere`);
 }
 assert.ok(!/review|rating|stars|best-rated|#1|number one/i.test(copy), "no ratings or superlative claims in SEO copy");
+
+// Vehicle guides: one per car, linking only to real public pages, with the
+// comparisons they make still true of the catalogue.
+const bySlug = Object.fromEntries(DEFAULT_VEHICLES.map((v) => [v.slug, v]));
+const fourByFour = DEFAULT_VEHICLES.filter((v) => v.category === "4X4");
+const cheapest4x4 = Math.min(...fourByFour.map((v) => Number(v.price_per_day)));
+for (const v of DEFAULT_VEHICLES) {
+  const guide = vehicleGuide(v);
+  assert.ok(guide && guide.paragraphs.length >= 2, `guide for ${v.slug}`);
+  const text = guide.paragraphs.join(" ");
+  assert.ok(text.split(/\s+/).length >= 70, `guide for ${v.slug} has substance`);
+  assert.ok(!/review|rating|stars|best-rated|#1|number one|guarantee/i.test(text), `no unverifiable claims: ${v.slug}`);
+  for (const part of guide.paragraphs.flatMap(splitLinks).filter((x) => typeof x !== "string")) {
+    assert.ok(part.to !== `/fleet/${v.slug}`, `${v.slug} links elsewhere`);
+    assert.ok(locs.includes(`${PRODUCTION_SITE_URL}${part.to}`), `${v.slug} guide links to a public page: ${part.to}`);
+  }
+  if (/four-wheel drive/i.test(text)) assert.ok(v.features.includes("Four-wheel drive") || v.category === "4X4", `${v.slug} is a 4x4`);
+}
+assert.equal(fleetFacts.cheapest.slug, "toyota-ist-2018", "the IST guide calls it our lowest-priced car");
+assert.equal(Number(bySlug["toyota-land-cruiser-prado-2020"].price_per_day), fleetFacts.maxPrice, "the 2020 Prado guide calls it the top of the range");
+for (const slug of ["suzuki-escudo-2019", "suzuki-escudo-grand-vitara"]) {
+  assert.equal(Number(bySlug[slug].price_per_day), cheapest4x4, `${slug} is the lowest-priced 4x4`);
+}
+assert.ok(Number(bySlug["toyota-land-cruiser-prado-classic"].price_per_day) < Number(bySlug["toyota-land-cruiser-prado-2020"].price_per_day));
+assert.ok(Number(bySlug["toyota-ist-2018"].price_per_day) < Number(bySlug["nissan-juke-2018"].price_per_day), "the IST is cheaper than the Juke");
+assert.ok(bySlug["toyota-rav4-2018"].passenger_capacity === 5 && bySlug["toyota-alphard"].passenger_capacity === 6);
 
 // ------------------------------------------------------------ prerendered HTML
 // The page bodies are the real app, rendered by src/entry-server.jsx (bundled
@@ -161,6 +209,32 @@ for (const { path: page, file, html } of rendered) {
 }
 for (const [page, links] of inbound) assert.ok(page === "/" || links > 0, `orphan page: ${page}`);
 assert.equal(rendered.filter((r) => r.path).length, locs.length, "one prerendered file per sitemap URL");
+
+// Duplicate content: share of a page's 6-word phrases (inside <main>) that also
+// appear on another page. /about used to be 67% homepage text and the Escudo
+// pages 83% the same; Google then picks its own canonical or skips indexing.
+const phrases = (html) => {
+  const words = (html.match(/<main[\s\S]*<\/main>/)?.[0] || html).replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").toLowerCase().split(/\W+/).filter(Boolean);
+  const set = new Set();
+  for (let i = 0; i + 6 <= words.length; i++) set.add(words.slice(i, i + 6).join(" "));
+  return set;
+};
+const shingles = rendered.filter((r) => r.path).map((r) => ({ path: r.path, set: phrases(r.html) }));
+for (const a of shingles) {
+  for (const b of shingles) {
+    if (a === b) continue;
+    let shared = 0;
+    for (const phrase of a.set) if (b.set.has(phrase)) shared++;
+    const share = shared / a.set.size;
+    // Vehicle pages share their template (specs, rental conditions, related cars).
+    // Other pages may share vehicle cards (/fleet's cards also appear on the
+    // homepage and landing pages) but not their copy. /about gets its own text.
+    const limit = a.path.startsWith("/fleet/") && b.path.startsWith("/fleet/") ? 0.65
+      : a.path === "/about" ? 0.1 : 0.4;
+    assert.ok(share < limit, `${a.path} repeats ${Math.round(share * 100)}% of ${b.path}`);
+  }
+}
 
 // Optional: the files emitted by `vite build`.
 const dist = process.argv[2];

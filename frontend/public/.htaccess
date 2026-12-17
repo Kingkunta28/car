@@ -64,6 +64,12 @@ AddDefaultCharset utf-8
   <FilesMatch "^robots\.txt$">
     Header set Content-Type "text/plain; charset=utf-8"
   </FilesMatch>
+  # Private app routes (rule 5: admin, booking, payment, invoice) and the 404
+  # page are never indexed. The header backs up the pages' noindex meta tag and
+  # works before any JavaScript runs. Public pages never get it.
+  <FilesMatch "^(app|404)\.html$">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </FilesMatch>
 </IfModule>
 
 <IfModule mod_expires.c>

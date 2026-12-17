@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Briefcase, Check, ChevronLeft, ChevronRight, DoorOpen, Expand, Fuel, Info, Plane, Settings2, Users, X } from "lucide-react";
 import { useVehicle, useVehicles } from "../../lib/hooks";
 import { cx, usd } from "../../lib/format";
 import { Seo, SITE_URL } from "../../lib/seo";
-import { vehicleNode } from "../../data/seoContent";
+import { splitLinks, vehicleGuide, vehicleNode } from "../../data/seoContent";
 import { findDefaultVehicle } from "../../data/vehicles";
 import { Alert, Button, ErrorState, PageLoader } from "../../components/ui";
 import VehicleCard, { VehicleImage } from "../../components/VehicleCard";
@@ -76,6 +76,29 @@ function Gallery({ vehicle }) {
   );
 }
 
+/**
+ * Who this car suits and where it fits on the island (data/seoContent.js).
+ * The copy is written in English, so it is shown with the English page (the
+ * one prerendered for search engines); translated pages keep their own text.
+ */
+function VehicleGuide({ vehicle }) {
+  const { i18n } = useTranslation();
+  const guide = vehicleGuide(findDefaultVehicle(vehicle.slug));
+  if (!guide || (i18n.resolvedLanguage || i18n.language) !== "en") return null;
+  return (
+    <div className="mt-10">
+      <h2 className="display-md">{guide.heading}</h2>
+      {guide.paragraphs.map((text) => (
+        <p key={text} className="mt-3 leading-relaxed text-muted">
+          {splitLinks(text).map((part, index) => (typeof part === "string"
+            ? <Fragment key={index}>{part}</Fragment>
+            : <Link key={index} to={part.to} className="link-u text-navy-700">{part.text}</Link>))}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export default function VehicleDetail() {
   const { t } = useTranslation();
   const { slug } = useParams();
@@ -109,6 +132,7 @@ export default function VehicleDetail() {
               <h2 className="display-md">{t("vehicle.about")}</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed text-muted">{v.description || `${v.brand} ${v.model} — a reliable choice for exploring Zanzibar.`}</p>
             </div>
+            <VehicleGuide vehicle={v} />
             <div className="mt-10">
               <h2 className="display-md">{t("vehicle.specifications")}</h2>
               <dl className="mt-4 grid gap-3 sm:grid-cols-3">

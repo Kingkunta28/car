@@ -33,7 +33,7 @@
   },
   "transfer": {
     "eyebrow": "Transferts privés",
-    "title": "Vos trajets sur l'île, en toute simplicité.",
+    "title": "Transferts privés à Zanzibar.",
     "lead": "Dites-nous où et quand vous devez aller. Nous vous confirmerons le prix du transfert sur WhatsApp.",
     "formTitle": "Planifiez votre transfert",
     "formLead": "Indiquez les détails du trajet et notre équipe vous répondra directement.",
@@ -54,7 +54,15 @@
     "validationDestination": "Indiquez votre destination.",
     "validationDate": "Choisissez aujourd'hui ou une date ultérieure.",
     "validationPassengers": "Indiquez au moins un passager.",
-    "whatsappUnavailable": "Le contact WhatsApp est momentanément indisponible. Veuillez réessayer plus tard."
+    "whatsappUnavailable": "Le contact WhatsApp est momentanément indisponible. Veuillez réessayer plus tard.",
+    "howTitle": "Comment réserver un transfert",
+    "step1": "Remplissez le formulaire avec le lieu de prise en charge, la destination, la date et le nombre de passagers.",
+    "step2": "Appuyez sur le bouton : WhatsApp s'ouvre avec votre demande déjà rédigée. Envoyez-la-nous.",
+    "step3": "Nous vous répondons avec le prix du trajet et confirmons avec vous l'heure de prise en charge.",
+    "routesTitle": "Transferts aéroport, hôtel et dans toute l'île",
+    "routesText": "Indiquez n'importe quel lieu de prise en charge et destination sur l'île, comme l'aéroport international Abeid Amani Karume, Stone Town ou votre hôtel sur la côte nord, est ou sud. Nous confirmons le prix de chaque trajet sur WhatsApp avant le départ.",
+    "selfDriveText": "Vous préférez conduire vous-même ?",
+    "selfDriveLink": "Comparez nos voitures de location"
   },
   "footer": {
     "quick": "Liens rapides",
@@ -1022,5 +1030,27 @@
     "title": "Horaires d'ouverture",
     "allWeek": "Ouvert 24 h/24 – 7 jours sur 7",
     "days": "Du lundi au dimanche, 24 heures sur 24"
+  },
+  "about": {
+    "eyebrow": "À propos de Mambo Car Hire",
+    "title": "Location de voitures locale",
+    "accent": "à l'aéroport de Zanzibar.",
+    "lead": "Mambo Car Hire loue des voitures sans chauffeur aux voyageurs qui découvrent Zanzibar. Nous sommes basés à l'aéroport international Abeid Amani Karume, nous vous remettons la voiture à votre arrivée et restons joignables sur WhatsApp pendant toute la location.",
+    "offerTitle": "Des voitures pour chaque voyage",
+    "offerText": "Notre flotte compte {{count}} voitures automatiques et climatisées : citadines et SUV compacts, SUV familiaux, 4x4, un pick-up et un monospace. Les prix vont de {{from}} à {{to}} par jour, en dollars américains, et chaque voiture affiche son propre prix.",
+    "howTitle": "Comment se passe la location",
+    "howText": "Choisissez votre voiture et vos dates en ligne, et indiquez-nous où vous retrouver. Votre réservation reçoit immédiatement une référence. Notre équipe confirme ensuite les détails avec vous sur WhatsApp et, si vous l'ajoutez à votre réservation, s'occupe de votre permis de conduire de Zanzibar.",
+    "whereTitle": "Où nous remettons les voitures",
+    "whereText": "La remise et le retour à l'aéroport de Zanzibar et à Zanzibar Town (quartier de Stone Town) sont gratuits. Pour un hôtel situé hors de cette zone, chaque trajet hors zone coûte {{fee}}.",
+    "supportTitle": "Une aide locale, jour et nuit",
+    "supportText": "Nous sommes ouverts 24 h/24, 7 j/7. Pour toute question avant ou pendant la location, écrivez-nous ou appelez-nous : un membre de notre équipe vous répond.",
+    "ctaTitle": "Préparez votre road trip à Zanzibar",
+    "ctaText": "Comparez nos voitures et leurs prix par jour, lisez ce qu'il faut savoir avant de louer ou posez-nous vos questions.",
+    "ctaGuide": "Avant de louer",
+    "ctaContact": "Nous contacter"
+  },
+  "beforeRent": {
+    "title": "Avant de louer",
+    "accent": "une voiture à Zanzibar."
   }
 }

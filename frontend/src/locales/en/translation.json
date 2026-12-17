@@ -33,7 +33,7 @@
   },
   "transfer": {
     "eyebrow": "Private transfers",
-    "title": "Your island journey, made simple.",
+    "title": "Private transfers in Zanzibar.",
     "lead": "Tell us where and when you need to go. We’ll confirm your transfer price with you on WhatsApp.",
     "formTitle": "Plan your transfer",
     "formLead": "Share the journey details and our team will get back to you directly.",
@@ -53,7 +53,15 @@
     "validationDestination": "Enter your destination.",
     "validationDate": "Choose today or a future pickup date.",
     "validationPassengers": "Enter at least one passenger.",
-    "whatsappUnavailable": "WhatsApp contact is temporarily unavailable. Please try again later."
+    "whatsappUnavailable": "WhatsApp contact is temporarily unavailable. Please try again later.",
+    "howTitle": "How booking a transfer works",
+    "step1": "Fill in the form with your pickup point, destination, date and number of passengers.",
+    "step2": "Press the button. WhatsApp opens with your request already written: send it to us.",
+    "step3": "We reply with the price for your journey and confirm the pickup time with you.",
+    "routesTitle": "Airport, hotel and island transfers",
+    "routesText": "Enter any pickup point and destination on the island, such as Abeid Amani Karume International Airport, Stone Town or your hotel on the north, east or south coast. We confirm the price of each journey on WhatsApp before you travel.",
+    "selfDriveText": "Prefer to drive yourself?",
+    "selfDriveLink": "Compare our rental cars"
   },
   "footer": {
     "quick": "Quick links",
@@ -1021,5 +1029,27 @@
     "title": "Opening hours",
     "allWeek": "Open 24 hours – 7 days a week",
     "days": "Monday to Sunday, 24 hours a day"
+  },
+  "about": {
+    "eyebrow": "About Mambo Car Hire",
+    "title": "Local car rental",
+    "accent": "at Zanzibar Airport.",
+    "lead": "Mambo Car Hire rents self-drive cars to visitors exploring Zanzibar. We are based at Abeid Amani Karume International Airport, hand your car over when you land and stay one WhatsApp message away for the whole rental.",
+    "offerTitle": "Cars for every kind of trip",
+    "offerText": "Our fleet has {{count}} automatic, air-conditioned cars: economy cars and compact SUVs, family SUVs, 4x4s, a pickup and a minivan. Daily prices run from {{from}} to {{to}} in US dollars, and each car is listed with its own price.",
+    "howTitle": "How renting with us works",
+    "howText": "Choose your car and dates online and tell us where to meet you. Your booking gets a reference straight away. Our team then confirms the details with you on WhatsApp and, if you add it to your booking, arranges your Zanzibar driving permit.",
+    "whereTitle": "Where we hand over cars",
+    "whereText": "Handover and return at Zanzibar Airport and in Zanzibar Town (Stone Town area) are free. For a hotel outside that zone, each leg outside it costs {{fee}}.",
+    "supportTitle": "Local help, day and night",
+    "supportText": "We are open 24 hours a day, seven days a week. If you have a question before or during your rental, message or call us and a member of our team answers.",
+    "ctaTitle": "Plan your Zanzibar drive",
+    "ctaText": "Compare our cars and their daily prices, read what to know before you rent, or ask us anything.",
+    "ctaGuide": "Before you rent",
+    "ctaContact": "Contact us"
+  },
+  "beforeRent": {
+    "title": "Before you rent",
+    "accent": "a car in Zanzibar."
   }
 }

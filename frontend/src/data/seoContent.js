@@ -119,6 +119,71 @@ export function vehicleMeta(vehicle) {
   };
 }
 
+/* --------------------------------------------------- Vehicle page guides */
+
+// One short guide per car, shown on its /fleet/:slug page (in English, like
+// the landing pages). Each says who the car suits and where it fits on the
+// island, from its catalogue specs, so the twelve vehicle pages are no longer
+// the same template with a different photo. Prices are read from the
+// catalogue; specs are checked against it by scripts/check-seo-files.mjs.
+const GUIDE_TEXT = {
+  "toyota-land-cruiser-prado-2020": (v) => [
+    `The ${v.year} Land Cruiser Prado is the top of our range at ${usd(v.price_per_day)} a day. Four-wheel drive and high ground clearance make it the most relaxed way to reach beach villages at the end of sandy or rutted tracks, and its five seats and room for ${v.luggage_capacity} bags mean nobody travels with a suitcase on their lap.`,
+    "Choose it for a longer stay with daily trips around the island, or for arriving in comfort after a long-haul flight. For a lower daily rate with the same four-wheel drive, compare the [Land Cruiser Prado Classic](/fleet/toyota-land-cruiser-prado-classic).",
+  ],
+  "toyota-land-cruiser-prado-classic": (v) => [
+    `The Prado Classic gives you the Land Cruiser's four-wheel drive and rugged build for ${usd(v.price_per_day)} a day. It seats five with space for ${v.luggage_capacity} bags, so it handles a family's airport luggage as easily as the unpaved roads to quieter east-coast beaches.`,
+    "It suits travellers who want a proper 4x4 without the flagship price. If you prefer the newest model, see the [2020 Land Cruiser Prado](/fleet/toyota-land-cruiser-prado-2020); if four-wheel drive matters more than size, the [Suzuki Escudo Grand Vitara](/fleet/suzuki-escudo-grand-vitara) costs less.",
+  ],
+  "toyota-harrier-2015": (v) => [
+    `The Harrier is our most refined SUV for the tarmac: quiet, smooth and comfortable for ${v.passenger_capacity} people on Zanzibar's main roads. At ${usd(v.price_per_day)} a day it is a good match for couples and small families staying at resorts and driving between Stone Town and the coast.`,
+    `It takes ${v.luggage_capacity} bags. If your plans include sandy tracks rather than main roads, a 4x4 such as the [Suzuki Escudo](/fleet/suzuki-escudo-2019) is the better choice; for more boot space at a similar price, look at the [Toyota Vanguard](/fleet/toyota-vanguard-2018).`,
+  ],
+  "toyota-rav4-2018": (v) => [
+    `The ${v.year} RAV4 is our all-rounder: a five-door SUV with a raised driving position, easy automatic gearbox and room for ${v.passenger_capacity} passengers and ${v.luggage_capacity} bags, for ${usd(v.price_per_day)} a day.`,
+    "It is an easy first choice if you have not driven in Zanzibar before: simple to drive, comfortable on long coastal roads and compact enough for village streets. It also has more room than the hatchbacks for snorkel gear and beach bags. Read [our self-drive guide](/self-drive-car-rental-zanzibar) before you set off.",
+  ],
+  "toyota-vanguard-2018": (v) => [
+    `The Vanguard is a mid-size SUV with a generous boot, rented for ${usd(v.price_per_day)} a day. With ${v.passenger_capacity} seats and space for ${v.luggage_capacity} large bags, it is a practical choice for families who arrive with suitcases, beach bags and shopping from Darajani market.`,
+    "It rides comfortably on the main roads to the north and south coasts. Compare it with the [Toyota RAV4](/fleet/toyota-rav4-2018) if you travel lighter, or the [Toyota Alphard](/fleet/toyota-alphard) if you need six seats.",
+  ],
+  "toyota-rav4-2016-3-door": (v) => [
+    `The three-door RAV4 is built for two: ${v.passenger_capacity} seats, room for ${v.luggage_capacity} bags and a short wheelbase that makes it easy to turn and park in narrow village lanes. At ${usd(v.price_per_day)} a day it is one of our most affordable SUVs.`,
+    "It suits couples who want the view and comfort of an SUV without paying for seats they will not use. Travelling with more people? The five-door [Toyota RAV4](/fleet/toyota-rav4-2018) has room for five.",
+  ],
+  "suzuki-escudo-2019": (v) => [
+    `The ${v.year} Escudo is a light, nimble 4x4 for ${usd(v.price_per_day)} a day, our lowest daily rate for a 4x4, shared with the Escudo Grand Vitara. It is rated for ${v.passenger_capacity} passengers with ${v.luggage_capacity} bags, which suits a couple or a small group travelling light.`,
+    "Pick it if you plan to leave the tarmac for sandy beach roads but do not need a large car. If you need five seats in a 4x4 at the same price, see the [Suzuki Escudo Grand Vitara](/fleet/suzuki-escudo-grand-vitara). Our [cheap car rental page](/cheap-car-rental-zanzibar) lists every lower-priced option.",
+  ],
+  "suzuki-escudo-grand-vitara": (v) => [
+    `The Escudo Grand Vitara seats ${v.passenger_capacity} and has four-wheel drive, for ${usd(v.price_per_day)} a day. That makes it the budget way to take a family onto gravel, sand and the unsealed roads that lead to many of the island's quieter beaches.`,
+    `It carries ${v.luggage_capacity} bags. For two people the smaller [2019 Suzuki Escudo](/fleet/suzuki-escudo-2019) costs the same; for more luggage space in a larger 4x4, step up to the [Land Cruiser Prado Classic](/fleet/toyota-land-cruiser-prado-classic).`,
+  ],
+  "nissan-juke-2018": (v) => [
+    `The Juke is a compact crossover with a distinctive look, ${v.passenger_capacity} seats and space for ${v.luggage_capacity} bags, rented for ${usd(v.price_per_day)} a day. It is small enough for Stone Town's busy streets and comfortable on the longer drives to the beaches.`,
+    "It suits couples and small groups who want a little more height and style than an economy hatchback. The [Toyota IST](/fleet/toyota-ist-2018) is the lower-priced alternative for town and main-road driving, and the [Toyota RAV4](/fleet/toyota-rav4-2018) has room for five.",
+  ],
+  "toyota-ist-2018": (v) => [
+    `The IST is our lowest-priced car at ${usd(v.price_per_day)} a day: an economical ${v.year} hatchback with ${v.passenger_capacity} seats, an automatic gearbox and air conditioning. It uses little fuel, which keeps the cost of a week of beach-hopping down.`,
+    "It is made for Stone Town, the airport and the island's paved main roads; for sandy tracks choose a 4x4 instead. See [how to keep your Zanzibar car hire affordable](/cheap-car-rental-zanzibar) for more ways to save.",
+  ],
+  "toyota-hilux": (v) => [
+    `The Hilux is a double-cab pickup with ${v.passenger_capacity} seats and an open load bed, rented for ${usd(v.price_per_day)} a day. It is the car for kitesurf boards, dive kit, fishing gear or anything that does not fit in a boot.`,
+    "Being a working 4x4, it is also at home on rough roads. If you need four-wheel drive but not the load bed, the [Land Cruiser Prado Classic](/fleet/toyota-land-cruiser-prado-classic) is a closed, five-seat alternative.",
+  ],
+  "toyota-alphard": (v) => [
+    `The Alphard is a minivan with ${v.passenger_capacity} seats, sliding side doors and room for ${v.luggage_capacity} bags, for ${usd(v.price_per_day)} a day. Sliding doors make it easy to load children and car seats in a tight hotel car park.`,
+    "It is the car for families and groups who want to travel together in one vehicle. Baby seats can be added when you [book](/book); read [what to know before you rent](/before-you-rent) about permits for every driver.",
+  ],
+};
+
+/** The guide for one vehicle page, or null for a vehicle with no written guide. */
+export function vehicleGuide(vehicle) {
+  const text = vehicle && GUIDE_TEXT[vehicle.slug];
+  if (!text) return null;
+  return { heading: `Renting the ${vehicle.name} in Zanzibar`, paragraphs: text(vehicle) };
+}
+
 /* ---------------------------------------------------------- Landing pages */
 
 // Copy may contain inline links written as [anchor text](/path); the React

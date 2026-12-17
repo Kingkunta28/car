@@ -1,12 +1,13 @@
 // Builds sitemap.xml and robots.txt for the public site.
 // Called by the Vite plugin in vite.config.js (build output and dev server)
 // and by scripts/check-seo-files.mjs.
-import { PUBLIC_PAGES, ROBOTS_DISALLOW, resolveSiteUrl } from "../src/data/sitePages.js";
+import { CONTENT_UPDATED, PUBLIC_PAGES, ROBOTS_DISALLOW, resolveSiteUrl } from "../src/data/sitePages.js";
 import { DEFAULT_VEHICLES } from "../src/data/vehicles.js";
 import { writePrerenderedPages } from "./prerender.mjs";
 import { createAppRenderer, isSsrBuild } from "./ssr-render.mjs";
 
 const SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9";
+const IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1";
 const MAX_URLS = 50_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -16,23 +17,26 @@ const escapeXml = (value) => String(value).replace(/[<>&'"]/g, (char) => ({
 
 /**
  * Canonical URL entries: the static public pages plus one page per vehicle in
- * the catalogue that the vehicle detail route (/fleet/:slug) renders.
+ * the catalogue that the vehicle detail route (/fleet/:slug) renders. Vehicle
+ * pages also list their photos (Google image sitemap extension), so the car
+ * photos can be found in image search with the page they belong to.
  */
 export function sitemapEntries(siteUrl) {
   const base = resolveSiteUrl(siteUrl);
   const seen = new Set();
   const entries = [];
-  const add = (path, lastmod) => {
+  const add = (path, lastmod, images = []) => {
     const loc = `${base}${path}`;
     if (seen.has(loc)) return;
     seen.add(loc);
-    entries.push({ loc, ...(lastmod && ISO_DATE.test(lastmod) ? { lastmod } : {}) });
+    entries.push({ loc, ...(lastmod && ISO_DATE.test(lastmod) ? { lastmod } : {}), ...(images.length ? { images } : {}) });
   };
   for (const page of PUBLIC_PAGES) add(page.path, page.lastmod);
   for (const vehicle of DEFAULT_VEHICLES) {
     // Only slugs that are valid URL segments get a page (the router matches them verbatim).
     if (typeof vehicle.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(vehicle.slug)) {
-      add(`/fleet/${vehicle.slug}`);
+      const images = (vehicle.images || []).map((image) => (/^https?:\/\//.test(image.url) ? image.url : `${base}${image.url}`));
+      add(`/fleet/${vehicle.slug}`, CONTENT_UPDATED, images);
     }
   }
   if (entries.length > MAX_URLS) throw new Error(`Sitemap has ${entries.length} URLs; split it into a sitemap index.`);
@@ -40,9 +44,11 @@ export function sitemapEntries(siteUrl) {
 }
 
 export function buildSitemap(siteUrl) {
-  const urls = sitemapEntries(siteUrl).map(({ loc, lastmod }) =>
-    `  <url>\n    <loc>${escapeXml(loc)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}\n  </url>`);
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="${SITEMAP_NS}">\n${urls.join("\n")}\n</urlset>\n`;
+  const urls = sitemapEntries(siteUrl).map(({ loc, lastmod, images = [] }) =>
+    `  <url>\n    <loc>${escapeXml(loc)}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""}`
+    + images.map((image) => `\n    <image:image>\n      <image:loc>${escapeXml(image)}</image:loc>\n    </image:image>`).join("")
+    + "\n  </url>");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="${SITEMAP_NS}" xmlns:image="${IMAGE_NS}">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
 export function buildRobots(siteUrl) {
