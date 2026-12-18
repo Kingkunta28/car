@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -10,7 +10,6 @@ import { api } from "../../lib/api";
 import { useResolvedBookingOptions, useReveal, useSite, useVehicles } from "../../lib/hooks";
 import { DESTINATIONS, HOW_IT_WORKS, babySeatText, faqCategories, faqs, priceOf, zoneFee } from "../../lib/content";
 import { cx, todayISO, usd, whatsappLink } from "../../lib/format";
-import { inSessionOrder } from "../../lib/shuffle";
 import { getBusinessInfo } from "../../data/businessInfo";
 import { Seo } from "../../lib/seo";
 import { faqNode, fleetFacts } from "../../data/seoContent";
@@ -132,19 +131,17 @@ function RentalIntro() {
 
 const TABS = [["", "All"], ["SUV", "SUV"], ["4X4", "4x4"], ["COMPACT_SUV", "Compact SUV"], ["ECONOMY", "Economy"], ["MINIVAN", "Minivan"]];
 
-const noSubscribe = () => () => {};
-
 // The homepage shows a taste of the fleet, not all of it: two rows on desktop.
 const SHOWCASE_COUNT = 6;
 
 function FleetShowcase({ vehicles, loading }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState("");
-  // The prerendered HTML and the hydration pass keep the data's own order (so
-  // the markup matches); straight after, the browser switches to this page
-  // load's random arrangement, giving every car an equal chance to lead.
-  const isBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const ordered = useMemo(() => (isBrowser && vehicles ? inSessionOrder(vehicles) : vehicles || []), [isBrowser, vehicles]);
+  // Cheapest first (ties by name), the same on the server and in the browser.
+  const ordered = useMemo(
+    () => [...(vehicles || [])].sort((a, b) => Number(a.price_per_day) - Number(b.price_per_day) || a.name.localeCompare(b.name)),
+    [vehicles],
+  );
   const available = useMemo(() => TABS.filter(([k]) => !k || vehicles?.some((v) => v.category === k)), [vehicles]);
   const matching = ordered.filter((v) => !tab || v.category === tab);
   const list = matching.slice(0, SHOWCASE_COUNT);
